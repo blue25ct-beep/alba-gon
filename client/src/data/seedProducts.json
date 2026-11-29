@@ -18,7 +18,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801123701445",
@@ -28,7 +31,10 @@
     "category": "냉동/즉석",
     "targetStock": 2,
     "minOrderQty": 3,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8801123725168",
@@ -48,7 +54,10 @@
     "category": "냉동/즉석",
     "targetStock": 2,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8801227180047",
@@ -58,7 +67,10 @@
     "category": "냉동/즉석",
     "targetStock": 2,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8809665550538",
@@ -88,7 +100,10 @@
     "category": "냉동/즉석",
     "targetStock": 12,
     "minOrderQty": 12,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8809015220159",
@@ -98,7 +113,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8801066065451",
@@ -160,7 +178,7 @@
       6
     ],
     "autoOrderQty": 1,
-    "lastOrderDate": "11. 28. 오후 11:56",
+    "lastOrderDate": "11. 29. 오후 10:45",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:58",
     "updatedAt": "11. 25. 오후 11:58"
@@ -183,7 +201,7 @@
       6
     ],
     "autoOrderQty": 1,
-    "lastOrderDate": "11. 28. 오후 11:56",
+    "lastOrderDate": "11. 29. 오후 10:45",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:58",
     "updatedAt": "11. 25. 오후 11:58"
@@ -244,7 +262,7 @@
     "isDPlus1": true,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 25. 오후 11:56",
-    "lastOrderDate": "11. 26. 오후 11:18"
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8809396600014",
@@ -272,7 +290,8 @@
     "vendor": "chilled",
     "isDPlus1": true,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "11. 25. 오후 11:56"
+    "updatedAt": "11. 25. 오후 11:56",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801392194078",
@@ -287,7 +306,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:56",
     "updatedAt": "11. 25. 오후 11:56",
-    "lastOrderDate": "11. 25. 오후 11:58"
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8809015225048",
@@ -297,7 +316,11 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801123000586",
@@ -350,7 +373,8 @@
     "minOrderQty": 1,
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
-    "updatedAt": "11. 25. 오후 11:41"
+    "updatedAt": "11. 25. 오후 11:41",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801155744502",
@@ -458,7 +482,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:46",
     "updatedAt": "11. 25. 오후 11:46",
-    "lastOrderDate": "11. 28. 오후 11:56"
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801115114031",
@@ -499,7 +523,8 @@
     "minOrderQty": 1,
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
-    "updatedAt": "11. 25. 오후 11:46"
+    "updatedAt": "11. 25. 오후 11:46",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801121767139",
@@ -548,7 +573,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801308442026",
@@ -558,7 +586,10 @@
     "category": "냉동/즉석",
     "targetStock": 15,
     "minOrderQty": 15,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801074606028",
@@ -568,7 +599,11 @@
     "category": "냉동/즉석",
     "targetStock": 2,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801074606035",
@@ -578,7 +613,10 @@
     "category": "냉동/즉석",
     "targetStock": 2,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801007353395",
@@ -588,7 +626,10 @@
     "category": "저온냉장",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801115382102",
@@ -733,7 +774,10 @@
     "category": "냉동/즉석",
     "targetStock": 8,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8801104665421",
@@ -793,7 +837,7 @@
       6
     ],
     "autoOrderQty": 1,
-    "lastOrderDate": "11. 28. 오후 11:56",
+    "lastOrderDate": "11. 29. 오후 10:45",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:58",
     "updatedAt": "11. 25. 오후 11:58"
@@ -849,7 +893,7 @@
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 25. 오후 11:46",
-    "lastOrderDate": "11. 25. 오후 11:58"
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801118799938",
@@ -959,7 +1003,8 @@
     "vendor": "chilled",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:47",
-    "updatedAt": "11. 25. 오후 11:47"
+    "updatedAt": "11. 25. 오후 11:47",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801308470319",
@@ -969,7 +1014,10 @@
     "category": "냉동/즉석",
     "targetStock": 15,
     "minOrderQty": 15,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801066060258",
@@ -984,7 +1032,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 24. 오후 09:46",
     "updatedAt": "11. 24. 오후 09:46",
-    "lastOrderDate": "11. 24. 오후 10:02"
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801007841113",
@@ -1012,7 +1060,8 @@
     "isDPlus1": true,
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:58",
-    "updatedAt": "11. 25. 오후 11:58"
+    "updatedAt": "11. 25. 오후 11:58",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8809064498370",
@@ -1104,7 +1153,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801118400926",
@@ -1141,7 +1193,10 @@
     "targetStock": 1,
     "minOrderQty": 1,
     "vendor": "chilled",
-    "isDPlus1": true
+    "isDPlus1": true,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8809136850815",
@@ -1220,7 +1275,8 @@
     "vendor": "chilled",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:55",
-    "updatedAt": "11. 25. 오후 11:55"
+    "updatedAt": "11. 25. 오후 11:55",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801104940931",
@@ -1291,7 +1347,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8801104304047",
@@ -1313,7 +1372,10 @@
     "category": "저온냉장",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801121190197",
@@ -1325,7 +1387,8 @@
     "minOrderQty": 1,
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
-    "updatedAt": "11. 25. 오후 11:45"
+    "updatedAt": "11. 25. 오후 11:45",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801121032435",
@@ -1363,7 +1426,8 @@
     "vendor": "chilled",
     "isDPlus1": true,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "11. 25. 오후 11:56"
+    "updatedAt": "11. 25. 오후 11:56",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801121031858",
@@ -1375,7 +1439,8 @@
     "minOrderQty": 1,
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
-    "updatedAt": "11. 25. 오후 11:41"
+    "updatedAt": "11. 25. 오후 11:41",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801123410347",
@@ -1465,7 +1530,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8809674770309",
@@ -1475,7 +1543,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801069171067",
@@ -1488,7 +1559,7 @@
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 25. 오후 11:45",
-    "lastOrderDate": "11. 28. 오후 11:56"
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801104951302",
@@ -1535,7 +1606,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801392087073",
@@ -1545,7 +1619,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801077308608",
@@ -1566,7 +1643,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8801121761823",
@@ -1589,7 +1669,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801155735647",
@@ -1630,7 +1713,7 @@
     "isDPlus1": true,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 25. 오후 11:56",
-    "lastOrderDate": "11. 26. 오후 11:18"
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801121768174",
@@ -1673,7 +1756,11 @@
     "category": "냉동/즉석",
     "targetStock": 2,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801121027523",
@@ -1758,7 +1845,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801069176710",
@@ -1782,7 +1872,10 @@
     "category": "냉동/즉석",
     "targetStock": 2,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8801074606059",
@@ -1792,7 +1885,11 @@
     "category": "냉동/즉석",
     "targetStock": 2,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801121025666",
@@ -1815,7 +1912,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8801910684005",
@@ -1851,7 +1951,11 @@
     "category": "냉동/즉석",
     "targetStock": 2,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8809674770149",
@@ -1861,7 +1965,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801121772898",
@@ -1907,7 +2014,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8809015225055",
@@ -1917,7 +2027,11 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801068938173",
@@ -1928,7 +2042,10 @@
     "targetStock": 1,
     "minOrderQty": 1,
     "vendor": "chilled",
-    "isDPlus1": true
+    "isDPlus1": true,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801392112485",
@@ -1938,7 +2055,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801155745073",
@@ -2040,7 +2160,11 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8801077285701",
@@ -2448,7 +2572,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8801123307289",
@@ -4857,7 +4984,10 @@
     "cost": 1105,
     "category": "과자/간식",
     "targetStock": 2,
-    "minOrderQty": 10
+    "minOrderQty": 10,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801073310711",
@@ -5562,7 +5692,10 @@
     "cost": 2030,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "4549660884804",
@@ -5841,7 +5974,10 @@
     "cost": 6650,
     "category": "빵류",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801043036535",
@@ -8179,7 +8315,10 @@
     "cost": 2030,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8934760210053",
@@ -8188,7 +8327,10 @@
     "cost": 1050,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801489845388",
@@ -8661,7 +8803,10 @@
     "cost": 5025,
     "category": "빵류",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801043015226",
@@ -9513,7 +9658,10 @@
     "cost": 1050,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8809650040884",
@@ -17872,7 +18020,10 @@
     "vendor": "chilled",
     "targetStock": 2,
     "minOrderQty": 1,
-    "isDPlus1": false
+    "isDPlus1": false,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "8801019901171",
@@ -17978,7 +18129,11 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44",
+    "lastOrderDate": "11. 29. 오후 10:45"
   },
   {
     "barcode": "8809674770132",
@@ -17988,7 +18143,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:44",
+    "updatedAt": "11. 29. 오후 10:44"
   },
   {
     "barcode": "8801019998041",
@@ -17998,7 +18156,10 @@
     "category": "냉동/즉석",
     "targetStock": 1,
     "minOrderQty": 1,
-    "vendor": "chilled"
+    "vendor": "chilled",
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "11. 29. 오후 10:43",
+    "updatedAt": "11. 29. 오후 10:43"
   },
   {
     "barcode": "90000085",

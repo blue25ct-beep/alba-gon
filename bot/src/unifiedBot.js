@@ -31,7 +31,13 @@ const { runDirectOrderAdd, fetchPendingDPlus1Barcodes, fetchYounmeSiteSnapshot }
 // 생필체인 주문 처리 엔진
 const { runSpchainOrder, fetchSpchainSiteSnapshot } = require('./spchainEngine');
 // 발주 교차검증 및 디스코드 리포트
-const { reconcileOrders, formatReconcileDiscordReport } = require('./orderReconciler');
+const {
+  reconcileOrders,
+  formatReconcileDiscordReport,
+  formatSearchableProductName,
+  formatKstDateTime,
+  splitDiscordMessage,
+} = require('./orderReconciler');
 
 const STORE_ID = process.env.YOUNME_USER_ID || '1060';
 const SPCHAIN_ID = 'SPCHAIN_047458';
@@ -153,14 +159,79 @@ function getDiscordWebhookUrl() {
   return process.env.DISCORD_WEBHOOK_URL || DEFAULT_DISCORD_WEBHOOK;
 }
 
+let discordSendQueue = Promise.resolve();
+
 function sendDiscord(message) {
   const url = getDiscordWebhookUrl();
   if (!url || !message) return;
-  fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content: message }),
-  }).catch(err => console.error('[디스코드 알림 오류]:', err.message));
+  const chunks = splitDiscordMessage(message, 1850);
+  if (chunks.length === 0) return;
+
+  discordSendQueue = discordSendQueue.then(async () => {
+    for (let i = 0; i < chunks.length; i++) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: chunks[i] }),
+        });
+        if (!res.ok) {
+          console.error(`[디스코드 알림 HTTP 오류]: ${res.status}`);
+        }
+      } catch (err) {
+        console.error('[디스코드 알림 오류]:', err.message);
+      }
+      if (i < chunks.length - 1) {
+        await new Promise((r) => setTimeout(r, 350));
+      }
+    }
+  });
+}
+
+function isCoupangItem(item) {
+  const name = String(item?.productName || item?.name || '').trim();
+  return /^CP\]/i.test(name) || name.includes('쿠팡]');
+}
+
+function notifyOrderStarted(vendorType, items = [], sourceLabel = '') {
+  const validItems = (items || []).filter((it) => (Number(it.finalOrderQty) || 0) > 0);
+  if (validItems.length === 0) return;
+
+  let vendorSummary = '';
+  if (vendorType === 'YOUNME') {
+    const nonCp = validItems.filter((it) => !isCoupangItem(it));
+    const chilledCount = nonCp.filter((it) => it.vendor === 'chilled').length;
+    const ambientCount = nonCp.length - chilledCount;
+    if (chilledCount > 0 && ambientCount > 0) {
+      vendorSummary = `유앤미24 (상온 ${ambientCount}종 · 저온 ${chilledCount}종)`;
+    } else if (chilledCount > 0) {
+      vendorSummary = `유앤미24 (저온 ${chilledCount}종)`;
+    } else {
+      vendorSummary = `유앤미24 (상온 ${ambientCount}종)`;
+    }
+  } else {
+    vendorSummary = `생필체인 (주류 ${validItems.length}종)`;
+  }
+
+  const srcSuffix = sourceLabel ? ` · ${sourceLabel}` : '';
+  sendDiscord(
+    `🚀 **[발주 시작]** ${vendorSummary} — ${formatKstDateTime()}\n` +
+    `• 요청 품목: **총 ${validItems.length}종**${srcSuffix}`
+  );
+}
+
+function notifyCoupangItems(items = []) {
+  const cpItems = (items || []).filter((it) => isCoupangItem(it) && (Number(it.finalOrderQty) || 0) > 0);
+  if (cpItems.length === 0) return;
+
+  const lines = [
+    `🛒 **[쿠팡 별도 주문 필요]** (${cpItems.length}종) — ${formatKstDateTime()}`,
+    ...cpItems.map((it, idx) => {
+      const name = formatSearchableProductName(it.productName || it.name || it.barcode);
+      return `${idx + 1}. ${name} — **${it.finalOrderQty}개**`;
+    }),
+  ];
+  sendDiscord(lines.join('\n'));
 }
 
 function reportOrderVerification(vendorType, verification, resultFailures = []) {
@@ -538,7 +609,8 @@ client.on('message', async (topic, message) => {
 
       // 유앤미 자동 발주 실행!
       console.log(`🚀 [자동발주 가동] 모든 상품(${orderItems.length}개) 검수 확인 완료! 유앤미24 발주 엔진 시작...`);
-      sendDiscord(`🤖 **[자동발주 시작]** 모든 상품의 점장님 검수가 확인되었습니다! 봇이 유앤미24 발주를 시작합니다.\n- 발주 품목: **총 ${orderItems.length}개**`);
+      notifyOrderStarted('YOUNME', orderItems, `자동발주 · 근무자: ${workerName}`);
+      notifyCoupangItems(orderItems);
 
       const sendProgress = (arg1, arg2, arg3) => {
         let percent, msg;
@@ -634,6 +706,8 @@ client.on('message', async (topic, message) => {
   };
 
   try {
+    notifyOrderStarted(isYounme ? 'YOUNME' : 'SPCHAIN', items, '원격 발주');
+    if (isYounme) notifyCoupangItems(items);
     sendProgress('LOGGING_IN', 15, `매장 PC에서 ${vendorName} 발주 엔진을 초기화합니다...`);
 
     let result;
@@ -671,6 +745,7 @@ client.on('message', async (topic, message) => {
 
   } catch (err) {
     console.error(`❌ [${vendorName}] 발주 실행 오류:`, err.message);
+    sendDiscord(`❌ **[발주 오류]** ${vendorName} 원격 발주 중 오류가 발생했습니다 — ${formatKstDateTime()}\n• 사유: ${err.message}`);
     client.publish(resTopic, JSON.stringify({
       orderId,
       status: 'ERROR',
@@ -752,6 +827,9 @@ app.post('/api/order', async (req, res) => {
       console.log(`   [진행] ${percent}% - ${msg}`);
     };
 
+    notifyOrderStarted('YOUNME', items, 'PC 수동발주');
+    notifyCoupangItems(items);
+
     const result = await runDirectOrderAdd(items, sendProgress, credentials);
     const missingSet = reportOrderVerification('YOUNME', result.verification, result.failures);
     console.log(`\n🎉 [로컬 REST 발주 완료] 성공: ${result.successCount}건, 실패/누락: ${result.failures.length}건`);
@@ -765,6 +843,7 @@ app.post('/api/order', async (req, res) => {
     res.json(result);
   } catch (err) {
     console.error('❌ [로컬 REST 발주 실패]:', err.message);
+    sendDiscord(`❌ **[발주 오류]** 유앤미24 PC 수동발주 중 오류가 발생했습니다 — ${formatKstDateTime()}\n• 사유: ${err.message}`);
     res.status(500).json({ error: err.message, successCount: 0, failures: [] });
   }
 });
