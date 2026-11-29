@@ -228,7 +228,13 @@ function notifyCoupangItems(items = []) {
     `🛒 **[쿠팡 별도 주문 필요]** (${cpItems.length}종) — ${formatKstDateTime()}`,
     ...cpItems.map((it, idx) => {
       const name = formatSearchableProductName(it.productName || it.name || it.barcode);
-      return `${idx + 1}. ${name} — **${it.finalOrderQty}개**`;
+      const cur = it.currentStock ?? it.stockCount;
+      const tgt = it.targetStock;
+      const numPart =
+        cur !== undefined && tgt !== undefined
+          ? `(${cur}, ${tgt} : **${it.finalOrderQty}**)`
+          : `— **${it.finalOrderQty}개**`;
+      return `${idx + 1}. ${name} ${numPart}`;
     }),
   ];
   sendDiscord(lines.join('\n'));

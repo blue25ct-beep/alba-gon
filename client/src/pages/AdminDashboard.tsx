@@ -20,6 +20,7 @@ import * as XLSX from 'xlsx';
 import { storageService } from '../services/storage';
 import { unifiedOrderService, OrderProgressEvent } from '../services/unifiedOrderService';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
+import { formatSearchableProductName, sendDiscordChunked } from '../utils/discordFormat';
 import { UnmappedGallery } from '../components/UnmappedGallery';
 import { BarcodeAliasModal } from '../components/BarcodeAliasModal';
 import { OrderFailureModal } from '../components/OrderFailureModal';
@@ -784,21 +785,21 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
           (result.failures.length > 0 ? ` (실패 ${result.failures.length}건)` : '') +
           `\n────────────────────────\n`;
 
-        successItems.forEach((item, idx) => {
-          orderReport += `${idx + 1}. ${item.productName}, ${item.barcode}, 재고: ${item.currentStock}개\n`;
+        const sortedSuccess = [...successItems].sort(
+          (a, b) => (a.currentStock === 0 ? 0 : 1) - (b.currentStock === 0 ? 0 : 1)
+        );
+        sortedSuccess.forEach((item, idx) => {
+          const icon = item.currentStock === 0 ? '🔴' : '🟡';
+          orderReport += `${idx + 1}. ${icon} ${formatSearchableProductName(item.productName)} (${item.currentStock}, ${item.targetStock} : **${item.finalOrderQty}**)\n`;
         });
 
         if (result.failures.length > 0) {
-          orderReport += `⚠️ **[발주 실패 품목]**\n` + result.failures.map(f => `• ${f.productName || f.barcode}: ${f.failDetail || f.failReason || '실패'}`).join('\n');
+          orderReport += `⚠️ **[발주 실패 품목]**\n` + result.failures.map(f => `• ${formatSearchableProductName(f.productName || f.barcode)}: ${f.failDetail || f.failReason || '실패'}`).join('\n');
         }
 
         const webhookUrl = storageService.getSettings().discordWebhookUrl;
         if (webhookUrl) {
-          fetch(webhookUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ content: orderReport })
-          }).catch(console.error);
+          sendDiscordChunked(webhookUrl, orderReport);
         }
       }
       loadData();
@@ -916,36 +917,14 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
     const itemLines = targetItems.map((item, idx) => {
       const vendorText = item.vendor === 'spchain' ? '생필체인' : item.vendor === 'younme' ? '유앤미24' : item.category || '기타';
       const workerText = item.workerName ? ` | 발주자: ${item.workerName}` : '';
-      return `${idx + 1}. **${item.productName}**\n` +
-        `• 바코드: \`${item.barcode}\`\n` +
-        `• 수량: 재고 ${item.currentStock}개 / 목표 ${item.targetStock}개 ➔ **발주 ${item.finalOrderQty}개**\n` +
-        `• 구분: ${vendorText}${workerText}`;
+      return `${idx + 1}. **${formatSearchableProductName(item.productName)}** (${item.currentStock}, ${item.targetStock} : **${item.finalOrderQty}**) · ${vendorText}${workerText}`;
     });
 
-    const fullMessage = header + itemLines.join('\n\n');
+    const fullMessage = header + itemLines.join('\n');
 
     const webhookUrl = storageService.getSettings().discordWebhookUrl;
     if (webhookUrl) {
-      let currentChunk = header;
-      for (const line of itemLines) {
-        if ((currentChunk + '\n\n' + line).length > 1850) {
-          await fetch(webhookUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ content: currentChunk })
-          }).catch(console.error);
-          currentChunk = line;
-        } else {
-          currentChunk += (currentChunk === header ? '' : '\n\n') + line;
-        }
-      }
-      if (currentChunk) {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content: currentChunk })
-        }).catch(console.error);
-      }
+      sendDiscordChunked(webhookUrl, fullMessage);
     }
 
     try {

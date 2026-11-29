@@ -464,6 +464,7 @@ interface ChilledChecklistPanelProps {
   onSubmitChecklist: (items: SubmittedChecklistItem[]) => void;
   onAutoSaveChecklist?: (items: SubmittedChecklistItem[]) => void;
   onRemoveAuditBarcodes?: (barcodes: string[]) => void;
+  onFirstCheck?: () => void;
 }
 
 export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
@@ -472,6 +473,7 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
   onSubmitChecklist,
   onAutoSaveChecklist,
   onRemoveAuditBarcodes,
+  onFirstCheck,
 }) => {
   // 상단 대분류 탭 (저온 냉장 / 저온 냉동)
   const [activeGroup, setActiveGroup] = useState<'FRIDGE' | 'FREEZER'>('FRIDGE');
@@ -732,6 +734,7 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
 
   const handleSelectStock = (barcode: string, val: number) => {
     soundManager.playScanSuccess();
+    onFirstCheck?.();
     isDirtyRef.current = true;
     const safeVal = Math.max(0, val);
     const willClear = selectedStocks[barcode] === safeVal;
