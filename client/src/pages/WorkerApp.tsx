@@ -16,7 +16,7 @@ import {
   buildCoupangNotice,
 } from '../utils/discordFormat';
 
-const CHILLED_START_MIN = 22 * 60 + 30; // 오후 10:30 (KST)
+const CHILLED_START_MIN = 22 * 60;      // 오후 10:00 (KST)
 const CHILLED_END_MIN = 1 * 60;         // 오전 01:00 (KST)
 
 function isChilledCheckWindowOpen(nowMs: number = Date.now()): boolean {
@@ -591,12 +591,12 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
               <span className="text-sm font-medium text-cyan-700 opacity-90">
                 {!isChilledWindowOpen && chilledAdminBypass
                   ? '🔓 관리자 임시 해제됨 (냉장 · 냉동 발주)'
-                  : '(냉장 · 냉동 발주 · 22:30~01:00)'}
+                  : '(냉장 · 냉동 발주 · 22:00~01:00)'}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink-faint">
                 <Clock className="w-3.5 h-3.5" />
-                오후 10:30 ~ 오전 1:00 체크 가능 (현재 {formatKstTime(nowMs)})
+                오후 10:00 ~ 오전 1:00 체크 가능 (현재 {formatKstTime(nowMs)})
               </span>
             )}
           </button>
@@ -629,7 +629,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
               </div>
               <h3 className="text-lg font-extrabold text-ink">저온 체크 시간이 아닙니다</h3>
               <p className="text-sm text-ink-soft mt-1.5 leading-relaxed break-keep">
-                저온 체크는 <strong className="text-cyan-800">오후 10시 30분 ~ 오전 1시</strong> 사이에만 진행할 수 있습니다.
+                저온 체크는 <strong className="text-cyan-800">오후 10시 ~ 오전 1시</strong> 사이에만 진행할 수 있습니다.
               </p>
               <div className="mt-3 px-3.5 py-2 rounded-xl bg-sunken text-xs font-semibold text-ink-soft flex items-center justify-between">
                 <span>현재 한국 시각</span>
@@ -744,7 +744,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
         )}
       </section>
 
-      {/* 저온(CHILLED) 전용 원터치 체크리스트 — 허용 시간(22:30~01:00) 외 2중 잠금 */}
+      {/* 저온(CHILLED) 전용 원터치 체크리스트 — 허용 시간(22:00~01:00) 외 2중 잠금 */}
       {selectedCategory === 'CHILLED' && !isChilledAllowed && (
         <div className="bg-surface border border-line rounded-3xl p-6 shadow-sm text-center space-y-4">
           <div className="w-14 h-14 mx-auto rounded-2xl bg-sunken flex items-center justify-center">
@@ -753,7 +753,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
           <div>
             <h3 className="text-lg font-extrabold text-ink">저온 체크 가능 시간이 아닙니다</h3>
             <p className="text-sm text-ink-soft mt-1.5 leading-relaxed break-keep">
-              저온 체크는 <strong className="text-cyan-800">오후 10:30 ~ 오전 1:00</strong> 사이에만 가능합니다.
+              저온 체크는 <strong className="text-cyan-800">오후 10:00 ~ 오전 1:00</strong> 사이에만 가능합니다.
               <br />
               <span className="text-xs text-ink-faint">현재 한국 시각: {formatKstTime(nowMs)} · 작성 중이던 임시 내역은 안전하게 보관됩니다.</span>
             </p>
