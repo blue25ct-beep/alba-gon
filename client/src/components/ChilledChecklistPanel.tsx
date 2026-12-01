@@ -402,6 +402,7 @@ const cleanWorkerDisplayName = (rawName: string) =>
     .replace(/^CP\]\s*/i, '')
     .replace(/쿠팡\]\s*/g, '')
     .replace(/\(D\+1\)/gi, '')
+    .replace(/,\s*\d+\s*개(?=,|\s|$)/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 
