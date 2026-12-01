@@ -271,7 +271,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       const orderQty = shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0;
       setToastMessage({
         text: `✅ ${productName} (재고 ${quantity}개 저장 완료)`,
-        sub: orderQty > 0 ? `👉 발주 ${orderQty}개 예정 (목표 ${target}개)` : '👉 재고 충분 (발주 없음)',
+        sub: shortage > 0 ? `👉 재고 부족 (목표 ${target}개)` : '👉 재고 충분',
       });
       setTimeout(() => setToastMessage(null), 3500);
 

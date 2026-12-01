@@ -20,9 +20,7 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
   const [quantity, setQuantity] = useState<number>(initialQuantity);
 
   const targetStock = product?.targetStock ?? 1;
-  const minOrderQty = Math.max(1, product?.minOrderQty ?? 1);
   const shortage = Math.max(0, targetStock - quantity);
-  const predictedOrderQty = shortage > 0 ? Math.ceil(shortage / minOrderQty) * minOrderQty : 0;
 
   const handleAdjust = (delta: number) => {
     setQuantity((prev) => Math.max(0, prev + delta));
@@ -43,7 +41,7 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
             </h2>
             {product && (
               <p className="mt-1.5 text-[13px] text-ink-faint">
-                목표 재고 {targetStock}개 · 최소 발주 {minOrderQty}개 · 매입 {product.cost.toLocaleString()}원
+                목표 재고 {targetStock}개
               </p>
             )}
           </div>
@@ -57,7 +55,7 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
         </div>
 
         <div className="p-6 space-y-4">
-          {/* 실시간 발주 예측 피드백 배너 */}
+          {/* 현재 재고 상태 배너 */}
           <div className={`p-3.5 rounded-2xl border text-sm transition-all ${
             quantity === 0
               ? 'bg-rose-50 border-rose-200 text-rose-800'
@@ -65,7 +63,7 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
               ? 'bg-amber-50 border-amber-200 text-amber-800'
               : 'bg-emerald-50 border-emerald-200 text-emerald-800'
           }`}>
-            <div className="flex justify-between items-center font-bold mb-1">
+            <div className="flex justify-between items-center font-bold">
               <span>
                 {quantity === 0
                   ? '🔴 품절 (재고 0개)'
@@ -76,12 +74,6 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
               <span className="text-xs px-2 py-0.5 rounded-full bg-white/80 border border-current font-semibold">
                 목표 {targetStock}개
               </span>
-            </div>
-            <div className="text-xs opacity-90 flex justify-between items-center mt-1">
-              <span>예상 발주 수량:</span>
-              <strong className="text-sm font-extrabold">
-                {predictedOrderQty > 0 ? `${predictedOrderQty}개 발주 예정` : '발주 없음 (0개)'}
-              </strong>
             </div>
           </div>
 
@@ -105,7 +97,7 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
                 aria-label="재고 수량"
                 className="w-28 text-center text-5xl font-semibold text-ink bg-transparent focus:outline-none tabular"
               />
-              <p className="mt-1 text-[13px] text-ink-faint">현재 재고</p>
+              <p className="mt-1 text-[13px] text-ink-faint">현재 재고 (낱개)</p>
             </div>
 
             <button
