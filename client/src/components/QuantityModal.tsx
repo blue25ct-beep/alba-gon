@@ -37,7 +37,9 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
           <div className="min-w-0">
             <p className="text-[13px] text-ink-faint tabular">{barcode}</p>
             <h2 className="mt-1 text-xl font-semibold text-ink leading-snug break-keep">
-              {product ? product.name : '미등록 상품'}
+              {product
+                ? product.name.replace(/^CP\]\s*/i, '').replace(/쿠팡\]\s*/g, '').replace(/,\s*\d+\s*개(?=,|\s|$)/g, '').trim()
+                : '미등록 상품'}
             </h2>
             {product && (
               <p className="mt-1.5 text-[13px] text-ink-faint">

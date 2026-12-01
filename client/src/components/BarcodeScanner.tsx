@@ -259,11 +259,11 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onDetected, isPa
                     >
                       <span className="min-w-0 flex-1">
                         <span className="block text-[15px] text-ink leading-snug break-keep">
-                          {p.name}
+                          {p.name.replace(/^CP\]\s*/i, '').replace(/쿠팡\]\s*/g, '').replace(/,\s*\d+\s*개(?=,|\s|$)/g, '').trim()}
                         </span>
                         <span className="block mt-0.5 text-[13px]">
                           {renderHighlightedBarcode(p.barcode, manualBarcode)}
-                          <span className="text-ink-faint"> · 최소 {p.minOrderQty}개 · 목표 {p.targetStock}개</span>
+                          <span className="text-ink-faint"> · 목표 {p.targetStock}개</span>
                         </span>
                       </span>
                       <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />
