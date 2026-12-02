@@ -149,7 +149,7 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801123304219', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '걸이대', vendor: 'chilled' }], // 롯데햄)미니비엔나140g(D+1)
   ['8801123000586', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '걸이대', vendor: 'chilled' }], // (1+1)롯데햄]켄터키직화핟빠65g(D+1)
   ['8801123410347', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '걸이대', vendor: 'chilled' }], // (행사)롯데햄]직꾸닭리얼간장100g(D+1)
-  ['8801123308910', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '걸이대', vendor: 'chilled' }], // 롯데햄)의성마늘프랑크140g(D+1)
+  ['8801123308910', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '걸이대', vendor: 'chilled', displayName: '롯데햄)의성마늘프랑크140g (2개입)' }], // 롯데햄)의성마늘프랑크140g(D+1)
   ['8801123309498', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '걸이대', vendor: 'chilled' }], // (행사)롯데햄]의성마늘프랑크빅90g(D+1)
   ['8801066065451', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '걸이대', vendor: 'chilled' }], // (1+1)대림]구운마늘맛후랑크65g(D+1)
   ['8801007618807', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '걸이대', vendor: 'chilled' }], // (2+1)CJ]구운풍미마늘후랑크80g(D+1)
