@@ -1,0 +1,6478 @@
+[
+  {
+    "barcode": "8423453912621",
+    "spchainName": "버지미스터캔-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8423453912621.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "050213085",
+    "spchainName": "기네스캔440ML",
+    "seedName": "기네스캔440ML",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/050213085.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "0796030624940",
+    "spchainName": "롱보드아일랜드캔-473ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/0796030624940.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "0796030624964",
+    "spchainName": "빅웨이브골든에일캔-473ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/0796030624964.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "18200250002",
+    "spchainName": "버드와이저캔-740ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 15,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/18200250002.jpg",
+    "targetStock": null,
+    "minOrderQty": 15
+  },
+  {
+    "barcode": "4801032111025",
+    "spchainName": "산미구엘필젠병320ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4801032111025.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4891032840421",
+    "spchainName": "산미구엘페일펠젠캔-500ML",
+    "seedName": "산미구엘페일펠젠캔-500ML",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4891032840421.jpg",
+    "targetStock": 8,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901004006714",
+    "spchainName": "아사히캔슈퍼드라이-350ml",
+    "seedName": "아사히캔슈퍼드라이-350ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901004006714.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901004006813",
+    "spchainName": "아사히캔슈퍼드라이-500ml",
+    "seedName": "아사히]수퍼드라이(대캔)500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901004006813.jpg",
+    "targetStock": 1,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4901004057044",
+    "spchainName": "아사히생맥주캔-340ml",
+    "seedName": "아사히]생맥주수퍼드라이(소캔)340ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901004057044.jpg",
+    "targetStock": 1,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4901004058379",
+    "spchainName": "아사히생캔-485ml",
+    "seedName": "아사히생캔-485ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901004058379.jpg",
+    "targetStock": 10,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901004061690",
+    "spchainName": "아사히생쇼쿠사이캔-340ml",
+    "seedName": "아사히생쇼쿠사이캔-340ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901004061690.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901777196698",
+    "spchainName": "호로요이피치-350ml",
+    "seedName": "호로요이피치-350ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901777196698.jpg",
+    "targetStock": 8,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901777211742",
+    "spchainName": "호로요이그레이프-350ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901777211742.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901777251977",
+    "spchainName": "호로요이화이트샤워-350ml",
+    "seedName": "호로요이화이트샤워-350ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901777251977.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901777344259",
+    "spchainName": "호로요이하피클샤워-350ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901777344259.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901880851446",
+    "spchainName": "삿포로맥주(캔)-500ml",
+    "seedName": "삿포로맥주(캔)-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901880851446.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901880879891",
+    "spchainName": "에비스캔-500ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901880879891.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4902051032268",
+    "spchainName": "하쿠시카준마이긴죠팩-900",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4902051032268.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4902051032961",
+    "spchainName": "하쿠시카혼죠죠팩-900",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4902051032961.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4902051340615",
+    "spchainName": "스모팩-900",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4902051340615.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4962656135016",
+    "spchainName": "오리온더드래프트캔-500ml",
+    "seedName": "오리온더드래프트캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4962656135016.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4976879061496",
+    "spchainName": "닛꼬오니-900ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4976879061496.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4977042240922",
+    "spchainName": "간바레오또상팩-900ml",
+    "seedName": "간바레오또상팩-900ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4977042240922.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4977042300596",
+    "spchainName": "간바레오또상캔180ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 48,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4977042300596.jpg",
+    "targetStock": null,
+    "minOrderQty": 48
+  },
+  {
+    "barcode": "5010278103667",
+    "spchainName": "짐빔화이트-200ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5010278103667.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "5010278103735",
+    "spchainName": "짐빔하이볼레몬캔350ml",
+    "seedName": "짐빔하이볼레몬캔350ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5010278103735.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "5010278103759",
+    "spchainName": "짐빔하이볼자몽캔350ml",
+    "seedName": "짐빔하이볼자몽캔350ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5010278103759.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "5010278105746",
+    "spchainName": "짐빔하이볼진저캔-350ml",
+    "seedName": "짐빔하이볼진저캔-350ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5010278105746.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6001108055798",
+    "spchainName": "버니니클래식275ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6001108055798.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6001108102690",
+    "spchainName": "버니니엠버-275ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6001108102690.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6901035603232",
+    "spchainName": "칭타오500캔",
+    "seedName": "비어케이]칭타오(대캔)500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901035603232.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6901035605274",
+    "spchainName": "칭타오캔330ml",
+    "seedName": "칭타오캔330ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901035605274.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6922384910901",
+    "spchainName": "하얼빈프레시병-610ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6922384910901.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "6922384911137",
+    "spchainName": "하얼빈캔맥주-500ml",
+    "seedName": "하얼빈캔맥주-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6922384911137.jpg",
+    "targetStock": 12,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "7804320131344",
+    "spchainName": "디아블로로제-750ml",
+    "seedName": "디아블로로제-750ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/7804320131344.jpg",
+    "targetStock": 12,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "7804320746555",
+    "spchainName": "디아블로레드블랜드-750ml",
+    "seedName": "디아블로레드블랜드-750ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/7804320746555.jpg",
+    "targetStock": 12,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8429531014843",
+    "spchainName": "레알푸엔테드라이레드750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8429531014843.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8429531014850",
+    "spchainName": "레알푸엔터세미스윗레드750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8429531014850.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8594404005782",
+    "spchainName": "코젤라거캔-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8594404005782.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8806142702848",
+    "spchainName": "디아블로쉬라즈750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8806142702848.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8594404008042",
+    "spchainName": "코젤다크캔500ml",
+    "seedName": "코젤다크캔500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8594404008042.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8712000052973",
+    "spchainName": "하이네켄슈퍼켄-710ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8712000052973.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8712000057190",
+    "spchainName": "하이네켄실버캔-500ml",
+    "seedName": "하이네켄실버캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8712000057190.jpg",
+    "targetStock": 7,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801021229423",
+    "spchainName": "버드와이저0.0캔-500ml",
+    "seedName": "버드와이저0.0캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021229423.jpg",
+    "targetStock": 6,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801021230863",
+    "spchainName": "스텔라캔-740ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 15,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021230863.jpg",
+    "targetStock": null,
+    "minOrderQty": 15
+  },
+  {
+    "barcode": "8801858046583",
+    "spchainName": "카스캔-740ml",
+    "seedName": "카스캔-740ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 15,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858046583.jpg",
+    "targetStock": 15,
+    "minOrderQty": 15
+  },
+  {
+    "barcode": "8806142702831",
+    "spchainName": "디아블로까쇼750ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8806142702831.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8806142702886",
+    "spchainName": "디아블로샤도네-750ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8806142702886.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809158900321",
+    "spchainName": "화요17%-375ml",
+    "seedName": "화요17%-375ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809158900321.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809158900437",
+    "spchainName": "화요금19-375ml",
+    "seedName": "화요금19-375ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809158900437.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809158901526",
+    "spchainName": "화요41%-375ML",
+    "seedName": "화요41%-375ML",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809158901526.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809158902424",
+    "spchainName": "화요25%-375ml",
+    "seedName": "화요25%-375ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809158902424.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809164619606",
+    "spchainName": "아사히병수퍼드라이-640ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809164619606.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809267520793",
+    "spchainName": "G7까베르네쇼비뇽R.750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809267520793.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809267520809",
+    "spchainName": "G7샤도네이W.750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809267520809.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809267520816",
+    "spchainName": "G7메를로레드750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809267520816.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809311399184",
+    "spchainName": "에델바이스캔-500ml",
+    "seedName": "에델바이스캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809311399184.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8809311399818",
+    "spchainName": "H)타이거캔-500ml",
+    "seedName": "H)타이거캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809311399818.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8855796034416",
+    "spchainName": "KGB레몬병-275ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8855796034416.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8855796034423",
+    "spchainName": "KGB레몬캔-330ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8855796034423.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8888017200185",
+    "spchainName": "타이거라들러자몽캔500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8888017200185.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8888017200215",
+    "spchainName": "타이거포멜로캔-500ml",
+    "seedName": "타이거포멜로캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8888017200215.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8934822520137",
+    "spchainName": "신)타이거라들러레몬캔-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8934822520137.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8934822470111",
+    "spchainName": "신)하이네켄(캔)-330ml",
+    "seedName": "신)하이네켄(캔)-330ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8934822470111.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8934822470135",
+    "spchainName": "신)하이네켄캔-500ml",
+    "seedName": "하이네켄]하이네켄(대캔)500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8934822470135.jpg",
+    "targetStock": 10,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901880879884",
+    "spchainName": "에비스캔350ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901880879884.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8712000055721",
+    "spchainName": "하이네켄0.0캔-330ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8712000055721.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901880211431",
+    "spchainName": "삿포로생맥주70캔-500ml",
+    "seedName": "삿포로생맥주70캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901880211431.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8712000056896",
+    "spchainName": "하이네켄0.0-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8712000056896.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6901035622493",
+    "spchainName": "칭타오논알콜릭캔-330ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901035622493.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6901035626378",
+    "spchainName": "칭타오논알콜레몬캔-330ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901035626378.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8850999014616",
+    "spchainName": "싱하캔-490ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8850999014616.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8423453916568",
+    "spchainName": "쿼트캔-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8423453916568.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8809803130714",
+    "spchainName": "만땅맥주캔5%-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809803130714.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6901035617093",
+    "spchainName": "칭타오스타우트캔-500ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901035617093.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901777153325",
+    "spchainName": "산토리캔-500ml",
+    "seedName": "산토리캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901777153325.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6901035630306",
+    "spchainName": "칭타오엑스트라라이트캔500ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901035630306.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6901035607230",
+    "spchainName": "칭타오퓨어생캔-500ml",
+    "seedName": "칭타오퓨어생캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901035607230.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6901035603010",
+    "spchainName": "칭타오병-640ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901035603010.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801027884961",
+    "spchainName": "기네스논알콜캔-440ml",
+    "seedName": "기네스논알콜캔-440ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801027884961.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119198013",
+    "spchainName": "효케츠복숭아캔-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119198013.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801021235240",
+    "spchainName": "산토리나마캔-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021235240.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119198075",
+    "spchainName": "효케츠레몬캔-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119198075.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801021236087",
+    "spchainName": "코로나맥주병-330ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021236087.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8690582702403",
+    "spchainName": "칼스버그루나호핑캔-500ml",
+    "seedName": "칼스버그루나호핑캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8690582702403.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "5000213030622",
+    "spchainName": "기네스스타우드캔-440ml",
+    "seedName": "기네스스타우드캔-440ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5000213030622.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901004039026",
+    "spchainName": "아사히스타일프리캔-500ml",
+    "seedName": "아사히스타일프리캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901004039026.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4066600211822",
+    "spchainName": "파울라너뮌헨라거캔-500ml",
+    "seedName": "파울라너뮌헨라거캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4066600211822.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4066600292821",
+    "spchainName": "파울라너바이스캔-500ml",
+    "seedName": "파울라너바이스캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4066600292821.jpg",
+    "targetStock": 6,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801858048600",
+    "spchainName": "올제로카스캔-350ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858048600.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8809363883266",
+    "spchainName": "선양오크소맥캔5.7-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809363883266.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8594404020358",
+    "spchainName": "코젤다크논알콜캔-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8594404020358.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4904230075905",
+    "spchainName": "아사히레몬하이볼캔-350ml",
+    "seedName": "아사히레몬하이볼캔-350ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4904230075905.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8593868006847",
+    "spchainName": "신)밀러캔-500ml",
+    "seedName": "신)밀러캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8593868006847.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8410793156129",
+    "spchainName": "담레몬캔-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8410793156129.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8410793286123",
+    "spchainName": "에스트렐라담바르셀로나캔500ml",
+    "seedName": "에스트렐라담바르셀로나캔500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8410793286123.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8410793336125",
+    "spchainName": "이네딧담캔-500ml",
+    "seedName": "이네딧담캔-500ml",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8410793336125.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "5600230679622",
+    "spchainName": "칸토노노비뉴베르데블랑코-750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5600230679622.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "7804444002643",
+    "spchainName": "부숑카베르네쇼비뇽-750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/7804444002643.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "7804444002650",
+    "spchainName": "부숑클래식샤도네이-750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/7804444002650.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "5740700992896",
+    "spchainName": "칼스버그500캔",
+    "seedName": "칼스버그500캔",
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5740700992896.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4904230074342",
+    "spchainName": "닛카프론티어-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4904230074342.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "728817199129",
+    "spchainName": "월계관준마이-750",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/728817199129.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809556111831",
+    "spchainName": "제주누보무알콜캔-355ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809556111831.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8809556112999",
+    "spchainName": "제주누보망고논알콜릭캔-355ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809556112999.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "9421030108909",
+    "spchainName": "크루저그레이프캔-420ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/9421030108909.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "9421030108930",
+    "spchainName": "크루저워터멜론캔-420ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/9421030108930.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8809369198661",
+    "spchainName": "티토스보드카-750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809369198661.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "0080686001409",
+    "spchainName": "짐빔화이트-750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/0080686001409.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "5010278106200",
+    "spchainName": "짐빔허니-700ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5010278106200.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "5010278106927",
+    "spchainName": "짐빔파인애플-700ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5010278106927.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "5010278106422",
+    "spchainName": "짐빔하이볼플레인캔350ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5010278106422.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801858048853",
+    "spchainName": "카스논알콜캔-500ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858048853.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801858048921",
+    "spchainName": "카스레몬제로캔-330ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858048921.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801858048952",
+    "spchainName": "카스레몬제로캔-495ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858048952.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8809990482108",
+    "spchainName": "돈블랙1001카버네쇼비뇽-750ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809990482108.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809990482115",
+    "spchainName": "돈블랑1001쇼비뇽블랑-750ML",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809990482115.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "7808704700287",
+    "spchainName": "알파카소비뇽블랑-750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/7808704700287.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "7808704700270",
+    "spchainName": "알파카카베네쇼비뇽-750ml",
+    "seedName": null,
+    "primaryCategory": "전단상품(주류)",
+    "categories": [
+      "전단상품(주류)",
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/7808704700270.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801048101023",
+    "spchainName": "진로이즈백병360ml",
+    "seedName": "진로]뉴트로이즈백(병)360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048101023.jpg",
+    "targetStock": 10,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048951017",
+    "spchainName": "뉴)참이슬후16%-360ml",
+    "seedName": "진로]참이슬후레쉬(병)360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048951017.jpg",
+    "targetStock": 12,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100129378",
+    "spchainName": "신)좋은데이지15.7%-360ml",
+    "seedName": "무학]좋은데이(병)360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100129378.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100129699",
+    "spchainName": "신)화이트소주(지)19%-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100129699.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801137520018",
+    "spchainName": "대선소주지15.9%-360ml",
+    "seedName": "대선]대선소주(병)360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137520018.jpg",
+    "targetStock": 10,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801137510019",
+    "spchainName": "시원소주지18%-360ml",
+    "seedName": "시원소주지18%-360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137510019.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801152136676",
+    "spchainName": "새로15.7%-360ml",
+    "seedName": "새로15.7%-360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801152136676.jpg",
+    "targetStock": 10,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801798000560",
+    "spchainName": "한라산순한16%-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801798000560.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801798000027",
+    "spchainName": "한라산오리21%-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801798000027.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801460000157",
+    "spchainName": "선양소주14.9-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801460000157.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048121007",
+    "spchainName": "진로골드제로15.5-360ml",
+    "seedName": "진로골드제로15.5-360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048121007.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048101016",
+    "spchainName": "신)진로25%/-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048101016.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048941025",
+    "spchainName": "신)참이슬클20.1-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048941025.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100133009",
+    "spchainName": "19%부산갈매기빨강-360ml",
+    "seedName": "19%부산갈매기빨강-360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100133009.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100133498",
+    "spchainName": "16%부산갈매기파랑-360ml",
+    "seedName": "16%부산갈매기파랑-360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100133498.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "2600299030016",
+    "spchainName": "뉴가)참이슬6입16%-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 4,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600299030016.jpg",
+    "targetStock": null,
+    "minOrderQty": 4
+  },
+  {
+    "barcode": "2600299030030",
+    "spchainName": "가)진로이즈백6입-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 4,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600299030030.jpg",
+    "targetStock": null,
+    "minOrderQty": 4
+  },
+  {
+    "barcode": "260020760005",
+    "spchainName": "신)좋은데이*6입15.7%가-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 4,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/260020760005.jpg",
+    "targetStock": null,
+    "minOrderQty": 4
+  },
+  {
+    "barcode": "2600314020060",
+    "spchainName": "가)대선소주15.9%*6입",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 4,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600314020060.jpg",
+    "targetStock": null,
+    "minOrderQty": 4
+  },
+  {
+    "barcode": "8801137514017",
+    "spchainName": "가)시원소주*6입-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 4,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137514017.jpg",
+    "targetStock": null,
+    "minOrderQty": 4
+  },
+  {
+    "barcode": "8801152136720",
+    "spchainName": "가)새로6입15.7%-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 4,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801152136720.jpg",
+    "targetStock": null,
+    "minOrderQty": 4
+  },
+  {
+    "barcode": "2600207600027",
+    "spchainName": "신)좋은데이(P)15.7%/가정-360ml",
+    "seedName": "신)좋은데이(P)15.7%/가정-360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 30,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600207600027.jpg",
+    "targetStock": 30,
+    "minOrderQty": 30
+  },
+  {
+    "barcode": "2600314020053",
+    "spchainName": "대선소주(P)가-360ML",
+    "seedName": "대선소주(P)가-360ML",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 30,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600314020053.jpg",
+    "targetStock": 30,
+    "minOrderQty": 30
+  },
+  {
+    "barcode": "2600314020022",
+    "spchainName": "시원소주(P)/가-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 30,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600314020022.jpg",
+    "targetStock": null,
+    "minOrderQty": 30
+  },
+  {
+    "barcode": "8801048101115",
+    "spchainName": "진로패트640ml",
+    "seedName": "진로패트640ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048101115.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048943319",
+    "spchainName": "참이슬클패트20.1%640ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048943319.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048953301",
+    "spchainName": "뉴)참이슬후16%640페트",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048953301.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100159733",
+    "spchainName": "좋은데이패트15.7-640ml",
+    "seedName": "무학]좋은데이(패트)640ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100159733.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100119324",
+    "spchainName": "화이트패트19%-640ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100119324.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801137140537",
+    "spchainName": "대선패트15.9%-640ML",
+    "seedName": "대선패트15.9%-640ML",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137140537.jpg",
+    "targetStock": 10,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801137110233",
+    "spchainName": "시원패트18%-640ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137110233.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801152136843",
+    "spchainName": "새로패트15.7-640ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801152136843.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801798000621",
+    "spchainName": "한라산순한패트16%-640ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801798000621.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801798011061",
+    "spchainName": "한라산오리패트21%-640ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801798011061.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048956302",
+    "spchainName": "참이슬후16패트-500ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048956302.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048101078",
+    "spchainName": "진로패트400ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048101078.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048121021",
+    "spchainName": "진로골드제로패트15.5-550ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048121021.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100130350",
+    "spchainName": "좋은데이패트-450ML",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100130350.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100149727",
+    "spchainName": "좋은데이패트15.7%-360ml",
+    "seedName": "좋은데이패트15.7%-360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100149727.jpg",
+    "targetStock": 10,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100119126",
+    "spchainName": "화이트패트19%-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100119126.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100128722",
+    "spchainName": "좋은데이패트15.7%-200ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100128722.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801137100050",
+    "spchainName": "대선패트15.9%-400ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137100050.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801137110134",
+    "spchainName": "시원패트-400ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137110134.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "2600314020084",
+    "spchainName": "대선패트-200ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600314020084.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801137110431",
+    "spchainName": "시원패트-200ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137110431.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801460000218",
+    "spchainName": "선양패트14.9-400ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801460000218.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048954308",
+    "spchainName": "참이슬후16페트-1.8",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048954308.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801048943302",
+    "spchainName": "참이슬클패트20.1%-1.8L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048943302.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801100189723",
+    "spchainName": "좋은데이패트15.7%-1.8L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 8,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100189723.jpg",
+    "targetStock": null,
+    "minOrderQty": 8
+  },
+  {
+    "barcode": "8801100189525",
+    "spchainName": "화이트패트19%-1.8L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 8,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100189525.jpg",
+    "targetStock": null,
+    "minOrderQty": 8
+  },
+  {
+    "barcode": "8801100183530",
+    "spchainName": "좋은데이담금주30%-1.8L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 8,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100183530.jpg",
+    "targetStock": null,
+    "minOrderQty": 8
+  },
+  {
+    "barcode": "8801100130923",
+    "spchainName": "좋은데이패트25%-1.8L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 8,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100130923.jpg",
+    "targetStock": null,
+    "minOrderQty": 8
+  },
+  {
+    "barcode": "8801100113636",
+    "spchainName": "좋은데이담금주30%-3.6L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 4,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100113636.jpg",
+    "targetStock": null,
+    "minOrderQty": 4
+  },
+  {
+    "barcode": "8801100113735",
+    "spchainName": "좋은데이담금주30%-5L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 2,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100113735.jpg",
+    "targetStock": null,
+    "minOrderQty": 2
+  },
+  {
+    "barcode": "8801137140735",
+    "spchainName": "대선패트15.9%-1.8L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 8,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137140735.jpg",
+    "targetStock": null,
+    "minOrderQty": 8
+  },
+  {
+    "barcode": "8801137110332",
+    "spchainName": "시원패트18%-1.8L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 8,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137110332.jpg",
+    "targetStock": null,
+    "minOrderQty": 8
+  },
+  {
+    "barcode": "8801137130033",
+    "spchainName": "대선담금주패트30%-1.8L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 8,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137130033.jpg",
+    "targetStock": null,
+    "minOrderQty": 8
+  },
+  {
+    "barcode": "8801137130132",
+    "spchainName": "대선담금주30%-3.6L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 4,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137130132.jpg",
+    "targetStock": null,
+    "minOrderQty": 4
+  },
+  {
+    "barcode": "8801137130231",
+    "spchainName": "대선담금주30%-5L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 2,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137130231.jpg",
+    "targetStock": null,
+    "minOrderQty": 2
+  },
+  {
+    "barcode": "8801152233788",
+    "spchainName": "처음처럼패트16%-1.8L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801152233788.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801048096008",
+    "spchainName": "1924일품진로25%-375ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048096008.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801048096855",
+    "spchainName": "일품진로언더락기획-375*3",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 3,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048096855.jpg",
+    "targetStock": null,
+    "minOrderQty": 3
+  },
+  {
+    "barcode": "8801048096039",
+    "spchainName": "일품진로오크43언더락잔기획",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 4,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048096039.jpg",
+    "targetStock": null,
+    "minOrderQty": 4
+  },
+  {
+    "barcode": "8801100130473",
+    "spchainName": "좋은데이깔라만시12.5-360ml",
+    "seedName": "좋은데이깔라만시12.5-360ml",
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100130473.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801022023211",
+    "spchainName": "새로패트15.7-400ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022023211.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100119720",
+    "spchainName": "화이트패트19.9%-200ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100119720.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801147100217",
+    "spchainName": "잎새주16%패트-640ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801147100217.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801147121731",
+    "spchainName": "잎새주16%-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801147121731.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801147100194",
+    "spchainName": "잎새주16%패트-1.8L",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": false,
+    "imageFile": null,
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801460000348",
+    "spchainName": "선양오크14.9%-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801460000348.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801460000546",
+    "spchainName": "선양오크패트14.9-400ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801460000546.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801137630014",
+    "spchainName": "대선)부산소주15.7%-360ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137630014.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801137634012",
+    "spchainName": "부산패트15.7-640ml",
+    "seedName": null,
+    "primaryCategory": "소주류",
+    "categories": [
+      "소주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137634012.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801858044688",
+    "spchainName": "신)카스병맥주-640ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858044688.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801858011017",
+    "spchainName": "카스캔맥주-355ml",
+    "seedName": "오비]카스(소캔)355ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858011017.jpg",
+    "targetStock": 7,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119241511",
+    "spchainName": "필라이트후레캔500ML",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119241511.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119381019",
+    "spchainName": "하)켈리캔-500ml",
+    "seedName": "진로]켈리(대캔)500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119381019.jpg",
+    "targetStock": 10,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801858046743",
+    "spchainName": "카스알뜰팩370*8",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 3,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858046743.jpg",
+    "targetStock": null,
+    "minOrderQty": 3
+  },
+  {
+    "barcode": "8801030995517",
+    "spchainName": "신)클라우드병-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030995517.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801022915264",
+    "spchainName": "클라크러시캔-350ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022915264.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119248312",
+    "spchainName": "필라CLEAR생피쳐-1.6L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119248312.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "6901035628228",
+    "spchainName": "칭타오캔-710ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901035628228.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801119197054",
+    "spchainName": "국산)기린이치방캔5%-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119197054.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119381415",
+    "spchainName": "하)켈리피쳐-1.6L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119381415.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801030999034",
+    "spchainName": "클라우드캔공용-355ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030999034.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4902335060215",
+    "spchainName": "블루문캔-500ml",
+    "seedName": "블루문캔-500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4902335060215.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119740014",
+    "spchainName": "테라캔-355ML",
+    "seedName": "진로]테라(소캔)355ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119740014.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119380012",
+    "spchainName": "하)켈리병-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119380012.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809624620623",
+    "spchainName": "카브루IPA캔-500ML",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809624620623.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119248213",
+    "spchainName": "필라CLEAR생캔-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119248213.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801022915271",
+    "spchainName": "클라크러시캔-470ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022915271.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801021105154",
+    "spchainName": "필굿캔-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021105154.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801021105192",
+    "spchainName": "필굿페트-1.6L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021105192.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801022025291",
+    "spchainName": "클라우드캔-470ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022025291.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801858047139",
+    "spchainName": "카스롤링팩캔375*10",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 2,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858047139.jpg",
+    "targetStock": null,
+    "minOrderQty": 2
+  },
+  {
+    "barcode": "8801119241610",
+    "spchainName": "필라이트후레쉬페트-1L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119241610.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801858048501",
+    "spchainName": "카스라이트464*8가성비팩",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 3,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858048501.jpg",
+    "targetStock": null,
+    "minOrderQty": 3
+  },
+  {
+    "barcode": "8801858044701",
+    "spchainName": "신)카스병지맥주-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858044701.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801119834201",
+    "spchainName": "하이트캔맥주-500ml",
+    "seedName": "하이트캔맥주-500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119834201.jpg",
+    "targetStock": 10,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119241719",
+    "spchainName": "필라이트후레쉬페트-1.6L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119241719.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801021236704",
+    "spchainName": "필굿엑스트라큐팩-1.6L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021236704.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801119650559",
+    "spchainName": "테라캔453*16캔+테라제로",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 1,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119650559.jpg",
+    "targetStock": null,
+    "minOrderQty": 1
+  },
+  {
+    "barcode": "8801858048488",
+    "spchainName": "카스라이트370*8알뜰팩",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 3,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858048488.jpg",
+    "targetStock": null,
+    "minOrderQty": 3
+  },
+  {
+    "barcode": "8801858011024",
+    "spchainName": "카스캔-500ml",
+    "seedName": "오비]카스(대캔)500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858011024.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119241412",
+    "spchainName": "필라이트후레쉬캔355ML",
+    "seedName": "필라이트후레쉬캔355ML",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119241412.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119248015",
+    "spchainName": "필라CLEAR생캔-350ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119248015.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119730114",
+    "spchainName": "테라피쳐-1L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119730114.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801119733016",
+    "spchainName": "테라피쳐-1.9L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119733016.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801030949107",
+    "spchainName": "클라크러시병4.5-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030949107.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801119807281",
+    "spchainName": "하이트맥주병(지)-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119807281.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801119745316",
+    "spchainName": "테라캔-453ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119745316.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801022023181",
+    "spchainName": "클라크러시패트-1.6L",
+    "seedName": "Unknown",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022023181.jpg",
+    "targetStock": 1,
+    "minOrderQty": 1
+  },
+  {
+    "barcode": "8801858047344",
+    "spchainName": "카스가성비캔464*8",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 3,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858047344.jpg",
+    "targetStock": null,
+    "minOrderQty": 3
+  },
+  {
+    "barcode": "8801119380418",
+    "spchainName": "하)켈리캔-355ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119380418.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119770011",
+    "spchainName": "테라병(지)-500ML",
+    "seedName": "테라병(지)-500ML",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119770011.jpg",
+    "targetStock": 12,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "2600299230058",
+    "spchainName": "신)하이트맥주/가정-500ml(P박스)",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600299230058.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801119730015",
+    "spchainName": "테라피쳐-1.6L",
+    "seedName": "진로]테라(피쳐)1.6L",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119730015.jpg",
+    "targetStock": 1,
+    "minOrderQty": 1
+  },
+  {
+    "barcode": "8801021106878",
+    "spchainName": "오비라거캔-355ml",
+    "seedName": "오비라거캔-355ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021106878.jpg",
+    "targetStock": 6,
+    "minOrderQty": 1
+  },
+  {
+    "barcode": "8801021083520",
+    "spchainName": "신)카프리(병)-330ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021083520.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801021216485",
+    "spchainName": "신)버드와이저(병)-330ml",
+    "seedName": "신)버드와이저(병)-330ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021216485.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801858042004",
+    "spchainName": "카스라이트큐팩-1L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858042004.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "3080216031811",
+    "spchainName": "1664블랑캔-500ml",
+    "seedName": "1664블랑캔-500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/3080216031811.jpg",
+    "targetStock": 8,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119773814",
+    "spchainName": "테라라이트패트-1.6L",
+    "seedName": "Unknown",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119773814.jpg",
+    "targetStock": 1,
+    "minOrderQty": 1
+  },
+  {
+    "barcode": "9015180127820",
+    "spchainName": "예거복숭아라들러캔-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/9015180127820.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801858011048",
+    "spchainName": "카스라이트캔-355ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858011048.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119740212",
+    "spchainName": "테라미니캔250ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119740212.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8809556110223",
+    "spchainName": "제주펠롱에일캔-500ml",
+    "seedName": "제주펠롱에일캔-500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809556110223.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119773418",
+    "spchainName": "테라라이트캔-453ml",
+    "seedName": "테라라이트캔-453ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119773418.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "2600299230041",
+    "spchainName": "신)하이트맥주/가정-330ml(P박스)",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 30,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600299230041.jpg",
+    "targetStock": null,
+    "minOrderQty": 30
+  },
+  {
+    "barcode": "8801858133368",
+    "spchainName": "카스라이트큐팩-1.6L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858133368.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "2600458300028",
+    "spchainName": "신)카스맥주/가정-330ml(P박스)",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 30,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600458300028.jpg",
+    "targetStock": null,
+    "minOrderQty": 30
+  },
+  {
+    "barcode": "2600458300035",
+    "spchainName": "신)카스맥주/가정-500ml(P박스)",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/2600458300035.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801858133337",
+    "spchainName": "카스큐팩-1.6L",
+    "seedName": "Unknown",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858133337.jpg",
+    "targetStock": 1,
+    "minOrderQty": 1
+  },
+  {
+    "barcode": "8801858041984",
+    "spchainName": "카스큐팩-1L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858041984.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809363881286",
+    "spchainName": "대표밀맥주캔-500ml",
+    "seedName": "대표밀맥주캔-500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809363881286.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801858045067",
+    "spchainName": "카스미니캔250",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858045067.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801858042769",
+    "spchainName": "카스라이트캔-500ml",
+    "seedName": "오비]카스라이트(대캔)500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858042769.jpg",
+    "targetStock": 10,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119381811",
+    "spchainName": "켈리캔-453ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119381811.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119834409",
+    "spchainName": "하이트캔맥주-355ml",
+    "seedName": "하이트캔맥주-355ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119834409.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "5901594001006",
+    "spchainName": "1664블랑캔330ML",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5901594001006.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "9015180126458",
+    "spchainName": "예거청포도라들러캔-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/9015180126458.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8809556110001",
+    "spchainName": "제주위트에일캔-500ML",
+    "seedName": "제주위트에일캔-500ML",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809556110001.jpg",
+    "targetStock": 3,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119381910",
+    "spchainName": "켈리특가임팩트캔-360ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119381910.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119745415",
+    "spchainName": "테라용량업캔-360ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119745415.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119773319",
+    "spchainName": "테라라이트캔-355ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119773319.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119740113",
+    "spchainName": "테라캔-500ML",
+    "seedName": "진로]테라(대캔)500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119740113.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119773012",
+    "spchainName": "테라라이트지-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119773012.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801858046309",
+    "spchainName": "카스큐팩-2L",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801858046309.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801030998075",
+    "spchainName": "클라우드캔500ml",
+    "seedName": "롯데주류]클라우드(캔)500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030998075.jpg",
+    "targetStock": 1,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801021213217",
+    "spchainName": "국산)버드와이저(캔)-500ml",
+    "seedName": "오비]버드와이저(대캔)500ml",
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801021213217.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "9015180127332",
+    "spchainName": "예거자몽라들러캔-500ml",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/9015180127332.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801119650634",
+    "spchainName": "테라캔360*12밀폐용기",
+    "seedName": null,
+    "primaryCategory": "맥주류",
+    "categories": [
+      "맥주류"
+    ],
+    "qtyPerBox": 1,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801119650634.jpg",
+    "targetStock": null,
+    "minOrderQty": 1
+  },
+  {
+    "barcode": "8801100135300",
+    "spchainName": "톡소다딸기5%-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100135300.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8805377000101",
+    "spchainName": "수성후레쉬40%-250ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8805377000101.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801079522019",
+    "spchainName": "화랑-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801079522019.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801022025277",
+    "spchainName": "새로다래-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022025277.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801022023679",
+    "spchainName": "새로살구-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022023679.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100129491",
+    "spchainName": "신)매실마을-330ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100129491.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100129477",
+    "spchainName": "가을국화-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100129477.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809099290116",
+    "spchainName": "광양매실주-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 15,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809099290116.jpg",
+    "targetStock": null,
+    "minOrderQty": 15
+  },
+  {
+    "barcode": "8801147123087",
+    "spchainName": "15년매취순16%-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801147123087.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801147121847",
+    "spchainName": "신)보해복분자주-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801147121847.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801147125876",
+    "spchainName": "고마그라제17%375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801147125876.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801147125692",
+    "spchainName": "명주도감가시오가피-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801147125692.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801147125753",
+    "spchainName": "복받은부라더홍연11%-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801147125753.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809106483753",
+    "spchainName": "고창선운복분자-375ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809106483753.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809079040267",
+    "spchainName": "안동소주일품40%-350ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809079040267.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809079040250",
+    "spchainName": "안동소주일품21%-350ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809079040250.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809861950026",
+    "spchainName": "원소주스피릿24%-375ml",
+    "seedName": "원소주스피릿24%-375ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809861950026.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809861950101",
+    "spchainName": "원소주클래식28%-375ml",
+    "seedName": "원소주클래식28%-375ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809861950101.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8802521122221",
+    "spchainName": "국순당쌀막걸리750pet",
+    "seedName": "국순당쌀막걸리750pet",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802521122221.jpg",
+    "targetStock": 12,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8802521894760",
+    "spchainName": "국순당)쌀바나나막걸리-750ml",
+    "seedName": "국순당)쌀바나나막걸리-750ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802521894760.jpg",
+    "targetStock": 12,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801079706600",
+    "spchainName": "경주법주쌀막걸리-750ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801079706600.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801079806607",
+    "spchainName": "법주)쌀청포도막걸리750ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801079806607.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8802521105019",
+    "spchainName": "예담13%-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802521105019.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801079411108",
+    "spchainName": "경주법주원컵-200ml",
+    "seedName": "경주법주원컵-200ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801079411108.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801079524105",
+    "spchainName": "법주골드-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 8,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801079524105.jpg",
+    "targetStock": null,
+    "minOrderQty": 8
+  },
+  {
+    "barcode": "8801079416103",
+    "spchainName": "법주천수-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801079416103.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801079418107",
+    "spchainName": "법주천수-1.8L",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801079418107.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801030995425",
+    "spchainName": "신)백화수복-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030995425.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801030995401",
+    "spchainName": "신)백화수복-1.8L",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 8,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030995401.jpg",
+    "targetStock": null,
+    "minOrderQty": 8
+  },
+  {
+    "barcode": "8801048225002",
+    "spchainName": "진로포도주-500ml(뉴)",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048225002.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801137650012",
+    "spchainName": "대선와인360-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137650012.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801030951582",
+    "spchainName": "레몬진7.0캔-500ml",
+    "seedName": "레몬진7.0캔-500ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030951582.jpg",
+    "targetStock": 8,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801030949138",
+    "spchainName": "레몬진9.0캔-500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030949138.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801030951612",
+    "spchainName": "레몬진캔4.5-500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030951612.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801022026083",
+    "spchainName": "자몽진9.0캔-500ml",
+    "seedName": "자몽진9.0캔-500ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022026083.jpg",
+    "targetStock": 6,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801100133856",
+    "spchainName": "톡소다자몽허니블랙티캔5%-500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100133856.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801100133849",
+    "spchainName": "톡소다애플시나몬캔-5%-500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100133849.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "4901777169043",
+    "spchainName": "산토리가쿠빈700ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901777169043.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801080124189",
+    "spchainName": "오크젠16%-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801080124189.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801030995470",
+    "spchainName": "신)청하-300ml(지)",
+    "seedName": "신)청하-300ml(지)",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030995470.jpg",
+    "targetStock": 6,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801030949060",
+    "spchainName": "별빛청하로제-295ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030949060.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809158900215",
+    "spchainName": "화요25%-500ML",
+    "seedName": "화요25%-500ML",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809158900215.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809158900024",
+    "spchainName": "화요41%-500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809158900024.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809158900154",
+    "spchainName": "화요53%-500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809158900154.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809158905142",
+    "spchainName": "화요25.41%하이볼잔세트-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 5,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809158905142.jpg",
+    "targetStock": null,
+    "minOrderQty": 5
+  },
+  {
+    "barcode": "6921976722540",
+    "spchainName": "북경이과두주-125ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6921976722540.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6921976722366",
+    "spchainName": "북경고량주-250ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6921976722366.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "6908545679337",
+    "spchainName": "펑라이연태골드34%-500",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6908545679337.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "5998850337993",
+    "spchainName": "금용이과두주125ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5998850337993.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "0763955842414",
+    "spchainName": "금용고량주250ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 36,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/0763955842414.jpg",
+    "targetStock": null,
+    "minOrderQty": 36
+  },
+  {
+    "barcode": "6921093099600",
+    "spchainName": "라오왕연태고량주250ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6921093099600.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "6921093099587",
+    "spchainName": "라오왕연태고량주125ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6921093099587.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6921093099556",
+    "spchainName": "라오왕연태고량주500ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6921093099556.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "6901221951819",
+    "spchainName": "공부가주39도250ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901221951819.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "6901798232854",
+    "spchainName": "노주노교블랙-500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901798232854.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "6901221949014",
+    "spchainName": "공부가주39%-375ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901221949014.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "4902650005335",
+    "spchainName": "하쿠쯔루마루팩-900ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4902650005335.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4902650021373",
+    "spchainName": "하쿠)죠센탄레이준마이팩-900ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4902650021373.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4901410043396",
+    "spchainName": "센노유메900ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901410043396.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4971650700410",
+    "spchainName": "키쿠마사무네시보리타테실버팩-900ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4971650700410.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4972212032901",
+    "spchainName": "라쿠엔유즈슈팩-900ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4972212032901.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809267522490",
+    "spchainName": "까르타비에하까베르네쇼비뇽750ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809267522490.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "7804300123345",
+    "spchainName": "1865까베네쇼비뇽-750ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/7804300123345.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801030955061",
+    "spchainName": "신)마주앙카버네쇼비뇽레드-750ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030955061.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801030955054",
+    "spchainName": "신)마주앙샤도네이화이트12%-750ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030955054.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8802340022115",
+    "spchainName": "마주앙메독-750ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802340022115.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8802340010112",
+    "spchainName": "마주앙모젤-750ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802340010112.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8802340166956",
+    "spchainName": "옐로우테일모스카또750ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802340166956.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8802340166963",
+    "spchainName": "옐로우테일샤도네750ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802340166963.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8802340166932",
+    "spchainName": "옐로우테일까쇼750ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802340166932.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8802340166949",
+    "spchainName": "옐로우메를로750ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802340166949.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8802340166970",
+    "spchainName": "옐로우테일쉬라즈-750ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802340166970.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "4905748013397",
+    "spchainName": "북극곰의눈물(병)-720ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4905748013397.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "4067700013019",
+    "spchainName": "예거마이스터700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4067700013019.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "5018481315631",
+    "spchainName": "더탈리스만700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5018481315631.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "5410316519724",
+    "spchainName": "스미노프레드-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5410316519724.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "5099873028216",
+    "spchainName": "잭다니엘테네스애플-500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5099873028216.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "5013967003972",
+    "spchainName": "존바파이니스트750ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5013967003972.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "7312040017683",
+    "spchainName": "신)앱솔루트보드카-700ml",
+    "seedName": "신)앱솔루트보드카-700ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/7312040017683.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801022023396",
+    "spchainName": "스카치블루클래식-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022023396.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801027560032",
+    "spchainName": "길비스보드카-700ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801027560032.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "0080660246352",
+    "spchainName": "켄터키젠틀맨-750ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/0080660246352.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "7312040070701",
+    "spchainName": "신)앱솔루트어피치-700ml",
+    "seedName": "신)앱솔루트어피치-700ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/7312040070701.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8410024710960",
+    "spchainName": "말리부-700ml",
+    "seedName": "말리부-700ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8410024710960.jpg",
+    "targetStock": 6,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "5013967015944",
+    "spchainName": "칼라일위스키-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5013967015944.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "5011007003005",
+    "spchainName": "제임슨-700ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5011007003005.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801100133818",
+    "spchainName": "톡소다자두캔5%-500ml",
+    "seedName": "톡소다자두캔5%-500ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100133818.jpg",
+    "targetStock": 8,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "0082184090480",
+    "spchainName": "잭다니엘500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/0082184090480.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801027880727",
+    "spchainName": "스미노프그린700ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801027880727.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801100135034",
+    "spchainName": "톡소다모히또7%-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100135034.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "5099873005101",
+    "spchainName": "잭다니엘테네시허니500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5099873005101.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "3147690051206",
+    "spchainName": "아영)라벨5블렌디드스카치위스키750",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/3147690051206.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "5013967004030",
+    "spchainName": "존바리저브750ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/5013967004030.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801030951483",
+    "spchainName": "별빛청하-295ml",
+    "seedName": "별빛청하-295ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801030951483.jpg",
+    "targetStock": 6,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801147121861",
+    "spchainName": "신)매취순(뉴)-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801147121861.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "7610594253121",
+    "spchainName": "깔루아-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/7610594253121.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801022916698",
+    "spchainName": "새로오미자-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022916698.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801022915677",
+    "spchainName": "순하리상그리아진7.0캔-500ml",
+    "seedName": "순하리상그리아진7.0캔-500ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022915677.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8801022915684",
+    "spchainName": "순하리유자진4.5캔-500ml",
+    "seedName": "롯데주류]순하리유자진캔500ml(4.5)",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801022915684.jpg",
+    "targetStock": 24,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "8800260670232",
+    "spchainName": "에반윌리엄스50ml*5미니패키지",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8800260670232.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801080084001",
+    "spchainName": "제비원41%-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801080084001.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8801137610023",
+    "spchainName": "대선샤인머스캣12%-360ml",
+    "seedName": "대선샤인머스캣12%-360ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801137610023.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100131906",
+    "spchainName": "톡소다사과5%-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100131906.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100132903",
+    "spchainName": "톡소다레몬5%-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100132903.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100128937",
+    "spchainName": "톡소다파인5%-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100128937.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100129422",
+    "spchainName": "톡소다블루베리5%-360ml",
+    "seedName": "톡소다블루베리5%-360ml",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100129422.jpg",
+    "targetStock": 20,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100129439",
+    "spchainName": "톡소다석류5%-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100129439.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801100129460",
+    "spchainName": "톡소다트로피칼5%-360ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801100129460.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8809136181216",
+    "spchainName": "골든블루쿼츠-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809136181216.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809940359108",
+    "spchainName": "얼리타임즈-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809940359108.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8801147120703",
+    "spchainName": "순희막걸리750PET",
+    "seedName": "순희막걸리750PET",
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": true,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801147120703.jpg",
+    "targetStock": 12,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8802521122191",
+    "spchainName": "백세주세트3호-375ml*4",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8802521122191.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "0086395095005",
+    "spchainName": "송죽매준마이-750ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": false,
+    "imageFile": null,
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "4901309100568",
+    "spchainName": "카오리하나야구준마이900ML",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/4901309100568.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "4904670292658",
+    "spchainName": "스바루나마죠조-900ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": false,
+    "imageFile": null,
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809136181179",
+    "spchainName": "천년약속골드-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809136181179.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "0080432402825",
+    "spchainName": "글렌리벳12년-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/0080432402825.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809099296286",
+    "spchainName": "백운산삼주-375ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809099296286.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801048232000",
+    "spchainName": "진로복분자-300ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 20,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801048232000.jpg",
+    "targetStock": null,
+    "minOrderQty": 20
+  },
+  {
+    "barcode": "8801079426102",
+    "spchainName": "경주법주초특선-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 2,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8801079426102.jpg",
+    "targetStock": null,
+    "minOrderQty": 2
+  },
+  {
+    "barcode": "8809409970127",
+    "spchainName": "천수)차례주-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": false,
+    "imageFile": null,
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "8809369198388",
+    "spchainName": "커티샥프로히비션하이볼세트-700ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809369198388.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "8809369199385",
+    "spchainName": "노주노교기획세트+전용잔",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 6,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/8809369199385.jpg",
+    "targetStock": null,
+    "minOrderQty": 6
+  },
+  {
+    "barcode": "6901798132611",
+    "spchainName": "노주노교두곡미니-125ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 24,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901798132611.jpg",
+    "targetStock": null,
+    "minOrderQty": 24
+  },
+  {
+    "barcode": "6901798208200",
+    "spchainName": "노주노교니하오-200ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": true,
+    "imageFile": "/images/liquor/6901798208200.jpg",
+    "targetStock": null,
+    "minOrderQty": 12
+  },
+  {
+    "barcode": "4902650053145",
+    "spchainName": "스모팩-500ml",
+    "seedName": null,
+    "primaryCategory": "기타주류",
+    "categories": [
+      "기타주류"
+    ],
+    "qtyPerBox": 12,
+    "inSeedDb": false,
+    "inPastOrders": false,
+    "hasImage": false,
+    "imageFile": null,
+    "targetStock": null,
+    "minOrderQty": 12
+  }
+]

@@ -3,6 +3,7 @@ import { BarcodeScanner } from '../components/BarcodeScanner';
 import { QuantityModal } from '../components/QuantityModal';
 import { PhotoCaptureModal } from '../components/PhotoCaptureModal';
 import { ChilledChecklistPanel, clearChilledDraftStorage, DEFAULT_CHILLED_CHECKLIST_BARCODES } from '../components/ChilledChecklistPanel';
+import { LiquorChecklistPanel, clearLiquorDraftStorage, DEFAULT_LIQUOR_CHECKLIST_BARCODES } from '../components/LiquorChecklistPanel';
 import { AuditItem, Product } from '../types';
 import { storageService } from '../services/storage';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
@@ -57,6 +58,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
   const [showChilledLockModal, setShowChilledLockModal] = useState<boolean>(false);
   const [chilledUnlockPin, setChilledUnlockPin] = useState<string>('');
   const [chilledUnlockError, setChilledUnlockError] = useState<string>('');
+  const [showLiquorScanner, setShowLiquorScanner] = useState<boolean>(false);
 
   const isChilledWindowOpen = isChilledCheckWindowOpen(nowMs);
   const isChilledAllowed = isChilledWindowOpen || chilledAdminBypass;
@@ -169,6 +171,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
   
     const unsubClear = cloudSyncService.onClearCommand(() => {
       clearChilledDraftStorage();
+      clearLiquorDraftStorage();
       const current = storageService.getAudits();
       setAudits(current);
     });
@@ -399,6 +402,27 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
           discordText += `${icon} **${formatSearchableProductName(it.productName)}** (${it.stockCount}, ${it.target} : **${it.orderQty}**)\n`;
         });
       });
+    } else if (selectedCategory === 'SPCHAIN') {
+      const zoneOrder = ['🍺 주류 냉장고 A', '🍶 주류 냉장고 B', '📦 기타 등록 주류'];
+      const byZone = new Map<string, typeof itemsToOrder>();
+      itemsToOrder.forEach((it) => {
+        const z = DEFAULT_LIQUOR_CHECKLIST_BARCODES[it.barcode]?.zone || '📦 기타 등록 주류';
+        if (!byZone.has(z)) byZone.set(z, []);
+        byZone.get(z)!.push(it);
+      });
+      const orderedZones = [
+        ...zoneOrder.filter((z) => byZone.has(z)),
+        ...[...byZone.keys()].filter((z) => !zoneOrder.includes(z)),
+      ];
+      orderedZones.forEach((z) => {
+        const zItems = byZone.get(z)!;
+        const sorted = [...zItems].sort((a, b) => (a.stockCount === 0 ? 0 : 1) - (b.stockCount === 0 ? 0 : 1));
+        discordText += `\n**[${z}]** (${sorted.length}건)\n`;
+        sorted.forEach((it) => {
+          const icon = it.stockCount === 0 ? '🔴' : '🟡';
+          discordText += `${icon} **${formatSearchableProductName(it.productName)}** (${it.stockCount}, ${it.target} : **${it.orderQty}**)\n`;
+        });
+      });
     } else {
       const soldOut = itemsToOrder.filter((it) => it.stockCount === 0);
       const lowStock = itemsToOrder.filter((it) => it.stockCount > 0);
@@ -491,8 +515,10 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
   if (requireAuth && !isLoggedIn) {
     const handleLogin = (e: React.FormEvent) => {
       e.preventDefault();
-      const managerPin = storageService.getSettings().managerPin || '1180';
-      if (pinInput === managerPin) {
+      const cleanedPin = pinInput.trim().replace(/[^0-9]/g, '');
+      const settings = storageService.getSettings();
+      const managerPin = String(settings.managerPin || '1180').trim();
+      if (cleanedPin === managerPin) {
         if (onSwitchMode) {
           onSwitchMode('ADMIN');
           setPinInput('');
@@ -500,14 +526,20 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
           return;
         }
       }
-      
-      const worker = authList.find(w => w.id === pinInput);
+
+      const mergedWorkers = [
+        ...(Array.isArray(authList) ? authList : []),
+        ...(Array.isArray(settings.workers) ? settings.workers : []),
+      ];
+      const worker = mergedWorkers.find(
+        (w) => String(w.id || '').trim().replace(/[^0-9]/g, '') === cleanedPin
+      );
       if (worker) {
         setWorkerName(worker.name);
         setIsLoggedIn(true);
         setLoginError('');
       } else {
-        setLoginError('등록되지 않은 번호입니다.');
+        setLoginError('등록되지 않은 번호입니다. (신규 등록 직후라면 아래 새로고침을 눌러주세요)');
         setPinInput('');
       }
     };
@@ -528,6 +560,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                 type="password"
                 pattern="[0-9]*"
                 inputMode="numeric"
+                autoComplete="off"
                 placeholder=""
                 value={pinInput}
                 onChange={(e) => {
@@ -538,17 +571,37 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                 autoFocus
               />
               {loginError && (
-                <p className="text-clay text-sm font-medium mt-2">{loginError}</p>
+                <p className="text-clay text-sm font-medium mt-2 break-keep">{loginError}</p>
               )}
             </div>
             <button
               type="submit"
-              disabled={!pinInput}
+              disabled={!pinInput.trim()}
               className="w-full h-14 bg-sage hover:bg-sage-deep text-white rounded-2xl text-lg font-bold transition-colors disabled:opacity-50"
             >
               접속하기
             </button>
           </form>
+          <div className="mt-5 pt-4 border-t border-line/60 flex items-center justify-between text-xs text-ink-faint">
+            <span>
+              {syncStatus === 'CONNECTED'
+                ? `🟢 클라우드 연결됨 (${authList.length}명)`
+                : syncStatus === 'CONNECTING'
+                ? '🟡 근무자 목록 동기화 중...'
+                : `⚪ 오프라인 기본목록 (${authList.length}명)`}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                cloudSyncService.resyncAuth();
+                setLoginError('');
+              }}
+              className="inline-flex items-center gap-1 text-sage font-semibold hover:underline"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              목록 새로고침
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -860,8 +913,92 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
         />
       )}
 
-      {/* 스캐너 (저온 모드는 6구역 체크리스트 전용으로 카메라 숨김) */}
-      {selectedCategory !== 'CHILLED' && (
+      {/* 주류(SPCHAIN) 전용 원터치 사진 체크리스트 */}
+      {selectedCategory === 'SPCHAIN' && (
+        <div className="space-y-4">
+          <LiquorChecklistPanel
+            products={storageService.getProducts()}
+            existingAudits={audits}
+            onFirstCheck={() => {
+              try {
+                const todayKey = getKstDateKey();
+                const notifiedKey = localStorage.getItem('albagom_liquor_start_notified_date');
+                if (notifiedKey !== todayKey) {
+                  localStorage.setItem('albagom_liquor_start_notified_date', todayKey);
+                  sendDiscordNotification(
+                    `🚀 **[발주 시작]** 근무자(${workerName || '근무자'})가 **🍺 주류(생필체인)** 체크를 시작했습니다. (${formatKstDateTime()})`
+                  );
+                }
+              } catch {}
+            }}
+            onAutoSaveChecklist={(items) => {
+              if (items.length === 0) return;
+              items.forEach((it) => {
+                storageService.saveAudit({
+                  barcode: it.barcode,
+                  productName: it.productName,
+                  stockCount: it.stockCount,
+                  targetStock: it.targetStock,
+                  minOrderQty: it.minOrderQty,
+                  photoUrls: [],
+                  isUnmapped: false,
+                  workerName,
+                  vendor: 'spchain',
+                  category: '주류',
+                });
+              });
+              const updated = storageService.getAudits();
+              setAudits(updated);
+              cloudSyncService.broadcastAudits(updated, 'WORKER');
+            }}
+            onRemoveAuditBarcodes={(barcodes) => {
+              barcodes.forEach((bc) => storageService.deleteAudit(bc));
+              const updated = storageService.getAudits();
+              setAudits(updated);
+              cloudSyncService.broadcastAudits(updated, 'WORKER');
+            }}
+            onSubmitChecklist={(items) => {
+              items.forEach((it) => {
+                storageService.saveAudit({
+                  barcode: it.barcode,
+                  productName: it.productName,
+                  stockCount: it.stockCount,
+                  targetStock: it.targetStock,
+                  minOrderQty: it.minOrderQty,
+                  photoUrls: [],
+                  isUnmapped: false,
+                  workerName,
+                  vendor: 'spchain',
+                  category: '주류',
+                });
+              });
+              const updated = storageService.getAudits();
+              setAudits(updated);
+              cloudSyncService.broadcastAudits(updated, 'WORKER');
+              soundManager.playSaveSuccess();
+              setToastMessage({
+                text: `🍺 주류 재고(${items.length}종) 반영 완료!`,
+                sub: '상단 [🏁 실사 완료 및 점장님 전송]을 눌러 전송해 주세요',
+              });
+              setTimeout(() => setToastMessage(null), 4000);
+            }}
+          />
+
+          <button
+            type="button"
+            onClick={() => setShowLiquorScanner((v) => !v)}
+            className="w-full py-3 rounded-2xl bg-surface border border-line text-xs font-bold text-ink-soft hover:text-ink hover:bg-sunken transition-colors"
+          >
+            {showLiquorScanner ? '▲ 보조 바코드 스캐너 접기' : '📷 체크표에 없는 주류 바코드 스캔하기'}
+          </button>
+          {showLiquorScanner && (
+            <BarcodeScanner onDetected={handleBarcodeDetected} isPaused={step !== 'IDLE'} />
+          )}
+        </div>
+      )}
+
+      {/* 스캐너 (상온 모드 전용 — 저온·주류는 체크리스트 UI 사용) */}
+      {selectedCategory === 'YOUNME' && (
         <BarcodeScanner onDetected={handleBarcodeDetected} isPaused={step !== 'IDLE'} />
       )}
 

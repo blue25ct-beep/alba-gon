@@ -38,6 +38,7 @@ class CloudSyncService {
   private lastSyncTime: string = '';
   private pingResolvers: Set<(val: boolean) => void> = new Set();
   private pendingAuditsPayload: AuditsSyncMessage | null = null;
+  private pendingAuthList: any[] | null = null;
   private currentRole: 'WORKER' | 'ADMIN' = 'WORKER';
 
   constructor() {
@@ -187,6 +188,20 @@ class CloudSyncService {
             this.notifyStatus('ERROR');
           }
         });
+
+        if (this.pendingAuthList) {
+          const authTopic = `albagom-v2/sync/store_${this.currentStoreId}/auth`;
+          this.client?.publish(authTopic, JSON.stringify(this.pendingAuthList), { qos: 1, retain: true }, (err) => {
+            if (!err) this.pendingAuthList = null;
+          });
+        } else if (role === 'ADMIN') {
+          // 공용 EMQX 브로커 재시작으로 retained auth가 증발했을 때 관리자 접속 시 자동 복구
+          const localWorkers = storageService.getSettings().workers;
+          if (Array.isArray(localWorkers) && localWorkers.length > 0) {
+            const authTopic = `albagom-v2/sync/store_${this.currentStoreId}/auth`;
+            this.client?.publish(authTopic, JSON.stringify(localWorkers), { qos: 1, retain: true });
+          }
+        }
 
         if (this.pendingAuditsPayload) {
           const payloadToSend = JSON.stringify(this.pendingAuditsPayload);
@@ -658,9 +673,23 @@ class CloudSyncService {
   }
 
   public publishAuthList(workers: any[]) {
+    this.pendingAuthList = workers;
     if (!this.client || !this.client.connected) return;
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/auth`;
-    this.client.publish(topic, JSON.stringify(workers), { retain: true });
+    this.client.publish(topic, JSON.stringify(workers), { qos: 1, retain: true }, (err) => {
+      if (!err) this.pendingAuthList = null;
+    });
+  }
+
+  public resyncAuth() {
+    if (!this.client || !this.client.connected) {
+      this.reconnect();
+      return;
+    }
+    const authTopic = `albagom-v2/sync/store_${this.currentStoreId}/auth`;
+    this.client.unsubscribe(authTopic, () => {
+      this.client?.subscribe(authTopic, { qos: 1 });
+    });
   }
 
   public broadcastOrderHistory(history: OrderHistoryEntry[]) {

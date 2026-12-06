@@ -60,10 +60,12 @@ const DEFAULT_SETTINGS: AppSettings = {
   spchainPw: '0474581227',
   workerName: '주간알바',
   workers: [
-    { id: '6850', name: '하진현' },
     { id: '0280', name: '정금희' },
     { id: '4041', name: '손명원' },
     { id: '1311', name: '김승곤' },
+    { id: '6850', name: '하진현' },
+    { id: '1060', name: '최정분' },
+    { id: '2141', name: '이윤서' },
   ],
   autoOrderEnabled: true,
   discordWebhookUrl: '',
