@@ -257,7 +257,7 @@ const LiquorThumbnail: React.FC<{ barcode: string; name: string; onPreview: (url
   onPreview,
 }) => {
   const [failed, setFailed] = useState(false);
-  const src = `${import.meta.env.BASE_URL}images/liquor/${barcode}.jpg`;
+  const src = `${import.meta.env.BASE_URL}images/liquor/${barcode}.jpg?v=2`;
 
   if (failed) {
     return (
