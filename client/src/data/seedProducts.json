@@ -12504,7 +12504,7 @@
     "price": 8300,
     "cost": 5886,
     "category": "주류",
-    "targetStock": 3,
+    "targetStock": 1,
     "minOrderQty": 1
   },
   {
@@ -13061,7 +13061,7 @@
     "price": 3300,
     "cost": 2260,
     "category": "주류",
-    "targetStock": 6,
+    "targetStock": 1,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:29",
@@ -17048,7 +17048,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 6,
+    "targetStock": 1,
     "minOrderQty": 20
   },
   {
@@ -17069,7 +17069,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 6,
+    "targetStock": 1,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46",
@@ -17132,7 +17132,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 3,
+    "targetStock": 1,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46"
@@ -17522,7 +17522,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 3,
+    "targetStock": 1,
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:24",
@@ -17564,7 +17564,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 3,
+    "targetStock": 1,
     "minOrderQty": 6,
     "updatedAt": "10. 20. 오후 07:26",
     "lastOrderDate": "10. 20. 오후 07:26",
@@ -17734,7 +17734,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 3,
+    "targetStock": 1,
     "minOrderQty": 6,
     "vendor": "spchain"
   },
@@ -18493,7 +18493,7 @@
     "name": "하이트]켈리피쳐1L",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 3,
+    "targetStock": 1,
     "minOrderQty": 12,
     "currentStock": 0
   },

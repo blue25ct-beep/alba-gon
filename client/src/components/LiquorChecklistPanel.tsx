@@ -168,21 +168,21 @@ export const DEFAULT_LIQUOR_CHECKLIST_ENTRIES: [string, LiquorChecklistEntry][] 
   ['8801048951017', { targetStock: 12, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주 (2줄)' }], // 진로]참이슬후레쉬(병)360ml
 
   // B-6단 (페트 소주 · 막걸리 4종 · 각 1줄)
-  ['8801100149727', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 좋은데이패트15.7%-360ml
-  ['8801100159733', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 무학]좋은데이(패트)640ml
-  ['8801048101115', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 진로패트640ml
-  ['8801137140537', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 대선패트15.9%-640ML
+  ['8801100149727', { targetStock: 1,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 좋은데이패트15.7%-360ml
+  ['8801100159733', { targetStock: 1,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 무학]좋은데이(패트)640ml
+  ['8801048101115', { targetStock: 1,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 진로패트640ml
+  ['8801137140537', { targetStock: 1,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 대선패트15.9%-640ML
   ['8809022381010', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 생탁막걸리750ml
   ['8802521894760', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당)쌀바나나막걸리-750ml
   ['8802521122221', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당쌀막걸리750pet
   ['8801147120703', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 순희막걸리750PET
 
   // B-7단 (피쳐 바닥 · 각 1줄)
-  ['8801022023181', { targetStock: 3,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '클라크러시패트-1.6L' }],
-  ['8801119381217', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '하이트]켈리피쳐-1L' }],
-  ['8801119773814', { targetStock: 3,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '테라라이트패트-1.6L' }],
-  ['8801119730015', { targetStock: 3,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐' }], // 진로]테라(피쳐)1.6L
-  ['8801858133337', { targetStock: 3,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '카스큐팩-1.6L' }],
+  ['8801022023181', { targetStock: 1,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '클라크러시패트-1.6L' }],
+  ['8801119381217', { targetStock: 1,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '하이트]켈리피쳐-1L' }],
+  ['8801119773814', { targetStock: 1,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '테라라이트패트-1.6L' }],
+  ['8801119730015', { targetStock: 1,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐' }], // 진로]테라(피쳐)1.6L
+  ['8801858133337', { targetStock: 1,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '카스큐팩-1.6L' }],
 ];
 
 export const DEFAULT_LIQUOR_CHECKLIST_BARCODES: Record<string, LiquorChecklistEntry> = Object.fromEntries(
