@@ -127,8 +127,8 @@ export const DEFAULT_LIQUOR_CHECKLIST_ENTRIES: [string, LiquorChecklistEntry][] 
   ['5010278105746', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼진저캔-350ml
   ['5010278103759', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼자몽캔350ml
   ['6901035605274', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 칭타오캔330ml
-  ['4904230075882', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히', displayName: '아사히클리어오리지널(하이볼)-350ml' }],
   ['4901004061690', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히' }], // 아사히생쇼쿠사이캔-340ml
+  ['4904230075882', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히', displayName: '아사히클리어오리지널(하이볼)-350ml' }],
   ['4904230075905', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히', displayName: '아사히클리어레몬(하이볼)-350ml' }],
   ['8801119026019', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 이슬톡톡파인애플355ml
   ['8801021106878', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 오비라거캔-355ml
