@@ -60,8 +60,8 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
   const [chilledUnlockError, setChilledUnlockError] = useState<string>('');
   const [showLiquorScanner, setShowLiquorScanner] = useState<boolean>(false);
   const [liquorGatePassed, setLiquorGatePassed] = useState<boolean>(false);
-  const [liquorGateInput, setLiquorGateInput] = useState<string>('');
-  const [liquorGateError, setLiquorGateError] = useState<string>('');
+  const [liquorCheckRestock, setLiquorCheckRestock] = useState<boolean>(false);
+  const [liquorCheckLabel, setLiquorCheckLabel] = useState<boolean>(false);
 
   const isChilledWindowOpen = isChilledCheckWindowOpen(nowMs);
   const isChilledAllowed = isChilledWindowOpen || chilledAdminBypass;
@@ -119,10 +119,10 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     if (selectedCategory === 'SPCHAIN') {
       onThemeChange?.('blue');
       onTitleChange?.('🍺 주류 발주');
-      // 주류 탭 매 진입 시 창고 보충 진열 확인 + 본인 이름 서명 초기화
+      // 주류 탭 매 진입 시 창고 보충·라벨 정렬 2개 체크 초기화
       setLiquorGatePassed(false);
-      setLiquorGateInput('');
-      setLiquorGateError('');
+      setLiquorCheckRestock(false);
+      setLiquorCheckLabel(false);
     } else if (selectedCategory === 'CHILLED') {
       onThemeChange?.('blue');
       onTitleChange?.('❄️ 저온 발주');
@@ -926,78 +926,103 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
         />
       )}
 
-      {/* 주류(SPCHAIN) 전용 원터치 사진 체크리스트 — 매 진입 창고 보충 진열 서명 게이트 */}
+      {/* 주류(SPCHAIN) 전용 원터치 사진 체크리스트 — 매 진입 2개 체크 확인 */}
       {selectedCategory === 'SPCHAIN' && (
         <div className="space-y-4">
           {!liquorGatePassed ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const expected = String(workerName || '').trim();
-                const entered = liquorGateInput.trim();
-                if (!entered) {
-                  setLiquorGateError('근무자 본인 이름을 입력해 주세요.');
-                  return;
-                }
-                if (expected && entered !== expected) {
-                  setLiquorGateError(`로그인된 근무자 이름(${expected})과 정확히 일치해야 합니다.`);
-                  return;
-                }
-                soundManager.playScanSuccess();
-                setLiquorGateError('');
-                setLiquorGatePassed(true);
-                try {
-                  const todayKey = getKstDateKey();
-                  const notifiedKey = localStorage.getItem('albagom_liquor_start_notified_date');
-                  if (notifiedKey !== todayKey) {
-                    localStorage.setItem('albagom_liquor_start_notified_date', todayKey);
-                    sendDiscordNotification(
-                      `🚀 **[주류 발주 시작 · 창고 보충 진열 확인 완료]** 근무자(${entered})가 창고 보충·앞면 라벨 정면 진열을 확인하고 **🍺 주류** 체크를 시작했습니다. (${formatKstDateTime()})`
-                    );
-                  }
-                } catch {}
-              }}
-              className="bg-surface border border-blue-200 rounded-3xl p-5 shadow-sm space-y-4"
-            >
-              <div className="space-y-2">
+            <div className="bg-surface border border-blue-200 rounded-3xl p-5 shadow-sm space-y-4">
+              <div className="space-y-1">
                 <span className="inline-block text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                  🍺 주류 발주 전 필수 확인
+                  🍺 주류 체크 전 확인
                 </span>
-                <h2 className="text-lg font-extrabold text-ink leading-snug break-keep">
-                  창고의 주류 재고를 냉장고에 먼저 보충 진열하셨나요?
+                <h2 className="text-lg font-extrabold text-ink leading-snug">
+                  체크 전 2가지만 확인해 주세요
                 </h2>
-                <p className="text-xs text-ink-soft leading-relaxed break-keep">
-                  창고에 남아있는 주류를 냉장고에 먼저 채워 넣은 뒤 체크해야 중복 발주를 막을 수 있습니다.
-                  진열 시 <strong className="text-ink">상품명 앞면 라벨이 정면에서 잘 보이도록</strong> 맞춰 주세요!
-                </p>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-ink-soft">
-                  확인 서명 (로그인된 본인 이름 입력{workerName ? `: ${workerName}` : ''})
-                </label>
-                <input
-                  type="text"
-                  value={liquorGateInput}
-                  onChange={(e) => {
-                    setLiquorGateInput(e.target.value);
-                    if (liquorGateError) setLiquorGateError('');
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundManager.playScanSuccess();
+                    setLiquorCheckRestock((v) => !v);
                   }}
-                  placeholder={workerName ? `${workerName} 입력` : '근무자 이름 입력'}
-                  className="w-full px-4 py-3 rounded-xl border border-line bg-canvas text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-blue-400"
-                />
-                {liquorGateError && (
-                  <p className="text-xs font-bold text-red-600">{liquorGateError}</p>
-                )}
+                  className={`w-full flex items-center gap-3 p-3.5 rounded-2xl border text-left transition-all ${
+                    liquorCheckRestock
+                      ? 'bg-blue-50 border-blue-500 text-blue-900'
+                      : 'bg-canvas border-line text-ink hover:bg-sunken'
+                  }`}
+                >
+                  <span
+                    className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border-2 text-xs font-extrabold transition-colors ${
+                      liquorCheckRestock
+                        ? 'bg-blue-600 border-blue-600 text-white'
+                        : 'bg-white border-line text-transparent'
+                    }`}
+                  >
+                    ✓
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold leading-snug">창고 재고 → 냉장고 먼저 보충</p>
+                    <p className="text-[11px] text-ink-soft">중복 발주 방지</p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundManager.playScanSuccess();
+                    setLiquorCheckLabel((v) => !v);
+                  }}
+                  className={`w-full flex items-center gap-3 p-3.5 rounded-2xl border text-left transition-all ${
+                    liquorCheckLabel
+                      ? 'bg-blue-50 border-blue-500 text-blue-900'
+                      : 'bg-canvas border-line text-ink hover:bg-sunken'
+                  }`}
+                >
+                  <span
+                    className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border-2 text-xs font-extrabold transition-colors ${
+                      liquorCheckLabel
+                        ? 'bg-blue-600 border-blue-600 text-white'
+                        : 'bg-white border-line text-transparent'
+                    }`}
+                  >
+                    ✓
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold leading-snug">앞면 라벨이 정면으로 보이게 진열</p>
+                  </div>
+                </button>
               </div>
 
               <button
-                type="submit"
-                className="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm transition-colors"
+                type="button"
+                disabled={!liquorCheckRestock || !liquorCheckLabel}
+                onClick={() => {
+                  soundManager.playScanSuccess();
+                  setLiquorGatePassed(true);
+                  try {
+                    const todayKey = getKstDateKey();
+                    const notifiedKey = localStorage.getItem('albagom_liquor_start_notified_date');
+                    if (notifiedKey !== todayKey) {
+                      localStorage.setItem('albagom_liquor_start_notified_date', todayKey);
+                      sendDiscordNotification(
+                        `🚀 **[주류 발주 시작 · 보충/진열 확인 완료]** 근무자(${workerName || '근무자'})가 창고 보충·앞면 라벨 정렬을 확인하고 **🍺 주류** 체크를 시작했습니다. (${formatKstDateTime()})`
+                      );
+                    }
+                  } catch {}
+                }}
+                className={`w-full py-3.5 rounded-2xl font-extrabold text-sm shadow-sm transition-all ${
+                  liquorCheckRestock && liquorCheckLabel
+                    ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                    : 'bg-sunken text-ink-faint cursor-not-allowed'
+                }`}
               >
-                ✅ 보충 진열 확인 완료 · 주류 체크 시작하기
+                {liquorCheckRestock && liquorCheckLabel
+                  ? '✅ 확인 완료 · 주류 체크 시작하기'
+                  : '위 2가지를 체크해 주세요'}
               </button>
-            </form>
+            </div>
           ) : (
             <>
               <LiquorChecklistPanel
