@@ -28,6 +28,40 @@ const mqtt = require('mqtt');
 
 // 유앤미 주문 처리 엔진
 const { runDirectOrderAdd, fetchPendingDPlus1Barcodes, fetchYounmeSiteSnapshot } = require('./orderEngine');
+const { getSeasonTransitionAlerts } = require('./seasonCalendar');
+
+const SEASON_ALERTS_SENT_FILE = path.join(__dirname, '..', 'season_alerts_sent.json');
+
+function claimSeasonAlertKey(alertKey) {
+  try {
+    let sent = [];
+    if (fs.existsSync(SEASON_ALERTS_SENT_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(SEASON_ALERTS_SENT_FILE, 'utf8'));
+      if (Array.isArray(parsed)) sent = parsed.map(String);
+    }
+    if (sent.includes(alertKey)) return false;
+    sent.push(alertKey);
+    fs.writeFileSync(SEASON_ALERTS_SENT_FILE, JSON.stringify(sent.slice(-200), null, 2), 'utf8');
+    return true;
+  } catch (e) {
+    console.error('[시즌 알림] sent 파일 처리 오류:', e.message);
+    return false;
+  }
+}
+
+function runBotSeasonAlertCheck() {
+  try {
+    const alerts = getSeasonTransitionAlerts();
+    for (const alert of alerts) {
+      if (claimSeasonAlertKey(alert.alertKey)) {
+        console.log(`[시즌 알림] 디스코드 발송: ${alert.alertKey}`);
+        sendDiscord(alert.message);
+      }
+    }
+  } catch (e) {
+    console.error('[시즌 알림] 체크 오류:', e.message);
+  }
+}
 // 생필체인 주문 처리 엔진
 const { runSpchainOrder, fetchSpchainSiteSnapshot } = require('./spchainEngine');
 // 발주 교차검증 및 디스코드 리포트
@@ -1091,9 +1125,20 @@ app.get('/api/pending-dplus1', async (req, res) => {
   }
 });
 
+app.post('/api/season-alert-claim', (req, res) => {
+  const alertKey = req.body && typeof req.body.alertKey === 'string' ? req.body.alertKey.trim() : '';
+  if (!alertKey) return res.status(400).json({ claimed: false });
+  const claimed = claimSeasonAlertKey(alertKey);
+  res.json({ claimed });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', server: 'unifiedBot', historyCount: getOrderHistoryFromDisk().length });
 });
+
+// 기동 10초 후 및 매 1시간마다 발주 패턴 변경 사전 예고 / 2028년 이후 달력 만료 알림 체크
+setTimeout(() => runBotSeasonAlertCheck(), 10000);
+setInterval(() => runBotSeasonAlertCheck(), 60 * 60 * 1000);
 
 const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');
 if (fs.existsSync(clientDist)) {

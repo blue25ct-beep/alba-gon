@@ -3,6 +3,7 @@ import { Product, AuditItem } from '../types';
 import { Check, Plus, Minus, Send, X, RotateCcw, Eye, EyeOff, ArrowRight, ChevronLeft } from 'lucide-react';
 import { soundManager } from '../services/sound';
 import { getSeasonOrderContext, SeasonOrderContext } from '../utils/seasonCalendar';
+import { cleanWorkerProductName } from '../utils/productNameFormat';
 
 export interface TriangleKimbapDef {
   barcode: string;
@@ -499,16 +500,7 @@ export const DEFAULT_CHILLED_CHECKLIST_BARCODES: Record<string, ChilledChecklist
   DEFAULT_CHILLED_CHECKLIST_ENTRIES
 );
 
-const cleanWorkerDisplayName = (rawName: string) =>
-  rawName
-    .replace(/^CP\]\s*/i, '')
-    .replace(/쿠팡\]\s*/g, '')
-    .replace(/\$/g, '')
-    .replace(/^\*+\s*/g, '')
-    .replace(/\(D\+1\)/gi, '')
-    .replace(/,\s*\d+\s*개(?=,|\s|$)/g, '')
-    .replace(/\s{2,}/g, ' ')
-    .trim();
+const cleanWorkerDisplayName = cleanWorkerProductName;
 
 export const CHILLED_DRAFT_STORAGE_KEY = 'albagom_chilled_draft_v1';
 

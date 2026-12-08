@@ -1,3 +1,5 @@
+import { cleanWorkerProductName } from './productNameFormat';
+
 export function formatKstDateTime(date: Date = new Date()): string {
   const kst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
   const yyyy = kst.getUTCFullYear();
@@ -30,7 +32,7 @@ const SEARCH_SPLIT_REGEX = new RegExp(`([가-힣])(${SEARCH_SPLIT_KEYWORDS.join(
  * 예: "남양)초코에몽190ml" -> "남양 초코에몽 190ml"
  */
 export function formatSearchableProductName(rawName: string): string {
-  let s = String(rawName || '').trim();
+  let s = cleanWorkerProductName(rawName);
   if (!s) return '';
 
   s = s.replace(/[$*]/g, '');

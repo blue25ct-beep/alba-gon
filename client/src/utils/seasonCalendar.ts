@@ -4,6 +4,9 @@
 // ============================================================================
 
 export type SeasonMode = 'HOLIDAY_BOOST' | 'WINTER' | 'NORMAL';
+export type CalendarCoverageStatus = 'OK' | 'EXPIRING_SOON' | 'EXPIRED';
+
+export const HOLIDAY_CALENDAR_MAX_YEAR = 2028;
 
 export interface HolidayBlockInfo {
   name: string;
@@ -19,8 +22,18 @@ export interface SeasonOrderContext {
   holidayInfo: HolidayBlockInfo | null;
   badgeText: string | null;
   todayKst: string;
+  year: number;
   month: number;
   dayOfWeek: number; // 0=일 ~ 6=토 (오전 6시 영업일 기준)
+  calendarStatus: CalendarCoverageStatus;
+  calendarNoticeText: string | null;
+}
+
+export interface SeasonTransitionAlert {
+  alertKey: string;
+  kind: 'UPCOMING_CHANGE' | 'ACTIVE_CHANGE' | 'CALENDAR_EXPIRY';
+  title: string;
+  message: string;
 }
 
 // 2026~2028년 대한민국 법정 공휴일 및 대체공휴일 (YYYY-MM-DD -> 명칭)
@@ -178,6 +191,20 @@ export function getSeasonOrderContext(nowMs: number = Date.now()): SeasonOrderCo
     }
   }
 
+  const calendarStatus: CalendarCoverageStatus =
+    y > HOLIDAY_CALENDAR_MAX_YEAR
+      ? 'EXPIRED'
+      : y === HOLIDAY_CALENDAR_MAX_YEAR && m >= 11
+        ? 'EXPIRING_SOON'
+        : 'OK';
+
+  const calendarNoticeText =
+    calendarStatus === 'EXPIRED'
+      ? `⚠️ ${y}년 공휴일 달력 미등록 (긴 연휴 자동 증량 미작동 · ${HOLIDAY_CALENDAR_MAX_YEAR}년까지 지원)`
+      : calendarStatus === 'EXPIRING_SOON'
+        ? `⚠️ 공휴일 달력이 ${HOLIDAY_CALENDAR_MAX_YEAR}년 말 만료 예정 (${HOLIDAY_CALENDAR_MAX_YEAR + 1}년 갱신 필요)`
+        : null;
+
   if (holidayInfo) {
     const sShort = holidayInfo.startDate.slice(5).replace('-', '/');
     const eShort = holidayInfo.endDate.slice(5).replace('-', '/');
@@ -188,8 +215,11 @@ export function getSeasonOrderContext(nowMs: number = Date.now()): SeasonOrderCo
       holidayInfo,
       badgeText: `🎉 ${holidayInfo.name} ${holidayInfo.days}일 연휴 대비 자동 증량 (${sShort}~${eShort})`,
       todayKst,
+      year: y,
       month: m,
       dayOfWeek,
+      calendarStatus,
+      calendarNoticeText,
     };
   }
 
@@ -201,8 +231,11 @@ export function getSeasonOrderContext(nowMs: number = Date.now()): SeasonOrderCo
       holidayInfo: null,
       badgeText: '❄️ 겨울 비수기 자동 적용 중 (12~2월)',
       todayKst,
+      year: y,
       month: m,
       dayOfWeek,
+      calendarStatus,
+      calendarNoticeText,
     };
   }
 
@@ -213,7 +246,148 @@ export function getSeasonOrderContext(nowMs: number = Date.now()): SeasonOrderCo
     holidayInfo: null,
     badgeText: null,
     todayKst,
+    year: y,
     month: m,
     dayOfWeek,
+    calendarStatus,
+    calendarNoticeText,
   };
+}
+
+/**
+ * 발주 패턴 변경 사전 예고(D-1) / 변경 당일 확정 / 공휴일 달력 만료·미반영 시점 감지
+ * - 반환된 alertKey 기준으로 중복 전송 방지 처리 후 디스코드 발송
+ */
+export function getSeasonTransitionAlerts(nowMs: number = Date.now()): SeasonTransitionAlert[] {
+  const alerts: SeasonTransitionAlert[] = [];
+  const todayCtx = getSeasonOrderContext(nowMs);
+  const tomorrowCtx = getSeasonOrderContext(nowMs + 86400000);
+  const yesterdayCtx = getSeasonOrderContext(nowMs - 86400000);
+
+  // 1) 내일(D-1) 발주 패턴이 바뀌는 경우 사전 예고
+  if (todayCtx.mode !== tomorrowCtx.mode) {
+    if (tomorrowCtx.mode === 'HOLIDAY_BOOST' && tomorrowCtx.holidayInfo) {
+      const h = tomorrowCtx.holidayInfo;
+      const sShort = h.startDate.slice(5).replace('-', '/');
+      const eShort = h.endDate.slice(5).replace('-', '/');
+      const kimbapDesc = h.days >= 4 ? '6종 8개 (인기 2종×2)' : '6종 6개';
+      alerts.push({
+        alertKey: `upcoming-holiday-${h.startDate}`,
+        kind: 'UPCOMING_CHANGE',
+        title: `${h.name} 연휴 증량 예고`,
+        message:
+          `📣 **[발주 패턴 변경 예고 · 긴 연휴 자동 증량]**\n` +
+          `내일(${tomorrowCtx.todayKst})부터 **${h.name} ${h.days}일 연휴(${sShort}~${eShort})** 대비 자동 증량이 적용됩니다.\n` +
+          `• **삼각김밥**: **${kimbapDesc}** (금요일 저온 휴무 제외)\n` +
+          `• **저온 핵심 15종**(감동란·훈제대란·바나나맛우유 등): 연휴 대비 목표재고 자동 상향\n` +
+          `• 연휴 후반부에는 과발주 방지를 위해 자동 해제됩니다.`,
+      });
+    } else if (tomorrowCtx.mode === 'WINTER' && todayCtx.mode === 'NORMAL') {
+      alerts.push({
+        alertKey: `upcoming-winter-${tomorrowCtx.todayKst}`,
+        kind: 'UPCOMING_CHANGE',
+        title: '겨울 비수기 자동 감량 예고',
+        message:
+          `📣 **[발주 패턴 변경 예고 · 겨울 비수기 자동 감량]**\n` +
+          `내일(${tomorrowCtx.todayKst})부터 **12~2월 겨울 비수기 자동 감량** 모드로 전환됩니다.\n` +
+          `• **삼각김밥**: 평일 3종 → **2종**, 목요일 6종 → **4종**\n` +
+          `• **저온 핵심 15종**(각얼음 제외): 겨울 목표재고로 자동 하향`,
+      });
+    } else if (tomorrowCtx.mode === 'NORMAL' && todayCtx.mode === 'WINTER') {
+      alerts.push({
+        alertKey: `upcoming-normal-${tomorrowCtx.todayKst}`,
+        kind: 'UPCOMING_CHANGE',
+        title: '평상시 발주 모드 복귀 예고',
+        message:
+          `📣 **[발주 패턴 변경 예고 · 평상시(3~11월) 복귀]**\n` +
+          `내일(${tomorrowCtx.todayKst})부터 겨울 비수기가 종료되어 **평상시 발주 기준**으로 자동 복귀합니다.\n` +
+          `• **삼각김밥**: 평일 **3종**, 목요일 **6종**\n` +
+          `• **저온 핵심 15종**: 기본 목표재고로 자동 복원`,
+      });
+    } else if (todayCtx.mode === 'HOLIDAY_BOOST' && todayCtx.holidayInfo) {
+      const nextLabel = tomorrowCtx.mode === 'WINTER' ? '❄️ 겨울 비수기(12~2월)' : '📦 평상시(3~11월)';
+      alerts.push({
+        alertKey: `upcoming-holiday-end-${todayCtx.holidayInfo.startDate}`,
+        kind: 'UPCOMING_CHANGE',
+        title: `${todayCtx.holidayInfo.name} 연휴 증량 종료 예고`,
+        message:
+          `📣 **[발주 패턴 변경 예고 · 연휴 증량 종료]**\n` +
+          `내일(${tomorrowCtx.todayKst})부터 **${todayCtx.holidayInfo.name} 연휴 자동 증량**이 종료되고 **${nextLabel}** 발주 패턴으로 자동 복귀합니다.`,
+      });
+    }
+  }
+
+  // 2) 오늘(당일) 발주 패턴이 새로 전환된 경우 확정 안내
+  if (yesterdayCtx.mode !== todayCtx.mode) {
+    if (todayCtx.mode === 'HOLIDAY_BOOST' && todayCtx.holidayInfo) {
+      const h = todayCtx.holidayInfo;
+      const sShort = h.startDate.slice(5).replace('-', '/');
+      const eShort = h.endDate.slice(5).replace('-', '/');
+      const kimbapDesc = h.days >= 4 ? '6종 8개 (인기 2종×2)' : '6종 6개';
+      alerts.push({
+        alertKey: `active-holiday-${h.startDate}`,
+        kind: 'ACTIVE_CHANGE',
+        title: `${h.name} 연휴 증량 시작`,
+        message:
+          `🎉 **[발주 패턴 전환 완료 · ${h.name} ${h.days}일 연휴 자동 증량]**\n` +
+          `오늘(${todayCtx.todayKst})부터 **${h.name} 연휴(${sShort}~${eShort})** 대비 증량 발주가 적용 중입니다.\n` +
+          `• 삼각김밥: **${kimbapDesc}** / 저온 핵심 15종 목표재고 상향 반영`,
+      });
+    } else if (todayCtx.mode === 'WINTER' && yesterdayCtx.mode === 'NORMAL') {
+      alerts.push({
+        alertKey: `active-winter-${todayCtx.todayKst}`,
+        kind: 'ACTIVE_CHANGE',
+        title: '겨울 비수기 감량 시작',
+        message:
+          `❄️ **[발주 패턴 전환 완료 · 겨울 비수기(12~2월)]**\n` +
+          `오늘(${todayCtx.todayKst})부터 삼각김밥(평일 2종/목요일 4종) 및 저온 핵심 15종 겨울 감량 기준이 자동 적용됩니다.`,
+      });
+    } else if (todayCtx.mode === 'NORMAL' && yesterdayCtx.mode === 'WINTER') {
+      alerts.push({
+        alertKey: `active-normal-${todayCtx.todayKst}`,
+        kind: 'ACTIVE_CHANGE',
+        title: '평상시 발주 모드 복귀',
+        message:
+          `🌸 **[발주 패턴 전환 완료 · 평상시(3~11월) 복귀]**\n` +
+          `오늘(${todayCtx.todayKst})부터 삼각김밥(평일 3종/목요일 6종) 및 저온 기본 목표재고로 자동 복귀되었습니다.`,
+      });
+    } else if (yesterdayCtx.mode === 'HOLIDAY_BOOST' && yesterdayCtx.holidayInfo) {
+      const curLabel = todayCtx.mode === 'WINTER' ? '❄️ 겨울 비수기(12~2월)' : '📦 평상시(3~11월)';
+      alerts.push({
+        alertKey: `active-holiday-end-${yesterdayCtx.holidayInfo.startDate}`,
+        kind: 'ACTIVE_CHANGE',
+        title: `${yesterdayCtx.holidayInfo.name} 연휴 증량 해제`,
+        message:
+          `✅ **[발주 패턴 복귀 완료]**\n` +
+          `오늘(${todayCtx.todayKst})부터 **${yesterdayCtx.holidayInfo.name} 연휴 자동 증량**이 해제되어 **${curLabel}** 패턴으로 복귀되었습니다.`,
+      });
+    }
+  }
+
+  // 3) 공휴일 달력 만료 사전 예고 (2028년 11~12월, 월 1회) & 미반영 시점 경고 (2029년~, 매월 1회)
+  const ym = `${todayCtx.year}-${String(todayCtx.month).padStart(2, '0')}`;
+  if (todayCtx.calendarStatus === 'EXPIRING_SOON') {
+    alerts.push({
+      alertKey: `calendar-expiry-warn-${ym}`,
+      kind: 'CALENDAR_EXPIRY',
+      title: '공휴일 달력 만료 임박',
+      message:
+        `⚠️ **[공휴일 달력 갱신 사전 알림]**\n` +
+        `현재 긴 연휴 자동 감지 달력은 **${HOLIDAY_CALENDAR_MAX_YEAR}년**까지만 반영되어 있습니다.\n` +
+        `${HOLIDAY_CALENDAR_MAX_YEAR + 1}년에도 설날·추석·대체공휴일 자동 증량이 이어지도록 연말 전에 공휴일 데이터 업데이트를 요청해 주세요.`,
+    });
+  } else if (todayCtx.calendarStatus === 'EXPIRED') {
+    alerts.push({
+      alertKey: `calendar-expired-${ym}`,
+      kind: 'CALENDAR_EXPIRY',
+      title: '공휴일 달력 미반영 경고',
+      message:
+        `🚨 **[긴 연휴 자동 증량 미반영 알림 (${todayCtx.year}년)]**\n` +
+        `현재 공휴일 달력은 **${HOLIDAY_CALENDAR_MAX_YEAR}년**까지만 등록되어 있어, **${todayCtx.year}년 3일 이상 긴 연휴 자동 증량이 반영되지 않습니다!**\n` +
+        `• (참고) 12~2월 겨울 비수기 감량은 매년 자동으로 정상 작동합니다.\n` +
+        `👉 \`seasonCalendar.ts\`에 ${todayCtx.year}년 대한민국 법정 공휴일·대체공휴일 업데이트가 필요합니다.`,
+    });
+  }
+
+  return alerts;
 }

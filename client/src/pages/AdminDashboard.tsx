@@ -35,6 +35,7 @@ import {
 } from '../components/ChilledChecklistPanel';
 import { DEFAULT_LIQUOR_CHECKLIST_BARCODES } from '../components/LiquorChecklistPanel';
 import { getSeasonOrderContext } from '../utils/seasonCalendar';
+import { checkAndNotifySeasonAlerts } from '../services/seasonAlertService';
 
 
 export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' | 'SPCHAIN' | null; onThemeChange?: (theme: 'sage' | 'blue' | 'neutral') => void; onTitleChange?: (title: string) => void }> = ({ initialCategory, onThemeChange, onTitleChange }) => {
@@ -371,6 +372,9 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
       setSyncStatus(st);
       if (time) setLastSyncTime(time);
     });
+
+    // 발주 패턴 변경 사전 예고(D-1) / 당일 전환 / 2028년 이후 공휴일 달력 만료 알림 체크
+    checkAndNotifySeasonAlerts(storageService.getSettings().discordWebhookUrl);
 
         // 봇 서버 연결 감지 및 브라우저 최신 마스터 상품 자동 동기화 (봇 켜짐 감지 시 영구 저장 보장)
     let botConnected = false;
@@ -1471,6 +1475,17 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
             <p className="text-sm text-ink-soft mb-6 break-keep">
               저온 냉장·냉동 상품과 오늘 삼각김밥(<strong className="text-cyan-800">{autoKimbapPlan.label}</strong>)을 유앤미24 저온 장바구니로 자동 발주합니다.
             </p>
+            {seasonCtx.calendarNoticeText && (
+              <div
+                className={`mb-4 px-3 py-2 rounded-2xl border text-xs font-bold break-keep ${
+                  seasonCtx.calendarStatus === 'EXPIRED'
+                    ? 'bg-red-50 border-red-200 text-red-700'
+                    : 'bg-amber-50 border-amber-200 text-amber-800'
+                }`}
+              >
+                {seasonCtx.calendarNoticeText}
+              </div>
+            )}
           </div>
           <div className="flex items-center justify-between mt-auto">
             <div className="flex items-center gap-4">

@@ -16,6 +16,7 @@ import {
   sendDiscordChunked,
   buildCoupangNotice,
 } from '../utils/discordFormat';
+import { cleanWorkerProductName } from '../utils/productNameFormat';
 
 const CHILLED_START_MIN = 22 * 60;      // 오후 10:00 (KST)
 const CHILLED_END_MIN = 1 * 60;         // 오전 01:00 (KST)
@@ -321,7 +322,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       const shortage = Math.max(0, target - quantity);
       const orderQty = shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0;
       setToastMessage({
-        text: `✅ ${productName} (재고 ${quantity}개 저장 완료)`,
+        text: `✅ ${cleanWorkerProductName(productName)} (재고 ${quantity}개 저장 완료)`,
         sub: shortage > 0 ? `👉 재고 부족 (목표 ${target}개)` : '👉 재고 충분',
       });
       setTimeout(() => setToastMessage(null), 3500);
@@ -1355,7 +1356,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
               >
                 <div className="min-w-0 flex-1">
                   <p className="text-[15px] text-ink leading-snug break-keep group-hover:text-sage font-medium transition-colors">
-                    {item.productName}
+                    {cleanWorkerProductName(item.productName)}
                     {item.isUnmapped && (
                       <span className="ml-1.5 align-middle text-[12px] text-clay">사진</span>
                     )}
@@ -1375,7 +1376,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                     e.stopPropagation();
                     handleDeleteAudit(item.id);
                   }}
-                  aria-label={`${item.productName} 삭제`}
+                  aria-label={`${cleanWorkerProductName(item.productName)} 삭제`}
                   className="w-9 h-9 rounded-full text-ink-faint hover:text-brick hover:bg-brick-soft flex items-center justify-center shrink-0 transition-colors"
                 >
                   <Trash2 className="w-4 h-4" />

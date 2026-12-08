@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Product, AuditItem } from '../types';
 import { Send, X, ChevronDown, ChevronUp, RotateCcw, Wine, EyeOff, Eye } from 'lucide-react';
 import { soundManager } from '../services/sound';
+import { cleanWorkerProductName } from '../utils/productNameFormat';
 
 export interface LiquorChecklistEntry {
   targetStock: number;
@@ -727,7 +728,7 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
                           <div className="flex items-center gap-3">
                             <LiquorThumbnail
                               barcode={it.barcode}
-                              name={it.name}
+                              name={cleanWorkerProductName(it.name)}
                               onPreview={(url, name) => setPreviewImg({ url, name })}
                             />
 
@@ -739,7 +740,7 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
                                       {it.subLabel}
                                     </span>
                                   )}
-                                  <p className="font-semibold text-sm text-ink leading-snug break-keep">{it.name}</p>
+                                  <p className="font-semibold text-sm text-ink leading-snug break-keep">{cleanWorkerProductName(it.name)}</p>
                                   <p className="text-[11px] text-ink-faint mt-0.5 tabular">
                                     기준 {it.targetStock}개 미만 시 발주 (1박스 {it.minOrderQty}입)
                                   </p>
@@ -881,7 +882,7 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
                           className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-red-50/70 border border-red-200"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-ink truncate">{it.name}</p>
+                            <p className="text-xs font-bold text-ink truncate">{cleanWorkerProductName(it.name)}</p>
                             <p className="text-[10px] text-ink-soft">
                               {it.subLabel || it.zone} · 1박스({it.minOrderQty}입)
                             </p>
