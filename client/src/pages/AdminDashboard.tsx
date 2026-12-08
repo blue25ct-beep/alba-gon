@@ -26,8 +26,15 @@ import { BarcodeAliasModal } from '../components/BarcodeAliasModal';
 import { OrderFailureModal } from '../components/OrderFailureModal';
 import { ProductStockSetupModal } from '../components/ProductStockSetupModal';
 import { RestoreAuditModal } from '../components/RestoreAuditModal';
-import { TRIANGLE_KIMBAP_BASIC, TRIANGLE_KIMBAP_THU_EXTRA, DEFAULT_CHILLED_CHECKLIST_BARCODES } from '../components/ChilledChecklistPanel';
+import {
+  TRIANGLE_KIMBAP_BASIC,
+  TRIANGLE_KIMBAP_THU_EXTRA,
+  DEFAULT_CHILLED_CHECKLIST_BARCODES,
+  getAutoTriangleKimbapPlan,
+  resolveChilledTargetStock,
+} from '../components/ChilledChecklistPanel';
 import { DEFAULT_LIQUOR_CHECKLIST_BARCODES } from '../components/LiquorChecklistPanel';
+import { getSeasonOrderContext } from '../utils/seasonCalendar';
 
 
 export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' | 'SPCHAIN' | null; onThemeChange?: (theme: 'sage' | 'blue' | 'neutral') => void; onTitleChange?: (title: string) => void }> = ({ initialCategory, onThemeChange, onTitleChange }) => {
@@ -394,16 +401,18 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
     };
   }, []);
 
+  // 계절(12~2월 겨울 비수기) 및 3일+ 긴 연휴 자동 판정
+  const seasonCtx = getSeasonOrderContext();
+
   // 발주 대상 계산 — 부족분을 최소 발주단위의 배수로 올림
   const orderItems: OrderItem[] = audits.map((audit) => {
     const { product, alias } = storageService.findProduct(audit.barcode);
 
     const chilledCfg = DEFAULT_CHILLED_CHECKLIST_BARCODES[audit.barcode];
     const liquorCfg = DEFAULT_LIQUOR_CHECKLIST_BARCODES[audit.barcode];
-    const dayOverrideTarget = chilledCfg?.targetStockByDay?.[new Date().getDay()];
     const targetStock =
-      dayOverrideTarget !== undefined
-        ? dayOverrideTarget
+      chilledCfg && !sessionEdited.has(audit.barcode)
+        ? resolveChilledTargetStock(chilledCfg, product, seasonCtx)
         : (liquorCfg && !sessionEdited.has(audit.barcode) && audit.targetStock !== undefined
             ? audit.targetStock
             : (product && product.targetStock !== undefined
@@ -469,14 +478,15 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
     };
   });
 
-  // 요일별 삼각김밥 자동 편성 (금요일 저온 휴무일 제외 / 평일 3종 / 목요일 6종 / 오늘 이미 발주·삭제한 품목은 자동 제외)
-  const todayDayNum = new Date().getDay();
-  const todayAutoKimbapDefs =
-    todayDayNum === 5
-      ? []
-      : todayDayNum === 4
-        ? [...TRIANGLE_KIMBAP_BASIC, ...TRIANGLE_KIMBAP_THU_EXTRA]
-        : TRIANGLE_KIMBAP_BASIC;
+  // 계절(12~2월 겨울)·긴 연휴·요일별 삼각김밥 자동 편성 (금요일 저온 휴무일 제외 / 오늘 이미 발주·삭제한 품목은 자동 제외)
+  const autoKimbapPlan = getAutoTriangleKimbapPlan(seasonCtx);
+  const todayAutoKimbapDefs = autoKimbapPlan.items;
+  const kimbapWorkerLabel =
+    seasonCtx.mode === 'HOLIDAY_BOOST'
+      ? '연휴자동'
+      : seasonCtx.mode === 'WINTER'
+        ? '겨울자동'
+        : '요일자동';
 
   const todayPrefixKr = `${new Date().getMonth() + 1}. ${new Date().getDate()}.`;
   const todayOrderedBarcodes = new Set<string>();
@@ -509,7 +519,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         cost: master?.cost || k.cost,
         price: master?.price || k.price,
         status: 'PENDING',
-        workerName: '요일자동',
+        workerName: kimbapWorkerLabel,
       };
     });
 
@@ -1444,9 +1454,22 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         {(tempFilter === "ALL" || tempFilter === "CHILLED") && (
         <section className="bg-white border border-cyan-200 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <h3 className="text-lg font-bold text-cyan-800 mb-2">❄️ 유앤미24(저온) 발주</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 className="text-lg font-bold text-cyan-800">❄️ 유앤미24(저온) 발주</h3>
+              {seasonCtx.badgeText && (
+                <span
+                  className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
+                    seasonCtx.mode === 'HOLIDAY_BOOST'
+                      ? 'bg-amber-50 border-amber-300 text-amber-900'
+                      : 'bg-sky-50 border-sky-200 text-sky-900'
+                  }`}
+                >
+                  {seasonCtx.badgeText}
+                </span>
+              )}
+            </div>
             <p className="text-sm text-ink-soft mb-6 break-keep">
-              저온 냉장·냉동 상품과 요일별 삼각김밥(평일 3종 / 목요일 6종)을 유앤미24 저온 장바구니로 자동 발주합니다.
+              저온 냉장·냉동 상품과 오늘 삼각김밥(<strong className="text-cyan-800">{autoKimbapPlan.label}</strong>)을 유앤미24 저온 장바구니로 자동 발주합니다.
             </p>
           </div>
           <div className="flex items-center justify-between mt-auto">

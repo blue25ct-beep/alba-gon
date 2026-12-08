@@ -2,22 +2,95 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Product, AuditItem } from '../types';
 import { Check, Plus, Minus, Send, X, RotateCcw, Eye, EyeOff, ArrowRight, ChevronLeft } from 'lucide-react';
 import { soundManager } from '../services/sound';
+import { getSeasonOrderContext, SeasonOrderContext } from '../utils/seasonCalendar';
 
-export const TRIANGLE_KIMBAP_BASIC = [
+export interface TriangleKimbapDef {
+  barcode: string;
+  name: string;
+  cost: number;
+  price: number;
+  defaultQty: number;
+}
+
+export const TRIANGLE_KIMBAP_BASIC: TriangleKimbapDef[] = [
   { barcode: '8809279269031', name: '롯데)듬뿍참치마요네즈삼각김밥115g', cost: 1125, price: 1500, defaultQty: 1 },
   { barcode: '8809279269048', name: '롯데)듬뿍소고기고추장삼각김밥110g', cost: 1125, price: 1500, defaultQty: 1 },
   { barcode: '8801118424984', name: '롯데]직화돼지갈비삼각김밥110g', cost: 1125, price: 1500, defaultQty: 1 },
 ];
 
-export const TRIANGLE_KIMBAP_THU_EXTRA = [
+export const TRIANGLE_KIMBAP_THU_EXTRA: TriangleKimbapDef[] = [
   { barcode: '8801118410789', name: '롯데)고추참치삼각김밥110g', cost: 1039, price: 1400, defaultQty: 1 },
   { barcode: '8801118799938', name: '롯데)전주비빔삼각김밥110g', cost: 1125, price: 1500, defaultQty: 1 },
   { barcode: '8801118410765', name: '롯데)크래미날치알삼각110g', cost: 1039, price: 1400, defaultQty: 1 },
 ];
 
+const HOLIDAY_BOOST_POPULAR_KIMBAPS = new Set(['8809279269031', '8809279269048']);
+
+/**
+ * 계절(12~2월 겨울 비수기) 및 3일 이상 긴 연휴 대비 삼각김밥 자동 편성 계산
+ * - 금요일: 저온 휴무일 제외 (0개)
+ * - 긴 연휴(D-2 ~ 연휴 시작일): 3일 연휴 6종 6개 / 4일+ 대연휴 6종 8개(참치마요·소고기고추장 각 2개)
+ * - 겨울(12~2월): 평일 2종 2개(참치마요·소고기고추장) / 목요일 4종 4개(+직화돼지갈비·크래미날치알)
+ * - 평상시(3~11월): 평일 3종 3개 / 목요일 6종 6개
+ */
+export function getAutoTriangleKimbapPlan(seasonCtx: SeasonOrderContext): {
+  items: TriangleKimbapDef[];
+  label: string;
+} {
+  if (seasonCtx.dayOfWeek === 5) {
+    return { items: [], label: '금요일 저온 휴무 (삼각김밥 자동 제외)' };
+  }
+
+  if (seasonCtx.mode === 'HOLIDAY_BOOST') {
+    const allSix = [...TRIANGLE_KIMBAP_BASIC, ...TRIANGLE_KIMBAP_THU_EXTRA];
+    const isMajorHoliday = (seasonCtx.holidayInfo?.days || 3) >= 4;
+    if (isMajorHoliday) {
+      return {
+        items: allSix.map((k) => ({
+          ...k,
+          defaultQty: HOLIDAY_BOOST_POPULAR_KIMBAPS.has(k.barcode) ? 2 : 1,
+        })),
+        label: `대연휴 대비 6종 8개 자동 증량 (인기 2종×2)`,
+      };
+    }
+    return {
+      items: allSix,
+      label: `연휴 대비 6종 6개 자동 증량`,
+    };
+  }
+
+  if (seasonCtx.mode === 'WINTER') {
+    if (seasonCtx.dayOfWeek === 4) {
+      return {
+        items: [...TRIANGLE_KIMBAP_BASIC, TRIANGLE_KIMBAP_THU_EXTRA[2]],
+        label: '겨울 목요일 4종 4개 (평상시 6종→4종)',
+      };
+    }
+    return {
+      items: TRIANGLE_KIMBAP_BASIC.slice(0, 2),
+      label: '겨울 평일 2종 2개 (평상시 3종→2종)',
+    };
+  }
+
+  if (seasonCtx.dayOfWeek === 4) {
+    return {
+      items: [...TRIANGLE_KIMBAP_BASIC, ...TRIANGLE_KIMBAP_THU_EXTRA],
+      label: '목요일 6종 6개',
+    };
+  }
+  return {
+    items: TRIANGLE_KIMBAP_BASIC,
+    label: '평일 3종 3개',
+  };
+}
+
 export interface ChilledChecklistEntry {
   targetStock: number;
   targetStockByDay?: Record<number, number>; // 요일별 목표재고 오버라이드 (예: { 3: 5 } = 수요일만 5개)
+  winterTargetStock?: number; // 12~2월 겨울 비수기 자동 목표재고
+  winterTargetStockByDay?: Record<number, number>; // 12~2월 요일별 목표재고 (예: 수요일 주말대비)
+  holidayTargetStock?: number; // 3일+ 긴 연휴 대비 자동 증량 목표재고
+  holidayTargetStockWinter?: number; // 겨울철 긴 연휴일 때 별도 상한(예: 냉모밀·아이스커피)
   zone: string;
   subLabel?: string;
   vendor?: 'chilled' | 'younme';
@@ -26,6 +99,39 @@ export interface ChilledChecklistEntry {
   workerNote?: string; // 발주 필요 시 근무자에게 표시할 안내 문구 (예: '창고 재고 확인')
   displayName?: string; // 근무자 체크리스트 화면 전용 표시명 (마스터 상품명은 유지)
   hideStepper?: boolean; // 낱개 [-][+] 미세조절 숨김 (얼음컵 등 박스/상태 단위 체크용)
+}
+
+/**
+ * 저온 체크리스트 품목의 최종 목표재고 계산 (근무자 체크리스트 & 관리자 발주표 공통 사용)
+ * - 3일+ 긴 연휴(HOLIDAY_BOOST) → holidayTargetStockWinter(겨울) 또는 holidayTargetStock 적용
+ * - 겨울 비수기(12~2월, WINTER) → winterTargetStockByDay 또는 winterTargetStock 적용
+ * - 평상시(3~11월, NORMAL) → targetStockByDay 또는 마스터 상품/기본 목표재고 적용
+ */
+export function resolveChilledTargetStock(
+  cfg: ChilledChecklistEntry,
+  p: Product | undefined,
+  seasonCtx: SeasonOrderContext
+): number {
+  if (seasonCtx.mode === 'HOLIDAY_BOOST') {
+    if (seasonCtx.isWinter && cfg.holidayTargetStockWinter !== undefined) {
+      return cfg.holidayTargetStockWinter;
+    }
+    if (cfg.holidayTargetStock !== undefined) {
+      return cfg.holidayTargetStock;
+    }
+  } else if (seasonCtx.mode === 'WINTER') {
+    const winterDayOverride = cfg.winterTargetStockByDay?.[seasonCtx.dayOfWeek];
+    if (winterDayOverride !== undefined) return winterDayOverride;
+    if (cfg.winterTargetStock !== undefined) return cfg.winterTargetStock;
+  }
+
+  const dayOverride = cfg.targetStockByDay?.[seasonCtx.dayOfWeek];
+  if (dayOverride !== undefined) return dayOverride;
+
+  const isReviewed = Boolean(p && (p.reviewStatus || p.updatedAt));
+  return isReviewed && p
+    ? Math.max(1, p.targetStock)
+    : (p && p.targetStock > 1 ? p.targetStock : cfg.targetStock);
 }
 
 export const CHILLED_ZONES = [
@@ -207,7 +313,7 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801007841113', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '1단', vendor: 'chilled' }], // (행사)CJ]미정당어묵떡볶이346g(D+1)
   ['8801007009377', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '1단', vendor: 'chilled' }], // (행사)CJ)가쓰오우동한그릇222.5g(D+1)
   // 2단
-  ['8801066066069', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled' }], // (1+1)대림]크라비아데일리80g(D+1)
+  ['8801066066069', { targetStock: 2, winterTargetStock: 1, holidayTargetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled' }], // (1+1)대림]크라비아데일리80g(D+1)
   ['8801066062986', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled' }], // (2+1)대림]로얄크랩100g(D+1)
   ['8809136850815', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled' }], // 제니코)라면쏙치즈 30g
   ['8801155737580', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled' }], // DM]슈레드피자치즈(눈꽃)25g
@@ -216,7 +322,7 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801118400957', { targetStock: 1, zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled', activeDays: [4] }], // 롯데)NEW듬뿍햄샌드위치155g (목요일만 노출)
   // 3단
   ['8801007635989', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '3단', vendor: 'chilled' }], // CJ]비비고김치볶음80g(D+1)
-  ['8801024190201', { targetStock: 3, zone: '🥗 쇼케이스 A', subLabel: '3단', vendor: 'chilled' }], // 종가집]종가집맛김치컵130g(D+1)
+  ['8801024190201', { targetStock: 3, winterTargetStock: 1, holidayTargetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '3단', vendor: 'chilled' }], // 종가집]종가집맛김치컵130g(D+1)
   ['8801316124259', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '3단', vendor: 'chilled' }], // 한울]매운실비김치(컵)80g(D+1)
   ['CP_SALAMI_4500', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '3단', vendor: 'younme' }], // CP] 이탈리안 살라미 (쿠팡 수동발주)
   ['8801118034909', { targetStock: 2, zone: '🥗 쇼케이스 A', subLabel: '3단', vendor: 'chilled', activeDays: [4] }], // 롯데]쩝쩝박사6찬전통비빔밥385g (목요일만 노출)
@@ -229,6 +335,9 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8809396600014', {
     targetStock: 3,
     targetStockByDay: { 3: 5 }, // 평소 3개, 수요일(주말 대비) 5개
+    winterTargetStock: 2,
+    winterTargetStockByDay: { 3: 4 }, // 겨울 평소 2개, 수요일 4개
+    holidayTargetStock: 5, // 긴 연휴 대비 5개
     zone: '🥗 쇼케이스 A',
     subLabel: '4단',
     vendor: 'chilled',
@@ -244,6 +353,9 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801392194078', {
     targetStock: 3,
     targetStockByDay: { 3: 5 }, // 평소 3개, 수요일(주말 대비) 5개
+    winterTargetStock: 2,
+    winterTargetStockByDay: { 3: 3 }, // 겨울 평소 2개, 수요일 3개
+    holidayTargetStock: 4, // 긴 연휴 대비 4개
     zone: '🥗 쇼케이스 A',
     subLabel: '4단',
     vendor: 'chilled',
@@ -272,13 +384,13 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
 
   // === 6. 쇼케이스 B (오른쪽 냉장) ===
   // 1단
-  ['8806011416142', { targetStock: 3, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme' }], // CP] 동아제약 얼박 음료
+  ['8806011416142', { targetStock: 3, winterTargetStock: 1, holidayTargetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme' }], // CP] 동아제약 얼박 음료
   ['8801056623012', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'chilled' }], // 칠성]델몬트콜드오렌지250ml
   ['8801056624019', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'chilled' }], // 칠성]델몬트콜드포도250ml
   ['8809422046045', { targetStock: 3, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme' }], // *이노엔]컨디션스파클링제로자몽병100ml
   ['8809422042986', { targetStock: 3, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme' }], // 이노엔]확깬다헛개컨디션병120ml
   ['8801013777468', { targetStock: 3, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme' }], // (1+1)삼양사]큐원상쾌환부스터제로100ml
-  ['8801056104641', { targetStock: 3, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme' }], // 칠성]깨수깡캔160ml
+  ['8801056104641', { targetStock: 3, winterTargetStock: 1, holidayTargetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme' }], // 칠성]깨수깡캔160ml
   ['8801155744472', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'chilled' }], // (1+1)DM]테이크얼라이브블렌드레몬300ml
   ['8801155744489', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'chilled' }], // (1+1)DM]테이크얼라이브블렌드자몽300ml
   ['8809848280436', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'chilled' }], // (1+1)DM]얼라이브아사이베리200ml
@@ -290,12 +402,14 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801121101568', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(우유)', vendor: 'chilled' }], // 매일)ESL우유500ml
   ['8801121772874', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(우유)', vendor: 'chilled' }], // 매일)엣지후레쉬팩우유900ml
   ['8801115114154', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(우유)', vendor: 'chilled' }], // 서울)서울우유1000ml
-  ['8801155742393', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(우유)', vendor: 'chilled' }], // (행사)DM]소화가잘되는우유190ml
+  ['8801155742393', { targetStock: 2, winterTargetStock: 1, holidayTargetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(우유)', vendor: 'chilled' }], // (행사)DM]소화가잘되는우유190ml
   ['8801121768440', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(두유)', vendor: 'chilled' }], // 매일]매일두유(99.9) 190ml
   ['8801121768464', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(두유)', vendor: 'chilled' }], // 매일]매일두유식이섬유190ml
-  ['8801121025710', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(두유)', vendor: 'younme', workerNote: '창고 재고 확인' }], // CP] 매일]매일두유검은콩190ml
+  ['8801121025710', { targetStock: 2, winterTargetStock: 2, holidayTargetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(두유)', vendor: 'younme', workerNote: '창고 재고 확인' }], // CP] 매일]매일두유검은콩190ml
   ['88002798', {
     targetStock: 5,
+    winterTargetStock: 4,
+    holidayTargetStock: 5,
     zone: '🥛 쇼케이스 B',
     subLabel: '2단(단지우유)',
     vendor: 'chilled',
@@ -309,13 +423,13 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
     ],
   }], // 빙그레)바나나맛우유240ml
   ['8801104212205', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(단지우유)', vendor: 'chilled' }], // 빙그레)바나나라이트우유240ml
-  ['8801104221467', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(단지우유)', vendor: 'chilled' }], // 빙그레)딸기맛우유240ml
+  ['8801104221467', { targetStock: 2, winterTargetStock: 2, holidayTargetStock: 3, zone: '🥛 쇼케이스 B', subLabel: '2단(단지우유)', vendor: 'chilled' }], // 빙그레)딸기맛우유240ml
   ['8801104940870', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(단지우유)', vendor: 'chilled' }], // 빙그레]메로나맛우유240ml
   ['8801104948272', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '2단(단지우유)', vendor: 'chilled' }], // 빙그레)바나나맛우유무가당240ml
   // 3단 (허쉬/에몽/말차/비요뜨/쿨피스)
   ['8801121759943', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '3단', vendor: 'chilled' }], // 매일]허쉬드링크쿠앤크235ml
   ['8801121032435', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '3단', vendor: 'chilled' }], // 매일]허쉬드링크프로틴235ml
-  ['8801121190197', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '3단', vendor: 'chilled' }], // 매일]허쉬드링크(팩]235ml
+  ['8801121190197', { targetStock: 2, winterTargetStock: 2, holidayTargetStock: 3, zone: '🥛 쇼케이스 B', subLabel: '3단', vendor: 'chilled' }], // 매일]허쉬드링크(팩]235ml
   ['8801069180977', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '3단', vendor: 'chilled' }], // 남양]딸기에몽190ml
   ['8801069171067', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '3단', vendor: 'chilled' }], // 남양)초코에몽190ml
   ['8801104952910', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '3단', vendor: 'chilled' }], // 빙그레]왕실말차드링크190ml
@@ -354,14 +468,14 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801121768167', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '5단(커피)', vendor: 'chilled' }], // (행사)매일]바리스타룰스라떼325ml
   ['8801121761823', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '5단(커피)', vendor: 'chilled' }], // 매일)바리스타컵로슈거에스프레소라떼250ml
   // 6단 (푸딩/대용량커피)
-  ['8809447501659', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'younme' }], // CP]바로먹는 발효곤약 냉모밀, 350g
-  ['8805684011715', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // 쉐프엠]젤리블리제로애플망고60g
+  ['8809447501659', { targetStock: 2, winterTargetStock: 1, holidayTargetStock: 3, holidayTargetStockWinter: 1, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'younme' }], // CP]바로먹는 발효곤약 냉모밀, 350g
+  ['8805684011715', { targetStock: 2, winterTargetStock: 1, holidayTargetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // 쉐프엠]젤리블리제로애플망고60g
   ['8809064498431', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // 뚜또)코코딸기푸딩230g
   ['8809064498646', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // 뚜또)후르츠믹스푸딩230g
   ['8809064498639', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // 뚜또)포도푸딩230g
   ['8809064498370', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // 뚜또)밀감푸딩230g
-  ['8801121031834', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // (행사)매일]바리스타그란데아메리카노475ml
-  ['8801121031858', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // (행사)매일]바리스타그란데라떼475ml
+  ['8801121031834', { targetStock: 2, winterTargetStock: 1, holidayTargetStock: 3, holidayTargetStockWinter: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // (행사)매일]바리스타그란데아메리카노475ml
+  ['8801121031858', { targetStock: 2, winterTargetStock: 1, holidayTargetStock: 3, holidayTargetStockWinter: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // (행사)매일]바리스타그란데라떼475ml
   ['8801104304047', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // (2+1)빙그레)사이즈업카페라떼350ml
   ['8801104940931', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // (2+1)빙그레]사이즈업연유라떼350ml
   ['8801104306591', { targetStock: 2, zone: '🥛 쇼케이스 B', subLabel: '6단', vendor: 'chilled' }], // (2+1)빙그레)사이즈업바닐라라떼350ml
@@ -507,6 +621,8 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
   onAutoSaveRef.current = onAutoSaveChecklist;
   const prevExistingCountRef = useRef(existingAudits.length);
 
+  const seasonCtx = useMemo(() => getSeasonOrderContext(), []);
+
   const checklistItems = useMemo(() => {
     const prodMap = new Map(products.map((p) => [p.barcode, p]));
     const list: {
@@ -523,17 +639,13 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
       hideStepper?: boolean;
     }[] = [];
 
-    const todayDay = new Date().getDay();
+    const todayDay = seasonCtx.dayOfWeek;
     DEFAULT_CHILLED_CHECKLIST_ENTRIES.forEach(([barcode, cfg]) => {
       if (!ACTIVE_CHILLED_ZONES.has(cfg.zone)) return;
       if (cfg.activeDays && !cfg.activeDays.includes(todayDay)) return;
       const p = prodMap.get(barcode);
       const dayOverride = cfg.targetStockByDay?.[todayDay];
-      const isReviewed = Boolean(p && (p.reviewStatus || p.updatedAt));
-      const target =
-        dayOverride !== undefined
-          ? dayOverride
-          : (isReviewed && p ? Math.max(1, p.targetStock) : ((p && p.targetStock > 1) ? p.targetStock : cfg.targetStock));
+      const target = resolveChilledTargetStock(cfg, p, seasonCtx);
       const minQty = Math.max(1, p?.minOrderQty || 1);
       const name = cfg.displayName || p?.name || barcode;
       const vendor: 'chilled' | 'younme' = cfg.vendor || (p?.vendor === 'younme' ? 'younme' : 'chilled');
@@ -571,7 +683,7 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
             { label: '0개', value: 0 },
             { label: '1개', value: 1 },
             { label: '2개', value: 2 },
-            { label: '3개 이하', value: 3 },
+            { label: '3개', value: 3 },
             { label: '4개+(충분)', value: 4 },
           ];
         } else if (target === 3) {
@@ -629,7 +741,7 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
     });
 
     return list;
-  }, [products]);
+  }, [products, seasonCtx]);
 
   const groupedChecklist = useMemo(() => {
     const groups: Record<string, typeof checklistItems> = {};
@@ -866,6 +978,18 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
 
   return (
     <div className="space-y-4">
+      {seasonCtx.badgeText && (
+        <div
+          className={`px-3.5 py-2 rounded-2xl border text-xs font-bold flex items-center justify-between gap-2 ${
+            seasonCtx.mode === 'HOLIDAY_BOOST'
+              ? 'bg-amber-50 border-amber-200 text-amber-900'
+              : 'bg-sky-50 border-sky-200 text-sky-900'
+          }`}
+        >
+          <span>{seasonCtx.badgeText}</span>
+          <span className="text-[11px] font-semibold opacity-80 shrink-0">목표재고 자동 반영</span>
+        </div>
+      )}
       {/* 1. 단일 7단계 순차 진행 헤더 + 구역 칩 */}
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2 px-1">
