@@ -6941,7 +6941,7 @@
     "price": 4000,
     "cost": 2299,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24,
     "updatedAt": "10. 20. 오후 07:25",
     "lastOrderDate": "10. 20. 오후 07:26"
@@ -6952,7 +6952,7 @@
     "price": 4000,
     "cost": 2372,
     "category": "상온",
-    "targetStock": 6,
+    "targetStock": 12,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:49"
@@ -7912,7 +7912,7 @@
     "price": 4000,
     "cost": 2299,
     "category": "상온",
-    "targetStock": 12,
+    "targetStock": 3,
     "minOrderQty": 12
   },
   {
@@ -8983,7 +8983,7 @@
     "price": 2750,
     "cost": 1705,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -8992,7 +8992,7 @@
     "price": 1800,
     "cost": 1215,
     "category": "주류",
-    "targetStock": 20,
+    "targetStock": 6,
     "minOrderQty": 20
   },
   {
@@ -9001,7 +9001,7 @@
     "price": 2800,
     "cost": 1902,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 12,
     "minOrderQty": 24,
     "updatedAt": "10. 20. 오후 07:25",
     "lastOrderDate": "10. 20. 오후 07:26",
@@ -9013,7 +9013,7 @@
     "price": 1700,
     "cost": 1170,
     "category": "주류",
-    "targetStock": 10,
+    "targetStock": 6,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46",
@@ -11840,7 +11840,7 @@
     "price": 2800,
     "cost": 1916,
     "category": "주류",
-    "targetStock": 10,
+    "targetStock": 6,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:48",
@@ -12499,7 +12499,7 @@
     "price": 8300,
     "cost": 5886,
     "category": "주류",
-    "targetStock": 1,
+    "targetStock": 3,
     "minOrderQty": 1
   },
   {
@@ -12769,7 +12769,7 @@
     "price": 2800,
     "cost": 1915,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 12,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:29",
@@ -12849,7 +12849,7 @@
     "price": 2800,
     "cost": 1875,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 6,
     "minOrderQty": 6
   },
   {
@@ -12858,7 +12858,7 @@
     "price": 4000,
     "cost": 2521,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 12,
     "minOrderQty": 24,
     "updatedAt": "10. 20. 오후 07:25",
     "lastOrderDate": "10. 20. 오후 07:26"
@@ -12869,7 +12869,7 @@
     "price": 4500,
     "cost": 2448,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 12,
     "minOrderQty": 6
   },
   {
@@ -12878,7 +12878,7 @@
     "price": 4500,
     "cost": 2457,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 6,
     "minOrderQty": 6
   },
   {
@@ -12887,7 +12887,7 @@
     "price": 2800,
     "cost": 1915,
     "category": "주류",
-    "targetStock": 10,
+    "targetStock": 6,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 1. 오후 09:37",
@@ -12899,7 +12899,7 @@
     "price": 4500,
     "cost": 2388,
     "category": "주류",
-    "targetStock": 10,
+    "targetStock": 12,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46",
@@ -12945,7 +12945,7 @@
     "price": 2500,
     "cost": 1617,
     "category": "주류",
-    "targetStock": 7,
+    "targetStock": 12,
     "minOrderQty": 24,
     "updatedAt": "12. 1. 오후 09:37",
     "lastOrderDate": "12. 1. 오후 09:38",
@@ -12957,7 +12957,7 @@
     "price": 2500,
     "cost": 1680,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24
   },
   {
@@ -13044,7 +13044,7 @@
     "price": 1800,
     "cost": 1315,
     "category": "주류",
-    "targetStock": 10,
+    "targetStock": 12,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46",
@@ -13056,7 +13056,7 @@
     "price": 3300,
     "cost": 2260,
     "category": "주류",
-    "targetStock": 20,
+    "targetStock": 6,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:29",
@@ -16864,7 +16864,7 @@
     "price": 1967,
     "cost": 1967,
     "category": "주류",
-    "targetStock": 6,
+    "targetStock": 3,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46"
@@ -16875,7 +16875,7 @@
     "price": 1833,
     "cost": 1833,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -16884,7 +16884,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 20,
+    "targetStock": 3,
     "minOrderQty": 20
   },
   {
@@ -16893,7 +16893,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 10,
+    "targetStock": 6,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 1. 오후 09:37",
@@ -16923,7 +16923,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 20,
+    "targetStock": 3,
     "minOrderQty": 20
   },
   {
@@ -16944,7 +16944,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 20,
+    "targetStock": 3,
     "minOrderQty": 20
   },
   {
@@ -16953,7 +16953,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 20,
+    "targetStock": 3,
     "minOrderQty": 20
   },
   {
@@ -16980,7 +16980,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 12,
+    "targetStock": 3,
     "minOrderQty": 12
   },
   {
@@ -16989,7 +16989,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 12,
+    "targetStock": 3,
     "minOrderQty": 12
   },
   {
@@ -17016,7 +17016,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 20,
+    "targetStock": 3,
     "minOrderQty": 20
   },
   {
@@ -17043,7 +17043,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 20,
+    "targetStock": 6,
     "minOrderQty": 20
   },
   {
@@ -17052,7 +17052,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 8,
+    "targetStock": 6,
     "minOrderQty": 24,
     "updatedAt": "11. 17. 오후 10:48",
     "lastOrderDate": "11. 17. 오후 10:49",
@@ -17064,7 +17064,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 10,
+    "targetStock": 6,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46",
@@ -17088,7 +17088,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17097,7 +17097,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17106,7 +17106,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17115,7 +17115,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 8,
+    "targetStock": 6,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 1. 오후 09:37",
@@ -17127,7 +17127,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 10,
+    "targetStock": 3,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46"
@@ -17138,7 +17138,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:30",
@@ -17150,7 +17150,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 6,
+    "targetStock": 3,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:45",
@@ -17216,7 +17216,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 20,
+    "targetStock": 3,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:29",
@@ -17237,7 +17237,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17246,7 +17246,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17273,7 +17273,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17291,7 +17291,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24
   },
   {
@@ -17336,7 +17336,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17345,7 +17345,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 8,
+    "targetStock": 6,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46",
@@ -17357,7 +17357,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 6,
+    "targetStock": 3,
     "minOrderQty": 12,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:45"
@@ -17368,7 +17368,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24
   },
   {
@@ -17377,7 +17377,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:31",
@@ -17389,7 +17389,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17398,7 +17398,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17407,7 +17407,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 12,
+    "targetStock": 3,
     "minOrderQty": 12
   },
   {
@@ -17425,7 +17425,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17434,7 +17434,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17443,7 +17443,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17452,7 +17452,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17473,7 +17473,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17482,7 +17482,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:18",
@@ -17494,7 +17494,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 10,
+    "targetStock": 12,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:48",
@@ -17506,18 +17506,18 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 8,
+    "targetStock": 12,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:49"
   },
   {
     "barcode": "8801022023181",
-    "name": "Unknown",
+    "name": "클라크러시패트-1.6L",
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 1,
+    "targetStock": 3,
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:24",
@@ -17529,7 +17529,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24
   },
   {
@@ -17538,7 +17538,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 10,
+    "targetStock": 3,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:45",
@@ -17550,7 +17550,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24
   },
   {
@@ -17571,7 +17571,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24
   },
   {
@@ -17589,7 +17589,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 8,
+    "targetStock": 12,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:48"
@@ -17600,7 +17600,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17627,7 +17627,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17636,7 +17636,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24
   },
   {
@@ -17645,7 +17645,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24
   },
   {
@@ -17654,7 +17654,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 12,
     "minOrderQty": 24
   },
   {
@@ -17663,7 +17663,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24
   },
   {
@@ -17684,7 +17684,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17693,7 +17693,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17720,7 +17720,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17739,7 +17739,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17748,7 +17748,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17757,7 +17757,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -17766,7 +17766,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 12,
+    "targetStock": 3,
     "minOrderQty": 12
   },
   {
@@ -17775,7 +17775,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 24,
+    "targetStock": 6,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:31",
@@ -17787,7 +17787,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 7,
+    "targetStock": 12,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 1. 오후 09:34"
@@ -18407,7 +18407,7 @@
     "name": "효케츠복숭아캔-500ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18416,7 +18416,7 @@
     "name": "효케츠레몬캔-500ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18425,7 +18425,7 @@
     "name": "빅웨이브골든에일캔-473ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18434,7 +18434,7 @@
     "name": "톡소다애플시나몬캔-5%-500ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18443,7 +18443,7 @@
     "name": "롯데주류]순하리청레몬진캔500ml(4.5)",
     "category": "주류",
     "vendor": "younme",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18452,7 +18452,7 @@
     "name": "쿼트캔-500ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 6,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18461,7 +18461,7 @@
     "name": "카스논알콜캔-500ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 6,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18470,7 +18470,7 @@
     "name": "별빛청하로제-295ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 12,
     "currentStock": 0
   },
@@ -18479,7 +18479,7 @@
     "name": "새로오미자-360ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 20,
     "currentStock": 0
   },
@@ -18497,7 +18497,7 @@
     "name": "롯데]처음처럼360ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 6,
+    "targetStock": 3,
     "minOrderQty": 20,
     "currentStock": 0
   },
@@ -18506,7 +18506,7 @@
     "name": "이슬톡톡파인애플355ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 6,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18515,7 +18515,7 @@
     "name": "생탁막걸리750ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 6,
+    "targetStock": 3,
     "minOrderQty": 12,
     "currentStock": 0
   },
@@ -18524,7 +18524,7 @@
     "name": "비라모레띠캔-440ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18533,7 +18533,7 @@
     "name": "써머스비망고라임캔-500ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18542,7 +18542,7 @@
     "name": "트롤브루자몽캔-500ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18551,7 +18551,7 @@
     "name": "설화캔-500ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18560,7 +18560,7 @@
     "name": "서울숲라거캔-500ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18569,7 +18569,7 @@
     "name": "빽라거캔-500ml",
     "category": "주류",
     "vendor": "spchain",
-    "targetStock": 4,
+    "targetStock": 3,
     "minOrderQty": 24,
     "currentStock": 0
   },
@@ -18579,7 +18579,7 @@
     "category": "주류",
     "vendor": "spchain",
     "minOrderQty": 24,
-    "targetStock": 8,
+    "targetStock": 3,
     "currentStock": 0
   },
   {
@@ -18588,7 +18588,7 @@
     "category": "주류",
     "vendor": "spchain",
     "minOrderQty": 20,
-    "targetStock": 4,
+    "targetStock": 3,
     "currentStock": 0
   },
   {
@@ -18597,7 +18597,7 @@
     "category": "주류",
     "vendor": "spchain",
     "minOrderQty": 20,
-    "targetStock": 4,
+    "targetStock": 3,
     "currentStock": 0
   },
   {
@@ -18606,7 +18606,7 @@
     "category": "주류",
     "vendor": "spchain",
     "minOrderQty": 20,
-    "targetStock": 6,
+    "targetStock": 3,
     "currentStock": 0
   }
 ]

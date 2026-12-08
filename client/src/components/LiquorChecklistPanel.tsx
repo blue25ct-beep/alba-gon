@@ -337,8 +337,7 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
 
     DEFAULT_LIQUOR_CHECKLIST_ENTRIES.forEach(([barcode, cfg]) => {
       const p = prodMap.get(barcode);
-      const isReviewed = Boolean(p && (p.reviewStatus || p.updatedAt));
-      const target = isReviewed && p ? Math.max(1, p.targetStock) : cfg.targetStock;
+      const target = Math.max(1, cfg.targetStock);
       const minQty = Math.max(1, p?.minOrderQty || cfg.minOrderQty || 1);
       const name = cfg.displayName || p?.name || barcode;
       const vendor: 'spchain' | 'younme' = cfg.vendor || (p?.vendor === 'younme' ? 'younme' : 'spchain');
