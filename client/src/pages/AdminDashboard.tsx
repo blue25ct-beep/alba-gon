@@ -1221,21 +1221,41 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
                         const sampleWorker = (items[0] as any)?.workerName || '과거근무자';
                         return (
                           <div key={dateKey} className="bg-canvas border border-line rounded-xl overflow-hidden shadow-xs">
-                            <button
-                              type="button"
-                              onClick={() => setExpandedArchiveDate(isExpanded ? null : dateKey)}
-                              className="w-full flex items-center justify-between p-4 text-left hover:bg-sunken/30 transition-colors"
-                            >
-                              <div className="flex items-center gap-3">
-                                <span className="font-bold text-sm text-ink">📅 {dateKey}</span>
-                                <span className="text-xs bg-line/60 text-ink px-2 py-0.5 rounded-full font-medium">
+                            <div className="w-full flex items-center justify-between p-4 gap-2 hover:bg-sunken/30 transition-colors">
+                              <button
+                                type="button"
+                                onClick={() => setExpandedArchiveDate(isExpanded ? null : dateKey)}
+                                className="flex-1 flex items-center gap-3 text-left min-w-0"
+                              >
+                                <span className="font-bold text-sm text-ink shrink-0">📅 {dateKey}</span>
+                                <span className="text-xs bg-line/60 text-ink px-2 py-0.5 rounded-full font-medium truncate">
                                   👤 {sampleWorker} 외 실사 {items.length}건
                                 </span>
+                              </button>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (!confirm(`${dateKey} 실사 아카이브 ${items.length}건을 오늘 발주 목록으로 복구할까요?`)) return;
+                                    const res = storageService.restoreItemsToAudits(items);
+                                    const updated = storageService.getAudits();
+                                    setAudits(updated);
+                                    cloudSyncService.broadcastAudits(updated, 'ADMIN');
+                                    alert(`✅ ${dateKey} 아카이브에서 ${res.addedCount}건이 오늘 발주 목록으로 복구되었습니다! (총 ${res.totalCount}건)`);
+                                  }}
+                                  className="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition-colors"
+                                >
+                                  🔄 오늘 목록으로 복구
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setExpandedArchiveDate(isExpanded ? null : dateKey)}
+                                  className="text-xs text-ink-faint font-semibold px-1"
+                                >
+                                  {isExpanded ? '접기 ▲' : '품목 보기 ▼'}
+                                </button>
                               </div>
-                              <span className="text-xs text-ink-faint font-semibold">
-                                {isExpanded ? '접기 ▲' : '품목 보기 ▼'}
-                              </span>
-                            </button>
+                            </div>
 
                             {isExpanded && (
                               <div className="p-4 pt-0 border-t border-line/60 bg-sunken/20">

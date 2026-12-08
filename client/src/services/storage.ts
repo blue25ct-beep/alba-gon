@@ -17,25 +17,30 @@ const KEYS = {
   ARCHIVED_AUDITS: 'albagom_archived_audits_by_date_v1',
 };
 
-// 당일(오늘) 실사 여부 판정 헬퍼 (과거 세션 데이터의 현재 화면 혼입 원천 차단)
+// 영업일(오전 6시 KST 기준) 날짜 키 계산 헬퍼 — 야간 근무(22:00~01:00)가 자정을 넘겨도 실사가 초기화되지 않도록 6시간 시프트
+const BUSINESS_DAY_CUTOFF_MS = 6 * 3600 * 1000;
+function getBusinessDayKey(ms: number): string {
+  const shifted = new Date(ms + 9 * 3600 * 1000 - BUSINESS_DAY_CUTOFF_MS);
+  return shifted.toISOString().slice(0, 10);
+}
+
+// 당일(현재 영업일: 오전 6시~익일 오전 6시) 실사 여부 판정 헬퍼 (과거 세션 데이터의 현재 화면 혼입 원천 차단)
 export function isTodayAudit(item: any): boolean {
   if (!item) return false;
+  const nowMs = Date.now();
+  const currentBizKey = getBusinessDayKey(nowMs);
+
+  // 1. id 타임스탬프 (밀리초) 검사 — 오전 6시 기준 동일 영업일이면 당일 실사로 인정
+  const t = parseInt(item.id, 10);
+  if (!isNaN(t) && t > 1000000000000) {
+    return getBusinessDayKey(t) === currentBizKey;
+  }
+
+  // 2. updatedAt 날짜 문자열 검사 (밀리초 id가 없는 구형 데이터 폴백)
   const now = new Date();
   const todayM = now.getMonth() + 1;
   const todayD = now.getDate();
   const todayYear = now.getFullYear();
-
-  // 1. id 타임스탬프 (밀리초) 검사
-  const t = parseInt(item.id, 10);
-  if (!isNaN(t) && t > 1000000000000) {
-    const d = new Date(t);
-    if (d.getFullYear() === todayYear && (d.getMonth() + 1) === todayM && d.getDate() === todayD) {
-      return true;
-    }
-    return false;
-  }
-
-  // 2. updatedAt 날짜 문자열 검사
   if (item.updatedAt && typeof item.updatedAt === 'string') {
     if (
       item.updatedAt.includes(todayM + '. ' + todayD + '.') ||

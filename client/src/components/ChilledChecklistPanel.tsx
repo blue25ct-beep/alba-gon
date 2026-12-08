@@ -398,8 +398,9 @@ const cleanWorkerDisplayName = (rawName: string) =>
 
 export const CHILLED_DRAFT_STORAGE_KEY = 'albagom_chilled_draft_v1';
 
+// 오전 6시 KST 영업일 기준 (자정이 지나도 야간 체크 임시저장 유지)
 const getTodayKstDateKey = () =>
-  new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
 
 export const clearChilledDraftStorage = () => {
   try {

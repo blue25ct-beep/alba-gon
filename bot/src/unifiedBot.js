@@ -987,8 +987,9 @@ app.get('/api/audits', (req, res) => {
   try {
     if (fs.existsSync(AUDITS_BACKUP_FILE)) {
       const data = JSON.parse(fs.readFileSync(AUDITS_BACKUP_FILE, 'utf8'));
-      const todayKst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-      const fileKst = data.timestamp ? new Date(data.timestamp + 9 * 3600 * 1000).toISOString().slice(0, 10) : todayKst;
+      // 오전 6시 KST 영업일 기준 (자정을 넘긴 야간 실사가 00:00에 초기화되지 않도록 6시간 시프트)
+      const todayKst = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+      const fileKst = data.timestamp ? new Date(data.timestamp + 3 * 3600 * 1000).toISOString().slice(0, 10) : todayKst;
       if (fileKst !== todayKst) {
         try {
           const archiveFile = path.join(__dirname, '..', `audits_archive_${fileKst}.json`);
