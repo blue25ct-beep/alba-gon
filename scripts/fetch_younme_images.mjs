@@ -82,17 +82,21 @@ async function fetchViaProductView(bc) {
       });
       if (!r.ok) continue;
       const html = new TextDecoder('euc-kr').decode(await r.arrayBuffer());
+      // 따옴표 안에 공백·한글이 포함된 파일명(예: m_8809009320636_01.7 검정.jpg)까지 정확히 추출
       const matches = [
-        ...html.matchAll(/https?:\/\/image\.cvslove\.com\/pds\/product\/[^"'\s<>)]+\.(?:jpg|jpeg|png|gif|webp)/gi),
+        ...html.matchAll(/["'](https?:\/\/image\.cvslove\.com\/pds\/product\/[^"'<>]+\.(?:jpg|jpeg|png|gif|webp))["']/gi),
       ];
       if (matches.length === 0) continue;
       const seen = new Set();
       for (const m of matches) {
-        const imgUrl = m[0];
-        if (seen.has(imgUrl)) continue;
-        seen.add(imgUrl);
-        const buf = await downloadUrl(imgUrl);
-        if (buf) return { buf, url: imgUrl };
+        const rawUrl = m[1];
+        if (seen.has(rawUrl)) continue;
+        seen.add(rawUrl);
+        const candidates = [encodeURI(rawUrl), rawUrl];
+        for (const u of candidates) {
+          const buf = await downloadUrl(u);
+          if (buf) return { buf, url: u };
+        }
       }
     } catch {}
   }
