@@ -31,7 +31,7 @@ const LIQUOR_GROUPS = {
   B_BOTTOM: {
     label: '🍶 B 하단',
     sub: '오른쪽 4~7단 (소주 · 피쳐)',
-    zones: ['🍶 B 하단 (4~7단)', '📦 기타 등록 주류'],
+    zones: ['🍶 B 하단 (4~7단)'],
   },
 } as const;
 
@@ -300,7 +300,6 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
     '🍺 A 하단 (5~7단)': true,
     '🍶 B 상단 (1~3단)': true,
     '🍶 B 하단 (4~7단)': true,
-    '📦 기타 등록 주류': false,
   });
   const [previewImg, setPreviewImg] = useState<{ url: string; name: string } | null>(null);
   const [selectedStocks, setSelectedStocks] = useState<Record<string, number | null>>(() => {
@@ -342,22 +341,6 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
       const name = cfg.displayName || p?.name || barcode;
       const vendor: 'spchain' | 'younme' = cfg.vendor || (p?.vendor === 'younme' ? 'younme' : 'spchain');
       list.push({ barcode, name, targetStock: target, minOrderQty: minQty, zone: cfg.zone, subLabel: cfg.subLabel, vendor });
-    });
-
-    // 마스터 DB의 나머지 주류(양주·와인·화요·원소주 등, 쌀국수 오분류 제외)도 누락 없이 기타 등록 주류로 표시
-    products.forEach((p) => {
-      const isLiquor = p.vendor === 'spchain' || String(p.category || '').includes('주류');
-      if (!isLiquor || p.name.includes('쌀국수') || p.name === 'Unknown' || p.name === 'Set') return;
-      if (DEFAULT_LIQUOR_CHECKLIST_BARCODES[p.barcode]) return;
-      const target = Math.max(1, p.targetStock || 4);
-      list.push({
-        barcode: p.barcode,
-        name: p.name,
-        targetStock: target,
-        minOrderQty: Math.max(1, p.minOrderQty || 1),
-        zone: '📦 기타 등록 주류',
-        vendor: p.vendor === 'younme' ? 'younme' : 'spchain',
-      });
     });
 
     return list;
