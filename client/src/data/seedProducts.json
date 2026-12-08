@@ -13061,7 +13061,7 @@
     "price": 3300,
     "cost": 2260,
     "category": "주류",
-    "targetStock": 1,
+    "targetStock": 6,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:29",
@@ -17048,7 +17048,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 1,
+    "targetStock": 6,
     "minOrderQty": 20
   },
   {
@@ -17069,7 +17069,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 1,
+    "targetStock": 6,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46",
@@ -17132,7 +17132,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 1,
+    "targetStock": 3,
     "minOrderQty": 20,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 17. 오후 10:46"

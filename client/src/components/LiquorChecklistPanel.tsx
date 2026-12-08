@@ -168,10 +168,10 @@ export const DEFAULT_LIQUOR_CHECKLIST_ENTRIES: [string, LiquorChecklistEntry][] 
   ['8801048951017', { targetStock: 12, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주 (2줄)' }], // 진로]참이슬후레쉬(병)360ml
 
   // B-6단 (페트 소주 · 막걸리 4종 · 각 1줄)
-  ['8801100149727', { targetStock: 1,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 좋은데이패트15.7%-360ml
-  ['8801100159733', { targetStock: 1,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 무학]좋은데이(패트)640ml
-  ['8801048101115', { targetStock: 1,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 진로패트640ml
-  ['8801137140537', { targetStock: 1,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 대선패트15.9%-640ML
+  ['8801100149727', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 좋은데이패트15.7%-360ml
+  ['8801100159733', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 무학]좋은데이(패트)640ml
+  ['8801048101115', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 진로패트640ml
+  ['8801137140537', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 대선패트15.9%-640ML
   ['8809022381010', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 생탁막걸리750ml
   ['8802521894760', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당)쌀바나나막걸리-750ml
   ['8802521122221', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당쌀막걸리750pet
