@@ -58,6 +58,8 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
   const [showChilledLockModal, setShowChilledLockModal] = useState<boolean>(false);
   const [chilledUnlockPin, setChilledUnlockPin] = useState<string>('');
   const [chilledUnlockError, setChilledUnlockError] = useState<string>('');
+  const [products, setProducts] = useState<Product[]>(() => storageService.getProducts());
+  const [showChilledScanner, setShowChilledScanner] = useState<boolean>(false);
   const [showLiquorScanner, setShowLiquorScanner] = useState<boolean>(false);
   const [liquorGatePassed, setLiquorGatePassed] = useState<boolean>(false);
   const [liquorCheckRestock, setLiquorCheckRestock] = useState<boolean>(false);
@@ -106,7 +108,12 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       if (lastScanTime && !isCheckFinished && audits.length > 0) {
         const diff = Date.now() - lastScanTime;
         if (diff >= 30 * 60 * 1000) { // 30 mins
-          const vendorLabel = selectedCategory === 'SPCHAIN' ? '생필체인(저온)' : '유앤미24(상온)';
+          const vendorLabel =
+            selectedCategory === 'SPCHAIN'
+              ? '주류'
+              : selectedCategory === 'CHILLED'
+                ? '저온'
+                : '상온';
           sendDiscordNotification(`⏰ **[스캔 일시 중단 안내]** 30분 동안 추가 스캔이 없습니다. (근무자: ${workerName}, 구분: ${vendorLabel})\n관리자 페이지에서 실사 내역을 확인해 주세요.`);
           setIsCheckFinished(true);
         }
@@ -186,12 +193,15 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     const handleWakeup = () => {
       if (document.visibilityState === 'visible') {
         setAudits(storageService.getAudits());
+        setProducts(storageService.getProducts());
       }
     };
     document.addEventListener('visibilitychange', handleWakeup);
     window.addEventListener('pageshow', handleWakeup);
 
-    const unsubProducts = cloudSyncService.onProductsUpdate(() => { /* reload prevented */ });
+    const unsubProducts = cloudSyncService.onProductsUpdate(() => {
+      setProducts(storageService.getProducts());
+    });
 
     return () => {
       document.removeEventListener('visibilitychange', handleWakeup);
@@ -466,7 +476,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     setSendSuccessMsg(true);
     setTimeout(() => setSendSuccessMsg(false), 4000);
 
-    alert(`✅ 점장님(관리자 화면 및 디스코드)께 실사 내역(${filteredAudits.length}건)과 발주 대상(${itemsToOrder.length}건)이 모두 성공적으로 전송되었습니다!`);
+    alert(`✅ 실사 내역(${filteredAudits.length}건)과 발주 대상(${itemsToOrder.length}건)이 모두 성공적으로 전송되었습니다!`);
   };
 
   const handleShareListToDiscord = async () => {
@@ -780,7 +790,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
               ) : (
                 <Send className="w-4 h-4" />
               )}
-              <span>{sendSuccessMsg ? '전송 완료됨' : '🏁 실사 완료 및 점장님 전송'}</span>
+              <span>{sendSuccessMsg ? '전송 완료됨' : '🏁 실사 완료 및 전송'}</span>
             </button>
           )}
         </div>
@@ -857,73 +867,154 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       )}
 
       {selectedCategory === 'CHILLED' && isChilledAllowed && (
-        <ChilledChecklistPanel
-          products={storageService.getProducts()}
-          existingAudits={audits}
-          onFirstCheck={() => {
-            try {
-              const todayKey = getKstDateKey();
-              const notifiedKey = localStorage.getItem('albagom_chilled_start_notified_date');
-              if (notifiedKey !== todayKey) {
-                localStorage.setItem('albagom_chilled_start_notified_date', todayKey);
-                sendDiscordNotification(
-                  `🚀 **[발주 시작]** 근무자(${workerName || '근무자'})가 **❄️ 저온(냉장·냉동)** 체크를 시작했습니다. (${formatKstDateTime()})`
-                );
+        <div className="space-y-4">
+          <ChilledChecklistPanel
+            products={products}
+            existingAudits={audits}
+            onFirstCheck={() => {
+              try {
+                const todayKey = getKstDateKey();
+                const notifiedKey = localStorage.getItem('albagom_chilled_start_notified_date');
+                if (notifiedKey !== todayKey) {
+                  localStorage.setItem('albagom_chilled_start_notified_date', todayKey);
+                  sendDiscordNotification(
+                    `🚀 **[발주 시작]** 근무자(${workerName || '근무자'})가 **❄️ 저온(냉장·냉동)** 체크를 시작했습니다. (${formatKstDateTime()})`
+                  );
+                }
+              } catch {}
+            }}
+            onAutoSaveChecklist={(items) => {
+              if (items.length === 0) return;
+              items.forEach((it) => {
+                storageService.saveAudit({
+                  barcode: it.barcode,
+                  productName: it.productName,
+                  stockCount: it.stockCount,
+                  targetStock: it.targetStock,
+                  minOrderQty: it.minOrderQty,
+                  photoUrls: [],
+                  isUnmapped: false,
+                  workerName,
+                  vendor: it.vendor || 'chilled',
+                  category: it.category || '저온냉장',
+                });
+              });
+              const updated = storageService.getAudits();
+              setAudits(updated);
+              cloudSyncService.broadcastAudits(updated, 'WORKER');
+            }}
+            onRemoveAuditBarcodes={(barcodes) => {
+              barcodes.forEach((bc) => storageService.deleteAudit(bc));
+              const updated = storageService.getAudits();
+              setAudits(updated);
+              cloudSyncService.broadcastAudits(updated, 'WORKER');
+            }}
+            onSubmitChecklist={async (items, groupLabel) => {
+              items.forEach((it) => {
+                storageService.saveAudit({
+                  barcode: it.barcode,
+                  productName: it.productName,
+                  stockCount: it.stockCount,
+                  targetStock: it.targetStock,
+                  minOrderQty: it.minOrderQty,
+                  photoUrls: [],
+                  isUnmapped: false,
+                  workerName,
+                  vendor: it.vendor || 'chilled',
+                  category: it.category || '저온냉장',
+                });
+              });
+              const updated = storageService.getAudits();
+              setAudits(updated);
+              cloudSyncService.broadcastAudits(updated, 'WORKER');
+              soundManager.playSaveSuccess();
+
+              // D+1 전날 발주 품목 자동 제외 후 구역별 디스코드 즉시 전송
+              let extDPlus1: string[] = [];
+              try {
+                const res = await fetch('http://localhost:3001/api/pending-dplus1');
+                const d = await res.json();
+                if (d && d.success && Array.isArray(d.barcodes)) extDPlus1 = d.barcodes;
+              } catch {}
+              const yesterdayOrderedSet = storageService.getYesterdayOrderedBarcodes(extDPlus1);
+              const evaluated = items.map((it) => {
+                const p = storageService.findProduct(it.barcode).product;
+                const target = it.targetStock ?? p?.targetStock ?? 1;
+                const minQty = it.minOrderQty ?? p?.minOrderQty ?? 1;
+                const isDPlus1 = storageService.isDPlus1Product(p, it.productName);
+                const isOrderedYesterday = isDPlus1 && yesterdayOrderedSet.has(it.barcode);
+                const shortage = Math.max(0, target - it.stockCount);
+                const orderQty = isOrderedYesterday ? 0 : (shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0);
+                return { ...it, target, minQty, orderQty };
+              });
+              const itemsToOrder = evaluated.filter((it) => it.orderQty > 0);
+              const soldOutCount = itemsToOrder.filter((it) => it.stockCount === 0).length;
+              const lowStockCount = itemsToOrder.length - soldOutCount;
+
+              let msg = `✅ **[저온 실사 완료 · ${groupLabel}]** — ${formatKstDateTime()}\n` +
+                `• **근무자**: ${workerName || '근무자'}\n` +
+                `• **실사 현황**: 총 ${items.length}개 확인 (발주 대상: **${itemsToOrder.length}건** · 🔴 품절 ${soldOutCount} / 🟡 부족 ${lowStockCount})\n` +
+                `• **표기**: (현재 재고, 목표 재고 : 발주 수량)\n` +
+                `────────────────────────\n`;
+
+              if (itemsToOrder.length === 0) {
+                msg += `✨ 모든 품목의 재고가 충분하여 발주 대상 품목이 없습니다.`;
+              } else {
+                const zoneOrder = [
+                  '🥗 쇼케이스 A',
+                  '🥛 쇼케이스 B',
+                  '🥶 수직 냉동고 A',
+                  '🥶 수직 냉동고 B',
+                  '🧊 얼음컵 냉장고',
+                  '🍞 빵 진열대',
+                  '🧺 하단 바구니',
+                ];
+                const byZone = new Map<string, typeof itemsToOrder>();
+                itemsToOrder.forEach((it) => {
+                  const z = DEFAULT_CHILLED_CHECKLIST_BARCODES[it.barcode]?.zone || '📦 기타 저온';
+                  if (!byZone.has(z)) byZone.set(z, []);
+                  byZone.get(z)!.push(it);
+                });
+                const orderedZones = [
+                  ...zoneOrder.filter((z) => byZone.has(z)),
+                  ...[...byZone.keys()].filter((z) => !zoneOrder.includes(z)),
+                ];
+                orderedZones.forEach((z) => {
+                  const zItems = byZone.get(z)!;
+                  const sorted = [...zItems].sort((a, b) => (a.stockCount === 0 ? 0 : 1) - (b.stockCount === 0 ? 0 : 1));
+                  msg += `\n**[${z}]** (${sorted.length}건)\n`;
+                  sorted.forEach((it) => {
+                    const icon = it.stockCount === 0 ? '🔴' : '🟡';
+                    msg += `${icon} **${formatSearchableProductName(it.productName)}** (${it.stockCount}, ${it.target} : **${it.orderQty}**)\n`;
+                  });
+                });
               }
-            } catch {}
-          }}
-          onAutoSaveChecklist={(items) => {
-            if (items.length === 0) return;
-            items.forEach((it) => {
-              storageService.saveAudit({
-                barcode: it.barcode,
-                productName: it.productName,
-                stockCount: it.stockCount,
-                targetStock: it.targetStock,
-                minOrderQty: it.minOrderQty,
-                photoUrls: [],
-                isUnmapped: false,
-                workerName,
-                vendor: it.vendor || 'chilled',
-                category: it.category || '저온냉장',
+
+              sendDiscordNotification(msg);
+              const cpNotice = buildCoupangNotice(itemsToOrder);
+              if (cpNotice) {
+                sendDiscordNotification(cpNotice);
+              }
+
+              setToastMessage({
+                text: `✅ [${groupLabel}] 완료 및 전송!`,
+                sub: `발주 요청 ${itemsToOrder.length}종 · 충분 ${items.length - itemsToOrder.length}종`,
               });
-            });
-            const updated = storageService.getAudits();
-            setAudits(updated);
-            cloudSyncService.broadcastAudits(updated, 'WORKER');
-          }}
-          onRemoveAuditBarcodes={(barcodes) => {
-            barcodes.forEach((bc) => storageService.deleteAudit(bc));
-            const updated = storageService.getAudits();
-            setAudits(updated);
-            cloudSyncService.broadcastAudits(updated, 'WORKER');
-          }}
-          onSubmitChecklist={(items) => {
-            items.forEach((it) => {
-              storageService.saveAudit({
-                barcode: it.barcode,
-                productName: it.productName,
-                stockCount: it.stockCount,
-                targetStock: it.targetStock,
-                minOrderQty: it.minOrderQty,
-                photoUrls: [],
-                isUnmapped: false,
-                workerName,
-                vendor: it.vendor || 'chilled',
-                category: it.category || '저온냉장',
-              });
-            });
-            const updated = storageService.getAudits();
-            setAudits(updated);
-            cloudSyncService.broadcastAudits(updated, 'WORKER');
-            soundManager.playSaveSuccess();
-            setToastMessage({
-              text: `❄️ 저온 재고(${items.length}종) 반영 완료!`,
-              sub: '상단 [🏁 실사 완료 및 점장님 전송]을 눌러 전송해 주세요',
-            });
-            setTimeout(() => setToastMessage(null), 4000);
-          }}
-        />
+              setTimeout(() => setToastMessage(null), 4000);
+            }}
+          />
+
+          <button
+            type="button"
+            onClick={() => setShowChilledScanner((v) => !v)}
+            className="w-full py-3 rounded-2xl bg-surface border border-line text-xs font-bold text-ink-soft hover:text-ink hover:bg-sunken transition-colors"
+          >
+            {showChilledScanner ? '▲ 보조 바코드 스캐너 접기' : '📷 체크표에 없는 저온 상품 바코드 스캔하기'}
+          </button>
+          {showChilledScanner && (
+            <BarcodeScanner onDetected={handleBarcodeDetected} isPaused={step !== 'IDLE'} />
+          )}
+        </div>
       )}
 
       {/* 주류(SPCHAIN) 전용 원터치 사진 체크리스트 — 매 진입 2개 체크 확인 */}
@@ -1026,7 +1117,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
           ) : (
             <>
               <LiquorChecklistPanel
-                products={storageService.getProducts()}
+                products={products}
                 existingAudits={audits}
                 onFirstCheck={() => {
                   try {

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Product, AuditItem } from '../types';
-import { Check, Plus, Minus, Send, X, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
+import { Check, Plus, Minus, Send, X, ChevronDown, ChevronUp, RotateCcw, Eye, EyeOff } from 'lucide-react';
 import { soundManager } from '../services/sound';
 
 export const TRIANGLE_KIMBAP_BASIC = [
@@ -401,6 +401,8 @@ const cleanWorkerDisplayName = (rawName: string) =>
   rawName
     .replace(/^CP\]\s*/i, '')
     .replace(/쿠팡\]\s*/g, '')
+    .replace(/\$/g, '')
+    .replace(/^\*+\s*/g, '')
     .replace(/\(D\+1\)/gi, '')
     .replace(/,\s*\d+\s*개(?=,|\s|$)/g, '')
     .replace(/\s{2,}/g, ' ')
@@ -462,7 +464,7 @@ export interface SubmittedChecklistItem {
 interface ChilledChecklistPanelProps {
   products: Product[];
   existingAudits: AuditItem[];
-  onSubmitChecklist: (items: SubmittedChecklistItem[]) => void;
+  onSubmitChecklist: (items: SubmittedChecklistItem[], groupLabel: string) => void;
   onAutoSaveChecklist?: (items: SubmittedChecklistItem[]) => void;
   onRemoveAuditBarcodes?: (barcodes: string[]) => void;
   onFirstCheck?: () => void;
@@ -478,6 +480,7 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
 }) => {
   // 상단 대분류 탭 (저온 냉장 / 저온 냉동)
   const [activeGroup, setActiveGroup] = useState<'FRIDGE' | 'FREEZER'>('FRIDGE');
+  const [showUncheckedOnly, setShowUncheckedOnly] = useState(false);
 
   // 구역별 아코디언 열림 상태 (기본: 쇼케이스 A 열림)
   const [openZones, setOpenZones] = useState<Record<string, boolean>>({
@@ -547,7 +550,8 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
       const vendor: 'chilled' | 'younme' = cfg.vendor || (p?.vendor === 'younme' ? 'younme' : 'chilled');
       const category = p?.category || (vendor === 'younme' ? '상온' : '저온냉장');
 
-      let buttons = cfg.buttons;
+      const baseExpectedTarget = dayOverride !== undefined ? dayOverride : cfg.targetStock;
+      let buttons = cfg.buttons && (cfg.hideStepper || target === baseExpectedTarget) ? cfg.buttons : undefined;
       if (!buttons) {
         if (target >= 10) {
           buttons = [
@@ -842,33 +846,59 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
     .filter((z) => groupedChecklist[z] && groupedChecklist[z].length > 0)
     .map((z) => [z, groupedChecklist[z]]);
 
+  const activeGroupLabel = CHILLED_GROUPS[activeGroup].label;
+  const activeGroupItems = activeGroupZoneList.flatMap(([, items]) => items);
+  const activeGroupCheckedItems = activeGroupItems.filter(
+    (it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null
+  );
+  const activeGroupUncheckedItems = activeGroupItems.filter(
+    (it) => selectedStocks[it.barcode] === undefined || selectedStocks[it.barcode] === null
+  );
+  const activeGroupOrderItems = activeGroupCheckedItems.filter(
+    (it) => selectedStocks[it.barcode]! < it.targetStock
+  );
+
   const checkedItems = checklistItems.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null);
   const uncheckedItems = checklistItems.filter((it) => selectedStocks[it.barcode] === undefined || selectedStocks[it.barcode] === null);
   const checkedCount = checkedItems.length;
 
   const handleFinalConfirm = () => {
-    const finalPayload = buildPayloadFromStocks(selectedStocks);
+    const activeSet = new Set(activeGroupItems.map((it) => it.barcode));
+    const finalPayload = buildPayloadFromStocks(selectedStocks).filter((it) => activeSet.has(it.barcode));
     isDirtyRef.current = false;
     dirtyCountRef.current = 0;
-    clearChilledDraftStorage();
     setShowConfirmModal(false);
-    onSubmitChecklist(finalPayload);
+    onSubmitChecklist(finalPayload, activeGroupLabel);
   };
 
   return (
     <div className="space-y-5">
       {/* 1. 대분류 2탭(저온 냉장 / 저온 냉동) + 소구역 선택 */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between px-1">
-          <div>
+        <div className="flex items-center justify-between gap-2 px-1">
+          <div className="min-w-0">
             <h4 className="font-bold text-ink text-base">🗺️ 구역별 재고 체크표</h4>
             <p className="text-xs text-ink-faint mt-0.5">
-              냉장·냉동을 고른 뒤 서 계신 구역의 재고만 톡톡 눌러주세요.
+              구역을 고른 뒤 현재 재고 수량을 톡톡 눌러주세요.
             </p>
           </div>
-          <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 tabular shrink-0">
-            {checkedCount} / {checklistItems.length} 확인
-          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowUncheckedOnly((v) => !v)}
+              className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full border transition-colors ${
+                showUncheckedOnly
+                  ? 'bg-amber-500 text-white border-amber-500'
+                  : 'bg-surface text-ink-soft border-line hover:bg-sunken'
+              }`}
+            >
+              {showUncheckedOnly ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+              <span>미체크만 ({uncheckedItems.length})</span>
+            </button>
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 tabular shrink-0">
+              {checkedCount} / {checklistItems.length}
+            </span>
+          </div>
         </div>
 
         {/* 대분류 2탭: 저온 냉장 / 저온 냉동 */}
@@ -979,101 +1009,130 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
                       </div>
                     </div>
                   )}
-                  {items.map((it) => {
-                    const chosen = selectedStocks[it.barcode];
-                    const isChecked = chosen !== undefined && chosen !== null;
-                    const displayName = cleanWorkerDisplayName(it.name);
-                    const matchedBtn = isChecked ? it.buttons.find((b) => b.value === chosen) : undefined;
-                    const badgeLabel = it.hideStepper && matchedBtn ? matchedBtn.label : `현재 ${chosen}개`;
+                  {(() => {
+                    const visibleItems = showUncheckedOnly
+                      ? items.filter((it) => selectedStocks[it.barcode] === undefined || selectedStocks[it.barcode] === null)
+                      : items;
+                    if (visibleItems.length === 0) {
+                      return (
+                        <div className="px-4 py-6 text-center text-xs font-semibold text-emerald-700 bg-emerald-50/40">
+                          ✨ 이 구역의 모든 상품이 체크되었습니다!
+                        </div>
+                      );
+                    }
+                    return visibleItems.map((it) => {
+                      const chosen = selectedStocks[it.barcode];
+                      const isChecked = chosen !== undefined && chosen !== null;
+                      const isNeedsOrder = isChecked && chosen! < it.targetStock;
+                      const isSufficient = isChecked && chosen! >= it.targetStock;
+                      const displayName = cleanWorkerDisplayName(it.name);
+                      const matchedBtn = isChecked ? it.buttons.find((b) => b.value === chosen) : undefined;
+                      const badgeLabel = it.hideStepper && matchedBtn
+                        ? matchedBtn.label
+                        : isNeedsOrder
+                          ? `🔴 발주 (현재 ${chosen}개)`
+                          : `✅ 충분 (${chosen}개)`;
 
-                    return (
-                      <div
-                        key={it.barcode}
-                        className={`p-3.5 space-y-2.5 transition-colors ${
-                          isChecked ? 'bg-cyan-50/30' : 'bg-surface'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            {it.subLabel && (
-                              <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-soft font-semibold mb-1">
-                                {it.subLabel}
+                      return (
+                        <div
+                          key={it.barcode}
+                          className={`p-3.5 space-y-2.5 transition-colors ${
+                            isNeedsOrder
+                              ? 'bg-red-50/40'
+                              : isSufficient
+                                ? 'bg-emerald-50/35'
+                                : 'bg-surface'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              {it.subLabel && (
+                                <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-soft font-semibold mb-1">
+                                  {it.subLabel}
+                                </span>
+                              )}
+                              <p className="font-semibold text-sm text-ink leading-snug break-keep">{displayName}</p>
+                              {it.workerNote && isNeedsOrder && (
+                                <p className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">
+                                  📦 {it.workerNote}
+                                </p>
+                              )}
+                            </div>
+
+                            {/* 현재 선택된 상태 배지 (누르면 개별 해제) */}
+                            {isChecked ? (
+                              <button
+                                type="button"
+                                onClick={() => handleClearItem(it.barcode)}
+                                className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full shrink-0 tabular border transition-colors ${
+                                  isNeedsOrder
+                                    ? 'bg-red-100 text-red-700 border-red-300 hover:bg-red-200/70'
+                                    : 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-emerald-200/70'
+                                }`}
+                                title="누르면 선택 해제"
+                              >
+                                <span>{badgeLabel}</span>
+                                <X className="w-3 h-3" />
+                              </button>
+                            ) : (
+                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sunken text-ink-faint shrink-0">
+                                미선택
                               </span>
-                            )}
-                            <p className="font-semibold text-sm text-ink leading-snug break-keep">{displayName}</p>
-                            {it.workerNote && isChecked && chosen! < it.targetStock && (
-                              <p className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold">
-                                📦 {it.workerNote}
-                              </p>
                             )}
                           </div>
 
-                          {/* 현재 선택된 상태 배지 (누르면 개별 해제) */}
-                          {isChecked ? (
-                            <button
-                              type="button"
-                              onClick={() => handleClearItem(it.barcode)}
-                              className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full shrink-0 tabular bg-cyan-100 text-cyan-800 border border-cyan-300 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors"
-                              title="누르면 선택 해제"
-                            >
-                              <span>{badgeLabel}</span>
-                              <X className="w-3 h-3" />
-                            </button>
-                          ) : (
-                            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sunken text-ink-faint shrink-0">
-                              미선택
-                            </span>
-                          )}
-                        </div>
+                          {/* 맞춤형 원터치 수량 버튼 + [-][+] 미세 조절 */}
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {it.buttons.map((btn) => {
+                              const isSelected = isChecked && chosen === btn.value;
+                              const isOrderBtn = btn.value < it.targetStock;
+                              return (
+                                <button
+                                  key={btn.label}
+                                  type="button"
+                                  onClick={() => handleSelectStock(it.barcode, btn.value)}
+                                  className={`flex-1 min-w-[60px] h-10 px-2 rounded-xl text-xs font-bold border transition-all tabular ${
+                                    isSelected
+                                      ? isOrderBtn
+                                        ? 'bg-red-500 text-white border-red-500 shadow-sm ring-2 ring-red-200'
+                                        : 'bg-emerald-600 text-white border-emerald-600 shadow-sm ring-2 ring-emerald-200'
+                                      : 'bg-canvas hover:bg-sunken text-ink border-line'
+                                  }`}
+                                >
+                                  {btn.label}
+                                </button>
+                              );
+                            })}
 
-                        {/* 맞춤형 원터치 수량 버튼 + [-][+] 미세 조절 */}
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {it.buttons.map((btn) => {
-                            const isSelected = isChecked && chosen === btn.value;
-                            return (
-                              <button
-                                key={btn.label}
-                                type="button"
-                                onClick={() => handleSelectStock(it.barcode, btn.value)}
-                                className={`flex-1 min-w-[60px] h-10 px-2 rounded-xl text-xs font-bold border transition-all tabular ${
-                                  isSelected
-                                    ? 'bg-cyan-600 text-white border-cyan-600 shadow-sm ring-2 ring-cyan-300'
-                                    : 'bg-canvas hover:bg-sunken text-ink border-line'
-                                }`}
-                              >
-                                {btn.label}
-                              </button>
-                            );
-                          })}
-
-                          {/* 미세 조정 [-][+] (hideStepper 항목은 숨김) */}
-                          {!it.hideStepper && (
-                            <div className="inline-flex items-center border border-line rounded-xl bg-canvas overflow-hidden h-10 shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => handleAdjustStock(it.barcode, it.targetStock, -1)}
-                                className="w-8 h-full flex items-center justify-center text-ink-soft hover:bg-sunken"
-                                aria-label="재고 1 감소"
-                              >
-                                <Minus className="w-3.5 h-3.5" />
-                              </button>
-                              <span className="w-8 text-center text-xs font-bold tabular text-ink">
-                                {isChecked ? chosen : '-'}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => handleAdjustStock(it.barcode, it.targetStock, 1)}
-                                className="w-8 h-full flex items-center justify-center text-ink-soft hover:bg-sunken"
-                                aria-label="재고 1 증가"
-                              >
-                                <Plus className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          )}
+                            {/* 미세 조정 [-][+] (hideStepper 항목은 숨김) */}
+                            {!it.hideStepper && (
+                              <div className="inline-flex items-center border border-line rounded-xl bg-canvas overflow-hidden h-10 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleAdjustStock(it.barcode, it.targetStock, -1)}
+                                  className="w-8 h-full flex items-center justify-center text-ink-soft hover:bg-sunken"
+                                  aria-label="재고 1 감소"
+                                >
+                                  <Minus className="w-3.5 h-3.5" />
+                                </button>
+                                <span className="w-8 text-center text-xs font-bold tabular text-ink">
+                                  {isChecked ? chosen : '-'}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleAdjustStock(it.barcode, it.targetStock, 1)}
+                                  className="w-8 h-full flex items-center justify-center text-ink-soft hover:bg-sunken"
+                                  aria-label="재고 1 증가"
+                                >
+                                  <Plus className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    });
+                  })()}
                 </div>
               )}
             </div>
@@ -1081,25 +1140,26 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
         })}
       </div>
 
-      {/* 4. 하단 [최종 확인 창 열기] 버튼 */}
+      {/* 4. 하단 [카테고리별 완료 및 전송] 버튼 */}
       <button
         type="button"
         onClick={() => setShowConfirmModal(true)}
-        className="w-full py-4 rounded-2xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 transition-all"
+        disabled={activeGroupCheckedItems.length === 0}
+        className="w-full py-4 rounded-2xl bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 transition-all"
       >
-        <Check className="w-5 h-5" />
-        <span>📋 찍은 수량 최종 확인하기 ({checkedCount}/{checklistItems.length})</span>
+        <Send className="w-5 h-5" />
+        <span>✅ [{activeGroupLabel}] 완료 및 전송 ({activeGroupCheckedItems.length}/{activeGroupItems.length})</span>
       </button>
 
-      {/* 5. 최종 확인 모달 */}
+      {/* 5. 카테고리별 최종 확인 및 전송 모달 */}
       {showConfirmModal && (
         <div className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="bg-surface rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl animate-rise overflow-hidden">
             <div className="p-5 border-b border-line flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-extrabold text-ink">📋 저온 재고 최종 확인</h3>
+                <h3 className="text-lg font-extrabold text-ink">✅ {activeGroupLabel} 완료 및 전송</h3>
                 <p className="text-xs text-ink-soft mt-0.5">
-                  입력한 현재 재고 수량이 맞는지 한 번 더 확인해 주세요.
+                  발주 필요 <strong className="text-red-600">{activeGroupOrderItems.length}종</strong> · 충분 <strong className="text-emerald-700">{activeGroupCheckedItems.length - activeGroupOrderItems.length}종</strong>
                 </p>
               </div>
               <button
@@ -1112,52 +1172,62 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              {uncheckedItems.length > 0 && (
+              {activeGroupUncheckedItems.length > 0 && (
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900">
-                  ℹ️ 미선택 상품 <strong>{uncheckedItems.length}개</strong>는 재고 변동이 없는 것으로 간주하고, 선택하신 <strong>{checkedCount}개</strong>만 목록에 반영됩니다.
+                  ℹ️ {activeGroupLabel} 미선택 상품 <strong>{activeGroupUncheckedItems.length}개</strong>는 제외하고, 선택하신 <strong>{activeGroupCheckedItems.length}개</strong>만 전송됩니다.
                 </div>
               )}
 
-              {/* 근무자가 찍은 체크리스트 전체 확인 & 즉시 수정 */}
+              {/* 발주 필요 품목 우선 확인 & 즉시 수정 */}
               <div className="space-y-2">
                 <h4 className="text-xs font-extrabold text-ink-soft px-1">
-                  ✅ 내가 입력한 재고 내역 ({checkedCount}개 확인됨)
+                  📋 {activeGroupLabel} 체크 내역 ({activeGroupCheckedItems.length}개 · 발주 필요 {activeGroupOrderItems.length}개)
                 </h4>
                 <div className="divide-y divide-line border border-line rounded-2xl overflow-hidden bg-canvas">
-                  {checkedItems.map((it) => {
-                    const stock = selectedStocks[it.barcode]!;
-                    return (
-                      <div key={it.barcode} className="p-3 flex items-center justify-between gap-2 text-xs">
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-ink truncate">{cleanWorkerDisplayName(it.name)}</p>
-                          {it.subLabel && (
-                            <p className="text-[11px] text-ink-faint mt-0.5">{it.zone} · {it.subLabel}</p>
-                          )}
-                        </div>
+                  {[...activeGroupCheckedItems]
+                    .sort((a, b) => {
+                      const aNeed = selectedStocks[a.barcode]! < a.targetStock ? 0 : 1;
+                      const bNeed = selectedStocks[b.barcode]! < b.targetStock ? 0 : 1;
+                      return aNeed - bNeed;
+                    })
+                    .map((it) => {
+                      const stock = selectedStocks[it.barcode]!;
+                      const needsOrder = stock < it.targetStock;
+                      return (
+                        <div key={it.barcode} className={`p-3 flex items-center justify-between gap-2 text-xs ${needsOrder ? 'bg-red-50/40' : ''}`}>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-ink truncate">
+                              {needsOrder ? '🔴 ' : '✅ '}
+                              {cleanWorkerDisplayName(it.name)}
+                            </p>
+                            {it.subLabel && (
+                              <p className="text-[11px] text-ink-faint mt-0.5">{it.zone} · {it.subLabel} (목표 {it.targetStock})</p>
+                            )}
+                          </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <span className="text-[11px] text-ink-faint">현재재고</span>
-                          <button
-                            type="button"
-                            onClick={() => handleAdjustStock(it.barcode, it.targetStock, -1)}
-                            className="w-7 h-7 rounded-full bg-sunken hover:bg-line text-ink flex items-center justify-center"
-                          >
-                            <Minus className="w-3.5 h-3.5" />
-                          </button>
-                          <span className="w-8 text-center font-extrabold text-sm text-cyan-800 tabular">
-                            {stock}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleAdjustStock(it.barcode, it.targetStock, 1)}
-                            className="w-7 h-7 rounded-full bg-cyan-50 hover:bg-cyan-100 text-cyan-700 flex items-center justify-center"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                          </button>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className="text-[11px] text-ink-faint">현재</span>
+                            <button
+                              type="button"
+                              onClick={() => handleAdjustStock(it.barcode, it.targetStock, -1)}
+                              className="w-7 h-7 rounded-full bg-sunken hover:bg-line text-ink flex items-center justify-center"
+                            >
+                              <Minus className="w-3.5 h-3.5" />
+                            </button>
+                            <span className={`w-8 text-center font-extrabold text-sm tabular ${needsOrder ? 'text-red-600' : 'text-emerald-700'}`}>
+                              {stock}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleAdjustStock(it.barcode, it.targetStock, 1)}
+                              className="w-7 h-7 rounded-full bg-cyan-50 hover:bg-cyan-100 text-cyan-700 flex items-center justify-center"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
                 </div>
               </div>
             </div>
@@ -1176,7 +1246,7 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
                 className="flex-1 h-12 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm"
               >
                 <Send className="w-4 h-4" />
-                <span>✅ 최종 확인 완료 (목록 반영)</span>
+                <span>✅ [{activeGroupLabel}] 완료 및 전송</span>
               </button>
             </div>
           </div>
