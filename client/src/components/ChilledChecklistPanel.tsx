@@ -449,10 +449,21 @@ export interface SubmittedChecklistItem {
   category: string;
 }
 
+export interface UncheckedChecklistItem {
+  barcode: string;
+  name: string;
+  zone: string;
+  subLabel?: string;
+}
+
 interface ChilledChecklistPanelProps {
   products: Product[];
   existingAudits: AuditItem[];
-  onSubmitChecklist: (items: SubmittedChecklistItem[], groupLabel: string) => void;
+  onSubmitChecklist: (
+    items: SubmittedChecklistItem[],
+    groupLabel: string,
+    uncheckedItems: UncheckedChecklistItem[]
+  ) => void;
   onAutoSaveChecklist?: (items: SubmittedChecklistItem[]) => void;
   onRemoveAuditBarcodes?: (barcodes: string[]) => void;
   onFirstCheck?: () => void;
@@ -832,11 +843,17 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
 
   const handleFinalConfirm = () => {
     const finalPayload = buildPayloadFromStocks(selectedStocks);
+    const uncheckedSummary: UncheckedChecklistItem[] = uncheckedItems.map((it) => ({
+      barcode: it.barcode,
+      name: cleanWorkerDisplayName(it.name),
+      zone: it.zone,
+      subLabel: it.subLabel,
+    }));
     isDirtyRef.current = false;
     dirtyCountRef.current = 0;
     clearChilledDraftStorage();
     setShowConfirmModal(false);
-    onSubmitChecklist(finalPayload, '저온 전체');
+    onSubmitChecklist(finalPayload, '저온 전체', uncheckedSummary);
   };
 
   const incompleteZones = orderedZoneList

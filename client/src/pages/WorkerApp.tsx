@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { BarcodeScanner } from '../components/BarcodeScanner';
 import { QuantityModal } from '../components/QuantityModal';
 import { PhotoCaptureModal } from '../components/PhotoCaptureModal';
-import { ChilledChecklistPanel, clearChilledDraftStorage, DEFAULT_CHILLED_CHECKLIST_BARCODES } from '../components/ChilledChecklistPanel';
-import { LiquorChecklistPanel, clearLiquorDraftStorage, DEFAULT_LIQUOR_CHECKLIST_BARCODES } from '../components/LiquorChecklistPanel';
+import { ChilledChecklistPanel, clearChilledDraftStorage, DEFAULT_CHILLED_CHECKLIST_BARCODES, DEFAULT_CHILLED_CHECKLIST_ENTRIES, CHILLED_ZONE_FLOW } from '../components/ChilledChecklistPanel';
+import { LiquorChecklistPanel, clearLiquorDraftStorage, DEFAULT_LIQUOR_CHECKLIST_BARCODES, DEFAULT_LIQUOR_CHECKLIST_ENTRIES } from '../components/LiquorChecklistPanel';
 import { AuditItem, Product } from '../types';
 import { storageService } from '../services/storage';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
@@ -101,6 +101,37 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     if (webhookUrl && message) {
       sendDiscordChunked(webhookUrl, message);
     }
+  };
+
+  const sendUncheckedDiscordAlert = (
+    title: string,
+    uncheckedList: { zone: string; subLabel?: string; name: string }[],
+    zoneOrder?: string[]
+  ) => {
+    if (!uncheckedList || uncheckedList.length === 0) return;
+    const byZone = new Map<string, { subLabel?: string; name: string }[]>();
+    uncheckedList.forEach((it) => {
+      const z = it.zone || '기타';
+      if (!byZone.has(z)) byZone.set(z, []);
+      byZone.get(z)!.push({ subLabel: it.subLabel, name: it.name });
+    });
+    const orderedZones = zoneOrder
+      ? [...zoneOrder.filter((z) => byZone.has(z)), ...[...byZone.keys()].filter((z) => !zoneOrder.includes(z))]
+      : [...byZone.keys()];
+
+    let alertMsg = `⚠️ **[미체크 항목 알림 · ${title}]** — ${formatKstDateTime()}\n` +
+      `• **근무자**: ${workerName || '근무자'}\n` +
+      `• **미체크 총 ${uncheckedList.length}건** (체크 누락 확인 필요)\n` +
+      `────────────────────────\n`;
+    orderedZones.forEach((z) => {
+      const list = byZone.get(z)!;
+      alertMsg += `\n**[${z}]** (미체크 ${list.length}건)\n`;
+      list.forEach((it) => {
+        const sub = it.subLabel ? `[${it.subLabel}] ` : '';
+        alertMsg += `- ${sub}${formatSearchableProductName(it.name)}\n`;
+      });
+    });
+    sendDiscordNotification(alertMsg);
   };
 
   useEffect(() => {
@@ -467,6 +498,46 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     const cpNotice = buildCoupangNotice(itemsToOrder);
     if (cpNotice) {
       sendDiscordNotification(cpNotice);
+    }
+
+    // 체크리스트(저온/주류) 미체크 항목이 있으면 디스코드로 별도 경고 알림 전송
+    if (selectedCategory === 'CHILLED') {
+      const checkedBarcodes = new Set(filteredAudits.map((a) => a.barcode));
+      const todayDay = new Date().getDay();
+      const prodMap = new Map(products.map((p) => [p.barcode, p]));
+      const uncheckedChilled: { zone: string; subLabel?: string; name: string }[] = [];
+      DEFAULT_CHILLED_CHECKLIST_ENTRIES.forEach(([bc, cfg]) => {
+        if (cfg.activeDays && !cfg.activeDays.includes(todayDay)) return;
+        if (!checkedBarcodes.has(bc)) {
+          const p = prodMap.get(bc);
+          uncheckedChilled.push({
+            zone: cfg.zone,
+            subLabel: cfg.subLabel,
+            name: cfg.displayName || p?.name || bc,
+          });
+        }
+      });
+      sendUncheckedDiscordAlert('저온 전체', uncheckedChilled, CHILLED_ZONE_FLOW);
+    } else if (selectedCategory === 'SPCHAIN') {
+      const checkedBarcodes = new Set(filteredAudits.map((a) => a.barcode));
+      const prodMap = new Map(products.map((p) => [p.barcode, p]));
+      const uncheckedLiquor: { zone: string; subLabel?: string; name: string }[] = [];
+      DEFAULT_LIQUOR_CHECKLIST_ENTRIES.forEach(([bc, cfg]) => {
+        if (!checkedBarcodes.has(bc)) {
+          const p = prodMap.get(bc);
+          uncheckedLiquor.push({
+            zone: cfg.zone,
+            subLabel: cfg.subLabel,
+            name: cfg.displayName || p?.name || bc,
+          });
+        }
+      });
+      sendUncheckedDiscordAlert('주류 전체', uncheckedLiquor, [
+        '🍺 A 상단 (1~4단)',
+        '🍺 A 하단 (5~7단)',
+        '🍶 B 상단 (1~3단)',
+        '🍶 B 하단 (4~7단)',
+      ]);
     }
 
     // 4. 자동발주 봇 실행 신호는 점장님 요청으로 비활성화 (점장님이 관리자 화면에서 직접 확인 후 수동 발주)
@@ -909,7 +980,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
               setAudits(updated);
               cloudSyncService.broadcastAudits(updated, 'WORKER');
             }}
-            onSubmitChecklist={async (items, groupLabel) => {
+            onSubmitChecklist={async (items, groupLabel, uncheckedItems) => {
               items.forEach((it) => {
                 storageService.saveAudit({
                   barcode: it.barcode,
@@ -995,10 +1066,14 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
               if (cpNotice) {
                 sendDiscordNotification(cpNotice);
               }
+              sendUncheckedDiscordAlert(groupLabel, uncheckedItems, CHILLED_ZONE_FLOW);
 
               setToastMessage({
                 text: `✅ [${groupLabel}] 완료 및 전송!`,
-                sub: `발주 요청 ${itemsToOrder.length}종 · 충분 ${items.length - itemsToOrder.length}종`,
+                sub:
+                  uncheckedItems.length > 0
+                    ? `발주 ${itemsToOrder.length}종 · 충분 ${items.length - itemsToOrder.length}종 · 미체크 ${uncheckedItems.length}종 알림 전송`
+                    : `발주 요청 ${itemsToOrder.length}종 · 충분 ${items.length - itemsToOrder.length}종`,
               });
               setTimeout(() => setToastMessage(null), 4000);
             }}
@@ -1157,7 +1232,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                   setAudits(updated);
                   cloudSyncService.broadcastAudits(updated, 'WORKER');
                 }}
-                onSubmitChecklist={(items, groupLabel) => {
+                onSubmitChecklist={(items, groupLabel, uncheckedItems) => {
                   items.forEach((it) => {
                     storageService.saveAudit({
                       barcode: it.barcode,
@@ -1191,10 +1266,14 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                     msg += `• 발주 필요 품목 없음 (전 품목 충분)\n`;
                   }
                   sendDiscordNotification(msg);
+                  sendUncheckedDiscordAlert(`주류 · ${groupLabel}`, uncheckedItems);
 
                   setToastMessage({
                     text: `✅ [${groupLabel}] 완료 및 전송!`,
-                    sub: `발주 요청 ${orderList.length}종 · 충분 ${sufficientCount}종`,
+                    sub:
+                      uncheckedItems.length > 0
+                        ? `발주 ${orderList.length}종 · 충분 ${sufficientCount}종 · 미체크 ${uncheckedItems.length}종 알림 전송`
+                        : `발주 요청 ${orderList.length}종 · 충분 ${sufficientCount}종`,
                   });
                   setTimeout(() => setToastMessage(null), 4000);
                 }}

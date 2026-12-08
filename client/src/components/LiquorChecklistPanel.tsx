@@ -242,10 +242,21 @@ export interface SubmittedLiquorItem {
   category: string;
 }
 
+export interface UncheckedLiquorItem {
+  barcode: string;
+  name: string;
+  zone: string;
+  subLabel?: string;
+}
+
 interface LiquorChecklistPanelProps {
   products: Product[];
   existingAudits: AuditItem[];
-  onSubmitChecklist: (items: SubmittedLiquorItem[], groupLabel: string) => void;
+  onSubmitChecklist: (
+    items: SubmittedLiquorItem[],
+    groupLabel: string,
+    uncheckedItems: UncheckedLiquorItem[]
+  ) => void;
   onAutoSaveChecklist?: (items: SubmittedLiquorItem[]) => void;
   onRemoveAuditBarcodes?: (barcodes: string[]) => void;
   onFirstCheck?: () => void;
@@ -560,10 +571,18 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
       alert(`[${LIQUOR_GROUPS[activeGroup].label}]에 체크된 품목이 없습니다! 먼저 발주/충분 버튼을 터치해 주세요.`);
       return;
     }
+    const uncheckedInGroup: UncheckedLiquorItem[] = activeGroupItems
+      .filter((it) => selectedStocks[it.barcode] === undefined || selectedStocks[it.barcode] === null)
+      .map((it) => ({
+        barcode: it.barcode,
+        name: it.name,
+        zone: it.zone,
+        subLabel: it.subLabel,
+      }));
     isDirtyRef.current = false;
     dirtyCountRef.current = 0;
     writeLiquorDraft(selectedStocks);
-    onSubmitChecklist(payload, LIQUOR_GROUPS[activeGroup].label);
+    onSubmitChecklist(payload, LIQUOR_GROUPS[activeGroup].label, uncheckedInGroup);
     setShowConfirmModal(false);
   };
 
