@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Product, AuditItem } from '../types';
-import { Check, Send, X, ChevronDown, ChevronUp, RotateCcw, Wine, EyeOff, Eye } from 'lucide-react';
+import { Send, X, ChevronDown, ChevronUp, RotateCcw, Wine, EyeOff, Eye } from 'lucide-react';
 import { soundManager } from '../services/sound';
 
 export interface LiquorChecklistEntry {
@@ -88,7 +88,7 @@ export const DEFAULT_LIQUOR_CHECKLIST_ENTRIES: [string, LiquorChecklistEntry][] 
   // ======================== 🍺 A 하단 (왼쪽 문 5단 ~ 7단) ========================
   // A-5단 (코젤 · 순하리 5종 · 칭타오퓨어 · 삿포로 2종)
   ['8594404008042', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 (2줄)' }], // 코젤다크캔500ml
-  ['8801022918906', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리 (유앤미)', vendor: 'younme', displayName: '순하리청레몬진캔-500ml (유앤미)' }],
+  ['8801022918906', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리', vendor: 'younme', displayName: '순하리청레몬진캔-500ml' }],
   ['8801030951582', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 레몬진7.0캔-500ml
   ['8801022915684', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 롯데주류]순하리유자진캔500ml(4.5)
   ['8801022915677', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 순하리상그리아진7.0캔-500ml
@@ -245,7 +245,7 @@ export interface SubmittedLiquorItem {
 interface LiquorChecklistPanelProps {
   products: Product[];
   existingAudits: AuditItem[];
-  onSubmitChecklist: (items: SubmittedLiquorItem[]) => void;
+  onSubmitChecklist: (items: SubmittedLiquorItem[], groupLabel: string) => void;
   onAutoSaveChecklist?: (items: SubmittedLiquorItem[]) => void;
   onRemoveAuditBarcodes?: (barcodes: string[]) => void;
   onFirstCheck?: () => void;
@@ -546,18 +546,42 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
     return Object.entries(groupedChecklist).filter(([zoneTitle]) => allowed.has(zoneTitle));
   }, [groupedChecklist, activeGroup]);
 
+  const activeGroupItems = useMemo(() => {
+    const allowed = new Set<string>(LIQUOR_GROUPS[activeGroup].zones);
+    return checklistItems.filter((it) => allowed.has(it.zone));
+  }, [checklistItems, activeGroup]);
+
+  const activeGroupCheckedItems = useMemo(
+    () => activeGroupItems.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null),
+    [activeGroupItems, selectedStocks]
+  );
+
+  const activeGroupOrderItems = useMemo(
+    () => activeGroupCheckedItems.filter((it) => (selectedStocks[it.barcode] ?? it.targetStock) < it.targetStock),
+    [activeGroupCheckedItems, selectedStocks]
+  );
+
+  const activeGroupSufficientItems = useMemo(
+    () => activeGroupCheckedItems.filter((it) => (selectedStocks[it.barcode] ?? 0) >= it.targetStock),
+    [activeGroupCheckedItems, selectedStocks]
+  );
+
   const activeGroupUncheckedCount = groupStats[activeGroup].total - groupStats[activeGroup].checked;
 
   const handleFinalSubmit = () => {
-    const payload = buildPayloadFromStocks(selectedStocks);
+    const allowed = new Set<string>(LIQUOR_GROUPS[activeGroup].zones);
+    const payload = buildPayloadFromStocks(selectedStocks).filter((it) => {
+      const found = checklistItems.find((c) => c.barcode === it.barcode);
+      return found ? allowed.has(found.zone) : false;
+    });
     if (payload.length === 0) {
-      alert('체크된 주류 품목이 1개도 없습니다! 먼저 발주/충분 버튼을 터치해 주세요.');
+      alert(`[${LIQUOR_GROUPS[activeGroup].label}]에 체크된 품목이 없습니다! 먼저 발주/충분 버튼을 터치해 주세요.`);
       return;
     }
     isDirtyRef.current = false;
     dirtyCountRef.current = 0;
     writeLiquorDraft(selectedStocks);
-    onSubmitChecklist(payload);
+    onSubmitChecklist(payload, LIQUOR_GROUPS[activeGroup].label);
     setShowConfirmModal(false);
   };
 
@@ -708,18 +732,11 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
-                                  <div className="flex flex-wrap items-center gap-1 mb-1">
-                                    {it.subLabel && (
-                                      <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-soft font-semibold">
-                                        {it.subLabel}
-                                      </span>
-                                    )}
-                                    {it.vendor === 'younme' && (
-                                      <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">
-                                        유앤미
-                                      </span>
-                                    )}
-                                  </div>
+                                  {it.subLabel && (
+                                    <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-soft font-semibold mb-1">
+                                      {it.subLabel}
+                                    </span>
+                                  )}
                                   <p className="font-semibold text-sm text-ink leading-snug break-keep">{it.name}</p>
                                   <p className="text-[11px] text-ink-faint mt-0.5 tabular">
                                     기준 {it.targetStock}개 미만 시 발주 (1박스 {it.minOrderQty}입)
@@ -785,15 +802,15 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
         })}
       </div>
 
-      {/* 하단 [최종 확인 창 열기] 버튼 */}
+      {/* 하단 [카테고리별 완료 및 전송] 버튼 */}
       <button
         type="button"
         onClick={() => setShowConfirmModal(true)}
         className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 transition-all"
       >
-        <Check className="w-5 h-5" />
+        <Send className="w-5 h-5" />
         <span>
-          📋 주류 체크 최종 확인 (발주 {orderItems.length} · 완료 {checkedItems.length}/{checklistItems.length})
+          {LIQUOR_GROUPS[activeGroup].label} 완료 및 전송 (발주 {activeGroupOrderItems.length} · {activeGroupCheckedItems.length}/{activeGroupItems.length})
         </span>
       </button>
 
@@ -824,15 +841,15 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
         </div>
       )}
 
-      {/* 최종 확인 모달 */}
+      {/* 카테고리별 최종 확인 및 전송 모달 */}
       {showConfirmModal && (
         <div className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="bg-surface rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl animate-rise overflow-hidden">
             <div className="p-5 border-b border-line flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-extrabold text-ink">📋 주류 발주 최종 확인</h3>
+                <h3 className="text-lg font-extrabold text-ink">{LIQUOR_GROUPS[activeGroup].label} 완료 및 전송</h3>
                 <p className="text-xs text-ink-soft mt-0.5">
-                  발주 요청 {orderItems.length}종 · 충분 {sufficientItems.length}종 (총 {checkedItems.length}종 체크)
+                  발주 요청 {activeGroupOrderItems.length}종 · 충분 {activeGroupSufficientItems.length}종 (총 {activeGroupCheckedItems.length}/{activeGroupItems.length}종 체크)
                 </p>
               </div>
               <button
@@ -845,18 +862,18 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {checkedItems.length === 0 ? (
+              {activeGroupCheckedItems.length === 0 ? (
                 <div className="py-10 text-center text-sm text-ink-soft">
-                  체크된 주류 품목이 없습니다.
+                  이 구역에 체크된 품목이 없습니다.
                 </div>
               ) : (
                 <>
-                  {orderItems.length > 0 && (
+                  {activeGroupOrderItems.length > 0 && (
                     <div className="space-y-1.5">
                       <p className="text-xs font-extrabold text-red-700 px-1">
-                        🔴 발주 요청 ({orderItems.length}종 · 각 1박스)
+                        🔴 발주 요청 ({activeGroupOrderItems.length}종 · 각 1박스)
                       </p>
-                      {orderItems.map((it) => (
+                      {activeGroupOrderItems.map((it) => (
                         <div
                           key={it.barcode}
                           className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-red-50/70 border border-red-200"
@@ -865,7 +882,6 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
                             <p className="text-xs font-bold text-ink truncate">{it.name}</p>
                             <p className="text-[10px] text-ink-soft">
                               {it.subLabel || it.zone} · 1박스({it.minOrderQty}입)
-                              {it.vendor === 'younme' ? ' · 유앤미' : ''}
                             </p>
                           </div>
                           <span className="text-xs font-extrabold text-red-700 shrink-0">발주 Go</span>
@@ -874,10 +890,10 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
                     </div>
                   )}
 
-                  {sufficientItems.length > 0 && (
+                  {activeGroupSufficientItems.length > 0 && (
                     <div className="px-3.5 py-3 rounded-xl bg-emerald-50/60 border border-emerald-200 flex items-center justify-between">
                       <span className="text-xs font-bold text-emerald-800">✅ 재고 충분 (발주 제외)</span>
-                      <span className="text-xs font-extrabold text-emerald-700 tabular">{sufficientItems.length}종</span>
+                      <span className="text-xs font-extrabold text-emerald-700 tabular">{activeGroupSufficientItems.length}종</span>
                     </div>
                   )}
                 </>
@@ -898,7 +914,7 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
                 className="flex-[2] py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center gap-1.5 shadow-sm"
               >
                 <Send className="w-4 h-4" />
-                <span>실사 목록에 반영하기</span>
+                <span>{LIQUOR_GROUPS[activeGroup].label} 완료 및 전송</span>
               </button>
             </div>
           </div>

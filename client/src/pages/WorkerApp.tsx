@@ -1041,7 +1041,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                   setAudits(updated);
                   cloudSyncService.broadcastAudits(updated, 'WORKER');
                 }}
-                onSubmitChecklist={(items) => {
+                onSubmitChecklist={(items, groupLabel) => {
                   items.forEach((it) => {
                     storageService.saveAudit({
                       barcode: it.barcode,
@@ -1060,10 +1060,25 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                   setAudits(updated);
                   cloudSyncService.broadcastAudits(updated, 'WORKER');
                   soundManager.playSaveSuccess();
-                  const goCount = items.filter((it) => it.stockCount < it.targetStock).length;
+
+                  const orderList = items.filter((it) => it.stockCount < it.targetStock);
+                  const sufficientCount = items.length - orderList.length;
+                  let msg = `✅ **[주류 실사 완료 · ${groupLabel}]**\n`;
+                  msg += `• 근무자: ${workerName || '근무자'} (${formatKstDateTime()})\n`;
+                  msg += `• 발주 요청: **${orderList.length}종** / 충분: ${sufficientCount}종 (총 ${items.length}종 체크)\n`;
+                  if (orderList.length > 0) {
+                    msg += `────────────────────────\n`;
+                    orderList.forEach((it, idx) => {
+                      msg += `${idx + 1}. 🔴 **${formatSearchableProductName(it.productName)}** (1박스 · ${it.minOrderQty}입)\n`;
+                    });
+                  } else {
+                    msg += `• 발주 필요 품목 없음 (전 품목 충분)\n`;
+                  }
+                  sendDiscordNotification(msg);
+
                   setToastMessage({
-                    text: `🍺 주류 체크(${items.length}종 · 발주 ${goCount}종) 반영 완료!`,
-                    sub: '상단 [🏁 실사 완료 및 점장님 전송]을 눌러 전송해 주세요',
+                    text: `✅ [${groupLabel}] 완료 및 전송!`,
+                    sub: `발주 요청 ${orderList.length}종 · 충분 ${sufficientCount}종`,
                   });
                   setTimeout(() => setToastMessage(null), 4000);
                 }}
