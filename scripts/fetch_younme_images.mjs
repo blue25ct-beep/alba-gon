@@ -69,21 +69,34 @@ async function downloadUrl(url) {
 }
 
 async function fetchViaProductView(bc) {
-  try {
-    const r = await fetch(`http://www.younme24.com/product/product_view.asp?siteid=h&pcode=${encodeURIComponent(bc)}`, {
-      headers: { 'User-Agent': UA },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!r.ok) return null;
-    const html = new TextDecoder('euc-kr').decode(await r.arrayBuffer());
-    const matches = [...html.matchAll(/https?:\/\/image\.cvslove\.com\/pds\/product\/[^"'\s<>)]+\.(?:jpg|jpeg|png)/gi)];
-    if (matches.length === 0) return null;
-    const imgUrl = matches[0][0];
-    const buf = await downloadUrl(imgUrl);
-    return buf ? { buf, url: imgUrl } : null;
-  } catch {
-    return null;
+  // siteid 없는 기본 상온/전체 경로를 우선 조회하고, 없으면 siteid=h(저온/일부)까지 폴백
+  const viewUrls = [
+    `http://www.younme24.com/product/product_view.asp?pcode=${encodeURIComponent(bc)}`,
+    `http://www.younme24.com/product/product_view.asp?siteid=h&pcode=${encodeURIComponent(bc)}`,
+  ];
+  for (const viewUrl of viewUrls) {
+    try {
+      const r = await fetch(viewUrl, {
+        headers: { 'User-Agent': UA },
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!r.ok) continue;
+      const html = new TextDecoder('euc-kr').decode(await r.arrayBuffer());
+      const matches = [
+        ...html.matchAll(/https?:\/\/image\.cvslove\.com\/pds\/product\/[^"'\s<>)]+\.(?:jpg|jpeg|png|gif|webp)/gi),
+      ];
+      if (matches.length === 0) continue;
+      const seen = new Set();
+      for (const m of matches) {
+        const imgUrl = m[0];
+        if (seen.has(imgUrl)) continue;
+        seen.add(imgUrl);
+        const buf = await downloadUrl(imgUrl);
+        if (buf) return { buf, url: imgUrl };
+      }
+    } catch {}
   }
+  return null;
 }
 
 let cursor = 0;
@@ -108,7 +121,16 @@ async function worker() {
 
     let buf = null;
     if (/^\d{7,14}$/.test(t.bc)) {
-      buf = await downloadUrl(`http://image.cvslove.com/pds/product/m_${t.bc}_01.jpg`);
+      const directCandidates = [
+        `http://image.cvslove.com/pds/product/m_${t.bc}_01.jpg`,
+        `http://image.cvslove.com/pds/product/m_${t.bc}.jpg`,
+        `http://image.cvslove.com/pds/product/${t.bc}_01.jpg`,
+        `http://image.cvslove.com/pds/product/${t.bc}.jpg`,
+      ];
+      for (const directUrl of directCandidates) {
+        buf = await downloadUrl(directUrl);
+        if (buf) break;
+      }
       if (!buf) {
         const via = await fetchViaProductView(t.bc);
         if (via) buf = via.buf;
@@ -145,6 +167,7 @@ const summary = {
   ambient: { ok: ambientOk, miss: ambientMiss, total: ambientOk + ambientMiss },
   totalSizeMB: Number((totalBytes / 1024 / 1024).toFixed(2)),
   missedChilled,
+  missedAmbient,
   missedAmbientCount: missedAmbient.length,
 };
 fs.writeFileSync(path.join(outBase, 'download_report.json'), JSON.stringify(summary, null, 2), 'utf8');
