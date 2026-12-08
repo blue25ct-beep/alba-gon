@@ -271,8 +271,9 @@ export const storageService = {
 
   // 주류 목표재고/발주단위 및 오분류 상품 1회성 마이그레이션 — 과거 브라우저 캐시 자동 정리
   migrateLiquorTargetStocksOnce(liquorMap: Record<string, { targetStock: number; minOrderQty?: number; displayName?: string }>): boolean {
-    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v6';
+    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v7';
     const RICE_NOODLE_BARCODES = new Set(['8803060080805', '8803060080942']);
+    const ALIASED_DUPLICATE_BARCODES = new Set(['8888017220046', '4066600601920']);
     try {
       if (localStorage.getItem(MIGRATION_KEY) === 'done') return false;
       const customized = this.getCustomizedSettings();
@@ -308,7 +309,7 @@ export const storageService = {
         const list: Product[] = JSON.parse(raw);
         let prodChanged = false;
         const cleaned = list
-          .filter((p) => Boolean(p && p.barcode && p.name && p.name.trim() !== ''))
+          .filter((p) => Boolean(p && p.barcode && p.name && p.name.trim() !== '' && !ALIASED_DUPLICATE_BARCODES.has(p.barcode)))
           .map((p) => {
             const cfg = liquorMap[p.barcode];
             if (cfg) {
@@ -1128,6 +1129,22 @@ getProducts(): Product[] {
         newBarcode: '8801105914382',
         productName: '해태음료]영진구론산바몬드병150ml',
         note: '인박스코드(20입)',
+        updatedAt: '기본등록',
+      },
+      {
+        id: 'default_8888017220046',
+        oldBarcode: '8888017220046',
+        newBarcode: '8934822520137',
+        productName: '신)타이거라들러레몬캔-500ml',
+        note: '변경/구형 바코드 (생필체인 정식코드 자동연결)',
+        updatedAt: '기본등록',
+      },
+      {
+        id: 'default_4066600601920',
+        oldBarcode: '4066600601920',
+        newBarcode: '4066600292821',
+        productName: '파울라너바이스캔-500ml',
+        note: '변경/구형 바코드 (생필체인 정식코드 자동연결)',
         updatedAt: '기본등록',
       },
     ];
