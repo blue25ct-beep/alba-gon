@@ -114,7 +114,7 @@ export const DEFAULT_LIQUOR_CHECKLIST_ENTRIES: [string, LiquorChecklistEntry][] 
   // ======================== 🍶 B 상단 (오른쪽 문 1단 ~ 3단) ========================
   // B-1단 (소캔 · 인기)
   ['8934822470111', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔' }], // 신)하이네켄(캔)-330ml
-  ['5010278103735', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 짐빔' }], // 짐빔하이볼레몬캔350ml
+  ['8801079411108', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔' }], // 경주법주원컵-200ml
   ['4901777196698', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 호로요이' }], // 호로요이피치-350ml
   ['4901777251977', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 호로요이' }], // 호로요이화이트샤워-350ml
   ['4901004006714', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 아사히' }], // 아사히캔슈퍼드라이-350ml
@@ -123,7 +123,7 @@ export const DEFAULT_LIQUOR_CHECKLIST_ENTRIES: [string, LiquorChecklistEntry][] 
   ['8801858011017', { targetStock: 12, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔 (2줄)' }], // 오비]카스(소캔)355ml
 
   // B-2단 (소캔 · 하이볼 · 각 1줄)
-  ['8801079411108', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 경주법주원컵-200ml
+  ['5010278103735', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼레몬캔350ml
   ['5010278105746', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼진저캔-350ml
   ['5010278103759', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼자몽캔350ml
   ['6901035605274', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 칭타오캔330ml
@@ -172,10 +172,10 @@ export const DEFAULT_LIQUOR_CHECKLIST_ENTRIES: [string, LiquorChecklistEntry][] 
   ['8801100159733', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 무학]좋은데이(패트)640ml
   ['8801048101115', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 진로패트640ml
   ['8801137140537', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 대선패트15.9%-640ML
+  ['8809022381010', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 생탁막걸리750ml
   ['8802521894760', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당)쌀바나나막걸리-750ml
   ['8802521122221', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당쌀막걸리750pet
   ['8801147120703', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 순희막걸리750PET
-  ['8809022381010', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 생탁막걸리750ml
 
   // B-7단 (피쳐 바닥 · 각 1줄)
   ['8801022023181', { targetStock: 3,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '클라크러시패트-1.6L' }],
