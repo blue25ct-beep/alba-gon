@@ -10,3 +10,4 @@ dist-ssr
 bot/*_backup.json
 bot/audits_archive_*.json
 GEMINI.md
+backups/
