@@ -2,12 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { BarcodeScanner } from '../components/BarcodeScanner';
 import { QuantityModal } from '../components/QuantityModal';
 import { PhotoCaptureModal } from '../components/PhotoCaptureModal';
+import { AmbientQuickSearch } from '../components/AmbientQuickSearch';
+import { ProductThumbnail } from '../components/ProductThumbnail';
 import { ChilledChecklistPanel, clearChilledDraftStorage, DEFAULT_CHILLED_CHECKLIST_BARCODES, DEFAULT_CHILLED_CHECKLIST_ENTRIES, CHILLED_ZONE_FLOW } from '../components/ChilledChecklistPanel';
 import { LiquorChecklistPanel, clearLiquorDraftStorage, DEFAULT_LIQUOR_CHECKLIST_BARCODES, DEFAULT_LIQUOR_CHECKLIST_ENTRIES } from '../components/LiquorChecklistPanel';
 import { AuditItem, Product } from '../types';
 import { storageService } from '../services/storage';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
-import { Trash2, Camera, RefreshCw, Check, Lock, Send, Clock, X } from 'lucide-react';
+import { Trash2, Camera, RefreshCw, Check, Lock, Send, Clock, X, Search } from 'lucide-react';
 import { soundManager } from '../services/sound';
 import {
   formatSearchableProductName,
@@ -68,6 +70,8 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
 
   const isChilledWindowOpen = isChilledCheckWindowOpen(nowMs);
   const isChilledAllowed = isChilledWindowOpen || chilledAdminBypass;
+  const [ambientSubMode, setAmbientSubMode] = useState<'SCAN' | 'SEARCH'>('SCAN');
+  const [ambientPreviewImg, setAmbientPreviewImg] = useState<{ url: string; name: string } | null>(null);
 
   useEffect(() => {
     const refreshNow = () => setNowMs(Date.now());
@@ -346,6 +350,57 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       } else {
         alert('저장 중 오류가 발생했습니다.');
       }
+    }
+  };
+
+  // 상온 빈칸(완전 품절) 상품 원터치 0개 즉시 저장
+  const handleQuickZeroSave = (product: Product) => {
+    try {
+      const target = Math.max(1, product.targetStock || 1);
+      const minQty = Math.max(1, product.minOrderQty || 1);
+      const orderQty = Math.ceil(target / minQty) * minQty;
+
+      storageService.saveAudit({
+        barcode: product.barcode,
+        productName: product.name,
+        stockCount: 0,
+        targetStock: target,
+        minOrderQty: minQty,
+        photoUrls: [],
+        isUnmapped: false,
+        workerName,
+        vendor: selectedCategory === 'SPCHAIN' ? 'spchain' : selectedCategory === 'CHILLED' ? 'chilled' : 'younme',
+        category: product.category || '상온',
+      });
+
+      const isFirstScan = audits.length === 0 || lastScanTime === null;
+      const updated = storageService.getAudits();
+      setAudits(updated);
+      cloudSyncService.broadcastAudits(updated, 'WORKER');
+      setLastScanTime(Date.now());
+      setIsCheckFinished(false);
+      soundManager.playSaveSuccess();
+
+      setToastMessage({
+        text: `🔴 ${cleanWorkerProductName(product.name)} (품절 0개 저장)`,
+        sub: `👉 발주 예정 ${orderQty}개 (목표 ${target}개)`,
+      });
+      setTimeout(() => setToastMessage(null), 3000);
+
+      if (orderQty > 0) {
+        sendDiscordNotification(`📦 ${formatSearchableProductName(product.name)} (0, ${target} : **${orderQty}**)`);
+      }
+
+      if (isFirstScan) {
+        const vendorLabel = selectedCategory === 'SPCHAIN' ? '생필체인(주류)' : '유앤미24(상온)';
+        sendDiscordNotification(`🚀 **[발주 시작]** 근무자(${workerName})가 **${vendorLabel}** 발주 스캔을 시작했습니다. (${formatKstDateTime()})`);
+      } else if (isCheckFinished) {
+        const vendorLabel = selectedCategory === 'SPCHAIN' ? '생필체인(주류)' : '유앤미24(상온)';
+        sendDiscordNotification(`⚠️ **[발주 추가 진행]** 완료 보고가 끝난 후, 근무자(${workerName})가 ${vendorLabel} 상품을 추가로 스캔하기 시작했습니다! 점장님, 발주 넣기 전 추가된 내역을 꼭 확인해 주세요.`);
+      }
+    } catch (err) {
+      console.error(err);
+      alert('저장 중 오류가 발생했습니다.');
     }
   };
 
@@ -1274,9 +1329,53 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
         </div>
       )}
 
-      {/* 스캐너 (상온 모드 전용 — 저온·주류는 체크리스트 UI 사용) */}
+      {/* 상온(YOUNME) 전용: 바코드 스캔 ↔ 빈칸 사진 빠른 검색 2모드 전환 */}
       {selectedCategory === 'YOUNME' && (
-        <BarcodeScanner onDetected={handleBarcodeDetected} isPaused={step !== 'IDLE'} />
+        <div className="space-y-3">
+          <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-sunken border border-line">
+            <button
+              type="button"
+              onClick={() => setAmbientSubMode('SCAN')}
+              className={`h-10 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+                ambientSubMode === 'SCAN'
+                  ? 'bg-surface text-sage shadow-xs border border-sage/30'
+                  : 'text-ink-soft hover:text-ink'
+              }`}
+            >
+              <Camera className="w-4 h-4" />
+              <span>바코드 스캔</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAmbientSubMode('SEARCH')}
+              className={`h-10 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
+                ambientSubMode === 'SEARCH'
+                  ? 'bg-surface text-sage shadow-xs border border-sage/30'
+                  : 'text-ink-soft hover:text-ink'
+              }`}
+            >
+              <Search className="w-4 h-4" />
+              <span>빈칸 사진 검색</span>
+            </button>
+          </div>
+
+          {ambientSubMode === 'SCAN' ? (
+            <BarcodeScanner
+              onDetected={handleBarcodeDetected}
+              onQuickZeroSave={handleQuickZeroSave}
+              categoryMode="YOUNME"
+              isPaused={step !== 'IDLE'}
+            />
+          ) : (
+            <AmbientQuickSearch
+              products={products}
+              existingAudits={audits}
+              onQuickZeroSave={handleQuickZeroSave}
+              onSelectForQuantity={handleBarcodeDetected}
+              onPreviewImage={(url, name) => setAmbientPreviewImg({ url, name })}
+            />
+          )}
+        </div>
       )}
 
       {/* 스캔 목록 */}
@@ -1326,42 +1425,65 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
           </p>
         ) : (
           <ul className="divide-y divide-line">
-            {filteredAudits.map((item) => (
-              <li
-                key={item.id}
-                onClick={() => handleBarcodeDetected(item.barcode)}
-                className="py-3 flex items-center gap-3 cursor-pointer hover:bg-sunken active:bg-sunken/80 rounded-2xl px-2.5 -mx-2.5 transition-colors group"
-                title="터치하여 수량 수정"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-[15px] text-ink leading-snug break-keep group-hover:text-sage font-medium transition-colors">
-                    {cleanWorkerProductName(item.productName)}
-                    {item.isUnmapped && (
-                      <span className="ml-1.5 align-middle text-[12px] text-clay">사진</span>
-                    )}
-                  </p>
-                  <p className="mt-0.5 text-[13px] text-ink-faint tabular">
-                    {item.barcode} · 목표: {item.targetStock ?? 1}개 · {item.updatedAt}
-                  </p>
-                </div>
-
-                <span className="px-2.5 py-1 rounded-xl bg-surface border border-line text-[15px] font-bold text-ink tabular shrink-0 group-hover:border-sage group-hover:text-sage transition-colors">
-                  {item.stockCount}개
-                </span>
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDeleteAudit(item.id);
-                  }}
-                  aria-label={`${cleanWorkerProductName(item.productName)} 삭제`}
-                  className="w-9 h-9 rounded-full text-ink-faint hover:text-brick hover:bg-brick-soft flex items-center justify-center shrink-0 transition-colors"
+            {filteredAudits.map((item) => {
+              const target = item.targetStock ?? 1;
+              const isSoldOut = item.stockCount === 0;
+              const isShort = item.stockCount > 0 && item.stockCount < target;
+              const cleanName = cleanWorkerProductName(item.productName);
+              return (
+                <li
+                  key={item.id}
+                  onClick={() => handleBarcodeDetected(item.barcode)}
+                  className="py-3 flex items-center gap-3 cursor-pointer hover:bg-sunken active:bg-sunken/80 rounded-2xl px-2.5 -mx-2.5 transition-colors group"
+                  title="터치하여 수량 수정"
                 >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </li>
-            ))}
+                  <ProductThumbnail
+                    barcode={item.barcode}
+                    name={cleanName}
+                    vendor={item.vendor}
+                    category={item.category}
+                    sizeClass="w-11 h-11"
+                    onPreview={(url, name) => setAmbientPreviewImg({ url, name })}
+                  />
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] text-ink leading-snug break-keep group-hover:text-sage font-medium transition-colors">
+                      {cleanName}
+                      {item.isUnmapped && (
+                        <span className="ml-1.5 align-middle text-[12px] text-clay">사진</span>
+                      )}
+                    </p>
+                    <p className="mt-0.5 text-[12px] text-ink-faint tabular">
+                      {item.barcode} · 목표: {target}개 · {item.updatedAt}
+                    </p>
+                  </div>
+
+                  <span
+                    className={`px-2.5 py-1 rounded-xl border text-[13px] font-extrabold tabular shrink-0 transition-colors ${
+                      isSoldOut
+                        ? 'bg-rose-50 border-rose-200 text-rose-700'
+                        : isShort
+                          ? 'bg-amber-50 border-amber-200 text-amber-800'
+                          : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    }`}
+                  >
+                    {isSoldOut ? '🔴 0개' : isShort ? `🟡 ${item.stockCount}개` : `🟢 ${item.stockCount}개`}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteAudit(item.id);
+                    }}
+                    aria-label={`${cleanName} 삭제`}
+                    className="w-9 h-9 rounded-full text-ink-faint hover:text-brick hover:bg-brick-soft flex items-center justify-center shrink-0 transition-colors"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
 
@@ -1391,6 +1513,33 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
             />
           );
         })()}
+
+      {/* 단품 사진 크게 보기 모달 */}
+      {ambientPreviewImg && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          onClick={() => setAmbientPreviewImg(null)}
+        >
+          <div
+            className="bg-white rounded-3xl p-4 max-w-xs w-full space-y-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-bold text-ink truncate">{ambientPreviewImg.name}</p>
+              <button
+                type="button"
+                onClick={() => setAmbientPreviewImg(null)}
+                className="w-8 h-8 rounded-full bg-sunken flex items-center justify-center text-ink-soft"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="aspect-square bg-white rounded-2xl overflow-hidden flex items-center justify-center">
+              <img src={ambientPreviewImg.url} alt={ambientPreviewImg.name} className="w-full h-full object-contain" />
+            </div>
+          </div>
+        </div>
+      )}
           </div>
   );
 };

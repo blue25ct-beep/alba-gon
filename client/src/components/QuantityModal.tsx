@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Minus, X } from 'lucide-react';
 import { Product } from '../types';
 import { cleanWorkerProductName } from '../utils/productNameFormat';
+import { ProductThumbnail } from './ProductThumbnail';
 
 interface QuantityModalProps {
   barcode: string;
@@ -19,6 +20,8 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
   onClose,
 }) => {
   const [quantity, setQuantity] = useState<number>(initialQuantity);
+  const [previewImg, setPreviewImg] = useState<{ url: string; name: string } | null>(null);
+  const cleanName = product ? cleanWorkerProductName(product.name) : '미등록 상품';
 
   const targetStock = product?.targetStock ?? 1;
   const shortage = Math.max(0, targetStock - quantity);
@@ -34,17 +37,27 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/25 backdrop-blur-[2px] p-0 sm:p-4">
       <div className="bg-surface rounded-t-3xl sm:rounded-3xl w-full max-w-sm shadow-xl animate-rise">
-        <div className="p-6 pb-0 flex justify-between items-start gap-4">
-          <div className="min-w-0">
-            <p className="text-[13px] text-ink-faint tabular">{barcode}</p>
-            <h2 className="mt-1 text-xl font-semibold text-ink leading-snug break-keep">
-              {product ? cleanWorkerProductName(product.name) : '미등록 상품'}
-            </h2>
-            {product && (
-              <p className="mt-1.5 text-[13px] text-ink-faint">
-                목표 재고 {targetStock}개
-              </p>
-            )}
+        <div className="p-6 pb-0 flex justify-between items-start gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <ProductThumbnail
+              barcode={product?.barcode || barcode}
+              name={cleanName}
+              vendor={product?.vendor}
+              category={product?.category}
+              sizeClass="w-16 h-16"
+              onPreview={(url, name) => setPreviewImg({ url, name })}
+            />
+            <div className="min-w-0">
+              <p className="text-[12px] text-ink-faint tabular">{barcode}</p>
+              <h2 className="mt-0.5 text-lg font-bold text-ink leading-snug break-keep">
+                {cleanName}
+              </h2>
+              {product && (
+                <p className="mt-1 text-[12px] text-ink-faint">
+                  목표 재고 {targetStock}개
+                </p>
+              )}
+            </div>
           </div>
           <button
             onClick={onClose}
@@ -130,15 +143,51 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={handleSubmit}
-            className="w-full py-4 rounded-full bg-sage hover:bg-sage-deep text-white font-bold text-base transition-colors shadow-sm"
-          >
-            저장하고 다음 스캔
-          </button>
+          {/* 원터치 품절 바로 저장 + 수량 저장 */}
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={() => onSave(0)}
+              className="w-full py-3.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm transition-colors shadow-xs active:scale-[0.99]"
+            >
+              🔴 품절 (0개) 바로 저장
+            </button>
+            <button
+              type="button"
+              onClick={handleSubmit}
+              className="w-full py-4 rounded-full bg-sage hover:bg-sage-deep text-white font-bold text-base transition-colors shadow-sm"
+            >
+              {quantity}개 저장하고 다음 스캔
+            </button>
+          </div>
         </div>
       </div>
+
+      {previewImg && (
+        <div
+          className="fixed inset-0 z-60 bg-black/75 flex items-center justify-center p-4"
+          onClick={() => setPreviewImg(null)}
+        >
+          <div
+            className="bg-white rounded-3xl p-4 max-w-xs w-full space-y-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-bold text-ink truncate">{previewImg.name}</p>
+              <button
+                type="button"
+                onClick={() => setPreviewImg(null)}
+                className="w-8 h-8 rounded-full bg-sunken flex items-center justify-center text-ink-soft"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="aspect-square bg-white rounded-2xl overflow-hidden flex items-center justify-center">
+              <img src={previewImg.url} alt={previewImg.name} className="w-full h-full object-contain" />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

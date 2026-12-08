@@ -5,13 +5,22 @@ import { CameraOff, Keyboard, Search, ChevronRight } from 'lucide-react';
 import { soundManager } from '../services/sound';
 import { storageService } from '../services/storage';
 import { Product } from '../types';
+import { cleanWorkerProductName } from '../utils/productNameFormat';
+import { ProductThumbnail } from './ProductThumbnail';
 
 interface BarcodeScannerProps {
   onDetected: (barcode: string) => void;
+  onQuickZeroSave?: (product: Product) => void;
+  categoryMode?: 'YOUNME' | 'CHILLED' | 'SPCHAIN';
   isPaused: boolean;
 }
 
-export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onDetected, isPaused }) => {
+export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
+  onDetected,
+  onQuickZeroSave,
+  categoryMode,
+  isPaused,
+}) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState<boolean>(false);
@@ -133,13 +142,15 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onDetected, isPa
     };
   }, [isActuallyPaused, onDetected]);
 
-  // 바코드 뒷자리 또는 상품명으로 실시간 검색
+  // 바코드 뒷자리 또는 다중 키워드 상품명으로 실시간 검색
   useEffect(() => {
     const trimmed = manualBarcode.trim();
     setMatchedProducts(
-      trimmed.length >= 2 ? storageService.searchProductsByPattern(trimmed, 8) : []
+      trimmed.length >= 2
+        ? storageService.searchProductsByPattern(trimmed, 15, { categoryMode })
+        : []
     );
-  }, [manualBarcode]);
+  }, [manualBarcode, categoryMode]);
 
   const handleSelectProduct = (p: Product) => {
     soundManager.playScanSuccess();
@@ -249,27 +260,53 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({ onDetected, isPa
         {manualBarcode.trim().length >= 2 && (
           <div className="absolute left-0 right-0 bottom-full mb-2 bg-surface border border-line rounded-2xl shadow-lg overflow-hidden z-40 animate-settle">
             {matchedProducts.length > 0 ? (
-              <ul className="max-h-72 overflow-y-auto divide-y divide-line">
-                {matchedProducts.map((p) => (
-                  <li key={p.barcode}>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectProduct(p)}
-                      className="w-full px-4 py-3 text-left flex items-center gap-3 hover:bg-sunken transition-colors"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-[15px] text-ink leading-snug break-keep">
-                          {p.name.replace(/^CP\]\s*/i, '').replace(/쿠팡\]\s*/g, '').replace(/,\s*\d+\s*개(?=,|\s|$)/g, '').trim()}
+              <ul className="max-h-80 overflow-y-auto divide-y divide-line">
+                {matchedProducts.map((p) => {
+                  const cleanName = cleanWorkerProductName(p.name);
+                  return (
+                    <li key={p.barcode} className="flex items-center gap-2 pr-2.5 hover:bg-sunken transition-colors">
+                      <button
+                        type="button"
+                        onClick={() => handleSelectProduct(p)}
+                        className="flex-1 min-w-0 px-3 py-2.5 text-left flex items-center gap-2.5"
+                      >
+                        <ProductThumbnail
+                          barcode={p.barcode}
+                          name={cleanName}
+                          vendor={p.vendor}
+                          category={p.category}
+                          sizeClass="w-11 h-11"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14px] font-medium text-ink leading-snug break-keep">
+                            {cleanName}
+                          </span>
+                          <span className="block mt-0.5 text-[12px]">
+                            {renderHighlightedBarcode(p.barcode, manualBarcode)}
+                            <span className="text-ink-faint"> · 목표 {p.targetStock}개</span>
+                          </span>
                         </span>
-                        <span className="block mt-0.5 text-[13px]">
-                          {renderHighlightedBarcode(p.barcode, manualBarcode)}
-                          <span className="text-ink-faint"> · 목표 {p.targetStock}개</span>
-                        </span>
-                      </span>
-                      <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />
-                    </button>
-                  </li>
-                ))}
+                      </button>
+                      {onQuickZeroSave ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            soundManager.playScanSuccess();
+                            onQuickZeroSave(p);
+                            setManualBarcode('');
+                            setMatchedProducts([]);
+                          }}
+                          className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold shrink-0 transition-colors"
+                        >
+                          🔴 0개
+                        </button>
+                      ) : (
+                        <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <div className="px-4 py-5 text-center">

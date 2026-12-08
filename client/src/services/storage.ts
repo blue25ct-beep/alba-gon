@@ -1,6 +1,7 @@
 import { Product, AuditItem, BarcodeAlias, OrderFailure, AppSettings, OrderHistoryEntry } from '../types';
 import seedProducts from '../data/seedProducts.json';
 import { getBusinessDateKey, getBusinessDateParts, getYesterdayBusinessDateParts } from '../utils/businessDay';
+import { cleanWorkerProductName } from '../utils/productNameFormat';
 
 const KEYS = {
   PRODUCTS: 'albagom_products_v3',
@@ -603,24 +604,58 @@ getProducts(): Product[] {
   },
 
   // ?ъ옣???붿껌: 諛붿퐫??留덉?留?4~5?먮━ 鍮좊Ⅸ ?⑦꽩 留ㅼ묶 諛??곹뭹紐?寃??
-  searchProductsByPattern(query: string, maxResults = 10): Product[] {
+  searchProductsByPattern(
+    query: string,
+    maxResults = 20,
+    options?: { categoryMode?: 'YOUNME' | 'CHILLED' | 'SPCHAIN' }
+  ): Product[] {
     const q = query.trim().toLowerCase();
     if (!q || q.length < 2) return [];
 
-    const products = this.getProducts();
+    let products = this.getProducts();
+    if (options?.categoryMode === 'YOUNME') {
+      products = products.filter((p) => {
+        const isLiquor = p.vendor === 'spchain' || p.category === '주류';
+        const isChilled =
+          p.vendor === 'chilled' ||
+          Boolean(p.category && (p.category.includes('저온') || p.category.includes('냉장') || p.category.includes('냉동')));
+        return !isLiquor && !isChilled;
+      });
+    } else if (options?.categoryMode === 'SPCHAIN') {
+      products = products.filter((p) => p.vendor === 'spchain' || p.category === '주류');
+    } else if (options?.categoryMode === 'CHILLED') {
+      products = products.filter(
+        (p) =>
+          p.vendor === 'chilled' ||
+          Boolean(p.category && (p.category.includes('저온') || p.category.includes('냉장') || p.category.includes('냉동')))
+      );
+    }
 
-    // 1. 諛붿퐫???앹옄由?Tail) ?뺥솗???쇱튂?섎뒗 ?곹뭹 (媛???믪? ?곗꽑?쒖쐞: ?? 60205 濡??앸굹???ъ뭅移?
-    const tailMatches = products.filter(p => p.barcode.endsWith(q));
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const sortByRecency = (arr: Product[]) =>
+      arr.sort((a, b) => {
+        const aHas = a.lastOrderDate ? 1 : 0;
+        const bHas = b.lastOrderDate ? 1 : 0;
+        if (bHas !== aHas) return bHas - aHas;
+        return a.name.localeCompare(b.name, 'ko');
+      });
 
-    // 2. 諛붿퐫??以묎컙???ы븿?섎뒗 ?곹뭹
-    const barcodeMatches = products.filter(p => !p.barcode.endsWith(q) && p.barcode.includes(q));
+    const tailMatches = sortByRecency(products.filter((p) => p.barcode.endsWith(q)));
+    const used = new Set(tailMatches.map((p) => p.barcode));
 
-    // 3. ?곹뭹紐낆뿉 寃?됱뼱媛 ?ы븿?섎뒗 ?곹뭹 (?쒓?/?곷Ц)
-    const nameMatches = products.filter(p => 
-      !p.barcode.includes(q) && p.name.toLowerCase().includes(q)
+    const barcodeMatches = sortByRecency(
+      products.filter((p) => !used.has(p.barcode) && p.barcode.includes(q))
+    );
+    barcodeMatches.forEach((p) => used.add(p.barcode));
+
+    const nameMatches = sortByRecency(
+      products.filter((p) => {
+        if (used.has(p.barcode)) return false;
+        const searchable = `${cleanWorkerProductName(p.name)} ${p.name}`.toLowerCase();
+        return tokens.every((tok) => searchable.includes(tok));
+      })
     );
 
-    // ?곗꽑?쒖쐞 ?쒖꽌?濡??⑹튂怨?理쒕? 寃곌낵 媛쒖닔 諛섑솚
     return [...tailMatches, ...barcodeMatches, ...nameMatches].slice(0, maxResults);
   },
 
