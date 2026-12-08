@@ -37,151 +37,152 @@ const LIQUOR_GROUPS = {
 
 type LiquorGroupKey = keyof typeof LIQUOR_GROUPS;
 
-// 최종 확정 워크인 쿨러 배치표 기준 (A문 1~7단 · B문 1~7단, 기간당 판매량 기반 목표 수량)
+// 최종 확정 워크인 쿨러 배치표 기준 (A문 1~7단 · B문 1~7단)
+// 목표 수량 공식: [낮음 1줄=3, 낮음 2줄=6, 높음 1줄=6, 높음 2~3줄=12] (최근 30일 5개+ 또는 90일 15개+ = 높음)
 export const DEFAULT_LIQUOR_CHECKLIST_ENTRIES: [string, LiquorChecklistEntry][] = [
   // ======================== 🍺 A 상단 (왼쪽 문 1단 ~ 4단) ========================
   // A-1단 (할인X 프리미엄 7종)
-  ['4901004058379', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 아사히생캔-485ml
-  ['4962656135016', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 오리온더드래프트캔-500ml
-  ['4901777153325', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 산토리캔-500ml
-  ['050213085',     { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X', displayName: '기네스캔-440ml' }], // 기네스캔440ML
-  ['0796030624964', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 빅웨이브골든에일캔-473ml
-  ['8410793336125', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 이네딧담캔-500ml
-  ['8690582702403', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 칼스버그루나호핑캔-500ml
+  ['4901004058379', { targetStock: 12, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X (2줄)' }], // 아사히생캔-485ml
+  ['4962656135016', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X (2줄)' }], // 오리온더드래프트캔-500ml
+  ['4901777153325', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X (2줄)' }], // 산토리캔-500ml
+  ['050213085',     { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X', displayName: '기네스캔-440ml' }], // 기네스캔440ML
+  ['0796030624964', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 빅웨이브골든에일캔-473ml
+  ['8410793336125', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 이네딧담캔-500ml
+  ['8690582702403', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 칼스버그루나호핑캔-500ml
 
-  // A-2단 (골든존 · 과일/RTD/소진품 + 버드와이저·기네스스타우트)
-  ['8801100133818', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 톡소다자두캔5%-500ml
-  ['8801100133849', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 톡소다애플시나몬캔-5%-500ml
-  ['8801119198013', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 효케츠복숭아캔-500ml
-  ['8801119198075', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 효케츠레몬캔-500ml
-  ['5740700987502', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 써머스비애플캔4.5%-500ml
-  ['5740700985973', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 써머스비망고라임캔-500ml
-  ['4054500121099', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 트롤브루자몽캔-500ml
-  ['8809799890210', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 빽라거캔-500ml
-  ['8801021213217', { targetStock: 10, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 오비]버드와이저(대캔)500ml
-  ['5000213030622', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 기네스스타우드캔-440ml
+  // A-2단 (골든존 · 과일/RTD/소진품 + 버드와이저·기네스스타우트 · 각 1줄)
+  ['8801100133818', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 톡소다자두캔5%-500ml
+  ['8801100133849', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 톡소다애플시나몬캔-5%-500ml
+  ['8801119198013', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 효케츠복숭아캔-500ml
+  ['8801119198075', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 효케츠레몬캔-500ml
+  ['5740700987502', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 써머스비애플캔4.5%-500ml
+  ['5740700985973', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 써머스비망고라임캔-500ml
+  ['4054500121099', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 트롤브루자몽캔-500ml
+  ['8809799890210', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 빽라거캔-500ml
+  ['8801021213217', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 오비]버드와이저(대캔)500ml
+  ['5000213030622', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 기네스스타우드캔-440ml
 
   // A-3단 (골든존 · 수입 + 아사히 + 제로존)
-  ['8423453916568', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 쿼트캔-500ml
-  ['6949352256632', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 설화캔-500ml
-  ['8410793286123', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 에스트렐라담바르셀로나캔500ml
-  ['5035766064442', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 비라모레띠캔-440ml
-  ['6922384911137', { targetStock: 4, minOrderQty: 12, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 하얼빈캔맥주-500ml
-  ['4901004006813', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 아사히', displayName: '아사히캔슈퍼드라이-500ml' }],
-  ['4901004039026', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 제로존' }], // 아사히스타일프리캔-500ml
-  ['8801021229423', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 제로존' }], // 버드와이저0.0캔-500ml
-  ['8801027884961', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 제로존' }], // 기네스논알콜캔-440ml
+  ['8423453916568', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 (2줄)' }], // 쿼트캔-500ml
+  ['6949352256632', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 설화캔-500ml
+  ['8410793286123', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 에스트렐라담바르셀로나캔500ml
+  ['5035766064442', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 비라모레띠캔-440ml
+  ['6922384911137', { targetStock: 3,  minOrderQty: 12, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 하얼빈캔맥주-500ml
+  ['4901004006813', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 아사히', displayName: '아사히캔슈퍼드라이-500ml' }],
+  ['4901004039026', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 제로존' }], // 아사히스타일프리캔-500ml
+  ['8801021229423', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 제로존' }], // 버드와이저0.0캔-500ml
+  ['8801027884961', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 제로존' }], // 기네스논알콜캔-440ml
 
-  // A-4단 (골든존 · 밀맥주/제주)
-  ['4066600292821', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 파울라너바이스캔-500ml
-  ['4066600211822', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 파울라너뮌헨라거캔-500ml
-  ['4902335060215', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 블루문캔-500ml
-  ['8809311399184', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 에델바이스캔-500ml
-  ['8593868006847', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 신)밀러캔-500ml
-  ['8809556110223', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 제주' }], // 제주펠롱에일캔-500ml
-  ['8809556110001', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 제주' }], // 제주위트에일캔-500ML
-  ['8809707320167', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 서울숲라거캔-500ml
-  ['8809556112258', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 밀맥' }], // 제주)곰표밀맥주캔-500ml
-  ['8809363881286', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 밀맥' }], // 대표밀맥주캔-500ml
+  // A-4단 (골든존 · 밀맥주/제주 · 각 1줄)
+  ['4066600292821', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 파울라너바이스캔-500ml
+  ['4066600211822', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 파울라너뮌헨라거캔-500ml
+  ['4902335060215', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 블루문캔-500ml
+  ['8809311399184', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 에델바이스캔-500ml
+  ['8593868006847', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 신)밀러캔-500ml
+  ['8809556110223', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 제주' }], // 제주펠롱에일캔-500ml
+  ['8809556110001', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 제주' }], // 제주위트에일캔-500ML
+  ['8809707320167', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 서울숲라거캔-500ml
+  ['8809556112258', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 밀맥' }], // 제주)곰표밀맥주캔-500ml
+  ['8809363881286', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 밀맥' }], // 대표밀맥주캔-500ml
 
   // ======================== 🍺 A 하단 (왼쪽 문 5단 ~ 7단) ========================
   // A-5단 (코젤 · 순하리 5종 · 칭타오퓨어 · 삿포로 2종)
-  ['8594404008042', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단' }], // 코젤다크캔500ml
-  ['8801022918906', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리 (유앤미)', vendor: 'younme', displayName: '순하리청레몬진캔-500ml (유앤미)' }],
-  ['8801030951582', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 레몬진7.0캔-500ml
-  ['8801022915684', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 롯데주류]순하리유자진캔500ml(4.5)
-  ['8801022915677', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 순하리상그리아진7.0캔-500ml
-  ['8801022026083', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 자몽진9.0캔-500ml
-  ['6901035607230', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단' }], // 칭타오퓨어생캔-500ml
-  ['4901880211431', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 삿포로' }], // 삿포로생맥주70캔-500ml
-  ['4901880851446', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 삿포로' }], // 삿포로맥주(캔)-500ml
+  ['8594404008042', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 (2줄)' }], // 코젤다크캔500ml
+  ['8801022918906', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리 (유앤미)', vendor: 'younme', displayName: '순하리청레몬진캔-500ml (유앤미)' }],
+  ['8801030951582', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 레몬진7.0캔-500ml
+  ['8801022915684', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 롯데주류]순하리유자진캔500ml(4.5)
+  ['8801022915677', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 순하리상그리아진7.0캔-500ml
+  ['8801022026083', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 자몽진9.0캔-500ml
+  ['6901035607230', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단' }], // 칭타오퓨어생캔-500ml
+  ['4901880211431', { targetStock: 6,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 삿포로' }], // 삿포로생맥주70캔-500ml
+  ['4901880851446', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 삿포로' }], // 삿포로맥주(캔)-500ml
 
   // A-6단 (상위권 고마진)
-  ['8712000057190', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단' }], // 하이네켄실버캔-500ml
-  ['8934822520137', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단 · 타이거', displayName: '신)타이거라들러레몬캔-500ml' }],
-  ['8809311399818', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단 · 타이거' }], // H)타이거캔-500ml
-  ['4891032840421', { targetStock: 10, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단' }], // 산미구엘페일펠젠캔-500ML
-  ['6901035603232', { targetStock: 10, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단' }], // 비어케이]칭타오(대캔)500ml
-  ['8594404115115', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단' }], // 필스너우르켈500캔
+  ['8712000057190', { targetStock: 12, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단 (2줄)' }], // 하이네켄실버캔-500ml
+  ['8934822520137', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단 · 타이거', displayName: '신)타이거라들러레몬캔-500ml' }],
+  ['8809311399818', { targetStock: 3,  minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단 · 타이거' }], // H)타이거캔-500ml
+  ['4891032840421', { targetStock: 12, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단 (2줄)' }], // 산미구엘페일펠젠캔-500ML
+  ['6901035603232', { targetStock: 12, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단 (2줄)' }], // 비어케이]칭타오(대캔)500ml
+  ['8594404115115', { targetStock: 12, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단 (2줄)' }], // 필스너우르켈500캔
 
   // A-7단 (초인기 · 저마진)
-  ['8934822470135', { targetStock: 12, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '7단 · 초인기' }], // 하이네켄]하이네켄(대캔)500ml
-  ['8801021214320', { targetStock: 10, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '7단 · 초인기', displayName: '오비]호가든500ml' }],
-  ['3080216031811', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '7단' }], // 1664블랑캔-500ml
-  ['8801021223124', { targetStock: 6, minOrderQty: 12, zone: '🍺 A 하단 (5~7단)', subLabel: '7단', displayName: '오비]스텔라아르투아500ml' }],
+  ['8934822470135', { targetStock: 12, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '7단 · 초인기 (3줄)' }], // 하이네켄]하이네켄(대캔)500ml
+  ['8801021214320', { targetStock: 12, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '7단 · 초인기 (2줄)', displayName: '오비]호가든500ml' }],
+  ['3080216031811', { targetStock: 12, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '7단 (2줄)' }], // 1664블랑캔-500ml
+  ['8801021223124', { targetStock: 3,  minOrderQty: 12, zone: '🍺 A 하단 (5~7단)', subLabel: '7단', displayName: '오비]스텔라아르투아500ml' }],
 
   // ======================== 🍶 B 상단 (오른쪽 문 1단 ~ 3단) ========================
   // B-1단 (소캔 · 인기)
-  ['8934822470111', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔' }], // 신)하이네켄(캔)-330ml
-  ['5010278103735', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 짐빔' }], // 짐빔하이볼레몬캔350ml
-  ['4901777196698', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 호로요이' }], // 호로요이피치-350ml
-  ['4901777251977', { targetStock: 8, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 호로요이' }], // 호로요이화이트샤워-350ml
-  ['4901004006714', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 아사히' }], // 아사히캔슈퍼드라이-350ml
-  ['4901004057044', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 아사히', displayName: '아사히생맥주캔-340ml' }],
-  ['8801119740014', { targetStock: 8, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔' }], // 진로]테라(소캔)355ml
-  ['8801858011017', { targetStock: 10, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔' }], // 오비]카스(소캔)355ml
+  ['8934822470111', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔' }], // 신)하이네켄(캔)-330ml
+  ['5010278103735', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 짐빔' }], // 짐빔하이볼레몬캔350ml
+  ['4901777196698', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 호로요이' }], // 호로요이피치-350ml
+  ['4901777251977', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 호로요이' }], // 호로요이화이트샤워-350ml
+  ['4901004006714', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 아사히' }], // 아사히캔슈퍼드라이-350ml
+  ['4901004057044', { targetStock: 12, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 아사히 (2줄)', displayName: '아사히생맥주캔-340ml' }],
+  ['8801119740014', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔' }], // 진로]테라(소캔)355ml
+  ['8801858011017', { targetStock: 12, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔 (2줄)' }], // 오비]카스(소캔)355ml
 
-  // B-2단 (소캔 · 하이볼)
-  ['8801079411108', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 경주법주원컵-200ml
-  ['5010278105746', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼진저캔-350ml
-  ['5010278103759', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼자몽캔350ml
-  ['6901035605274', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 칭타오캔330ml
-  ['4904230075882', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히', displayName: '아사히클리어오리지널(하이볼)-350ml' }],
-  ['4901004061690', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히' }], // 아사히생쇼쿠사이캔-340ml
-  ['4904230075905', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히', displayName: '아사히클리어레몬(하이볼)-350ml' }],
-  ['8801119026019', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 이슬톡톡파인애플355ml
-  ['8801021106878', { targetStock: 8, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 오비라거캔-355ml
-  ['8801119834409', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 하이트캔맥주-355ml
+  // B-2단 (소캔 · 하이볼 · 각 1줄)
+  ['8801079411108', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 경주법주원컵-200ml
+  ['5010278105746', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼진저캔-350ml
+  ['5010278103759', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼자몽캔350ml
+  ['6901035605274', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 칭타오캔330ml
+  ['4904230075882', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히', displayName: '아사히클리어오리지널(하이볼)-350ml' }],
+  ['4901004061690', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히' }], // 아사히생쇼쿠사이캔-340ml
+  ['4904230075905', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히', displayName: '아사히클리어레몬(하이볼)-350ml' }],
+  ['8801119026019', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 이슬톡톡파인애플355ml
+  ['8801021106878', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 오비라거캔-355ml
+  ['8801119834409', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 하이트캔맥주-355ml
 
   // B-3단 (국산 대캔 + 카스 0.0)
-  ['8801858048853', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 제로연결', displayName: '카스 0.0 논알콜캔-500ml' }],
-  ['8801858042769', { targetStock: 10, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 오비]카스라이트(대캔)500ml
-  ['8801858011024', { targetStock: 12, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 오비]카스(대캔)500ml
-  ['8801119381019', { targetStock: 8, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 진로]켈리(대캔)500ml
-  ['8801030998075', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔', displayName: '클라우드캔-500ml' }],
-  ['8801119834201', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 하이트캔맥주-500ml
-  ['8801119773418', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 테라라이트캔-453ml
-  ['8801119740113', { targetStock: 12, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 진로]테라(대캔)500ml
+  ['8801858048853', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 제로연결', displayName: '카스 0.0 논알콜캔-500ml' }],
+  ['8801858042769', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 오비]카스라이트(대캔)500ml
+  ['8801858011024', { targetStock: 12, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔 (2줄)' }], // 오비]카스(대캔)500ml
+  ['8801119381019', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 진로]켈리(대캔)500ml
+  ['8801030998075', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔', displayName: '클라우드캔-500ml' }],
+  ['8801119834201', { targetStock: 3,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 하이트캔맥주-500ml
+  ['8801119773418', { targetStock: 6,  minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 테라라이트캔-453ml
+  ['8801119740113', { targetStock: 12, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔 (2줄)' }], // 진로]테라(대캔)500ml
 
   // ======================== 🍶 B 하단 (오른쪽 문 4단 ~ 7단) ========================
-  // B-4단 (과일소주 · 청하)
-  ['8801030949060', { targetStock: 4, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 청하' }], // 별빛청하로제-295ml
-  ['8801030995470', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 청하' }], // 신)청하-300ml(지)
-  ['8801137510019', { targetStock: 6, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 소주' }], // 시원소주지18%-360ml
-  ['8801048121007', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 소주' }], // 진로골드제로15.5-360ml
-  ['8801100130473', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 과일소주' }], // 좋은데이깔라만시12.5-360ml
-  ['8801100133498', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 소주', displayName: '부산갈매기 소주-360ml' }],
-  ['8801100129422', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 과일소주' }], // 톡소다블루베리5%-360ml
-  ['8801022916698', { targetStock: 6, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 새로' }], // 새로오미자-360ml
-  ['8801022025277', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 새로', displayName: '새로다래-360ml' }],
-  ['8801022023679', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 새로', displayName: '새로살구-360ml' }],
+  // B-4단 (과일소주 · 청하 · 각 1줄)
+  ['8801030949060', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 청하' }], // 별빛청하로제-295ml
+  ['8801030995470', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 청하' }], // 신)청하-300ml(지)
+  ['8801137510019', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 소주' }], // 시원소주지18%-360ml
+  ['8801048121007', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 소주' }], // 진로골드제로15.5-360ml
+  ['8801100130473', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 과일소주' }], // 좋은데이깔라만시12.5-360ml
+  ['8801100133498', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 소주', displayName: '부산갈매기 소주-360ml' }],
+  ['8801100129422', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 과일소주' }], // 톡소다블루베리5%-360ml
+  ['8801022916698', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 새로' }], // 새로오미자-360ml
+  ['8801022025277', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 새로', displayName: '새로다래-360ml' }],
+  ['8801022023679', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 새로', displayName: '새로살구-360ml' }],
 
   // B-5단 (메인 병소주)
-  ['8801030951483', { targetStock: 6, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 별빛청하-295ml
-  ['8801048101023', { targetStock: 10, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 진로]뉴트로이즈백(병)360ml
-  ['8801100129378', { targetStock: 10, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 무학]좋은데이(병)360ml
-  ['8801152136676', { targetStock: 8, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 새로15.7%-360ml
-  ['8801152135235', { targetStock: 6, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주', displayName: '롯데]처음처럼(병)360ml' }],
-  ['8801137520018', { targetStock: 10, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 대선]대선소주(병)360ml
-  ['8801048941025', { targetStock: 6, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주', displayName: '신)참이슬클20.1-360ml (빨강)' }],
-  ['8801048951017', { targetStock: 12, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 진로]참이슬후레쉬(병)360ml
+  ['8801030951483', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 별빛청하-295ml
+  ['8801048101023', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 진로]뉴트로이즈백(병)360ml
+  ['8801100129378', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 무학]좋은데이(병)360ml
+  ['8801152136676', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 새로15.7%-360ml
+  ['8801152135235', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주', displayName: '롯데]처음처럼(병)360ml' }],
+  ['8801137520018', { targetStock: 12, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주 (2줄)' }], // 대선]대선소주(병)360ml
+  ['8801048941025', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주', displayName: '신)참이슬클20.1-360ml (빨강)' }],
+  ['8801048951017', { targetStock: 12, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주 (2줄)' }], // 진로]참이슬후레쉬(병)360ml
 
-  // B-6단 (페트 소주 · 막걸리 4종)
-  ['8801100149727', { targetStock: 6, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 좋은데이패트15.7%-360ml
-  ['8801100159733', { targetStock: 8, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 무학]좋은데이(패트)640ml
-  ['8801048101115', { targetStock: 10, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 진로패트640ml
-  ['8801137140537', { targetStock: 10, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 대선패트15.9%-640ML
-  ['8802521894760', { targetStock: 4, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당)쌀바나나막걸리-750ml
-  ['8802521122221', { targetStock: 4, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당쌀막걸리750pet
-  ['8801147120703', { targetStock: 4, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 순희막걸리750PET
-  ['8809022381010', { targetStock: 6, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 생탁막걸리750ml
+  // B-6단 (페트 소주 · 막걸리 4종 · 각 1줄)
+  ['8801100149727', { targetStock: 3,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 좋은데이패트15.7%-360ml
+  ['8801100159733', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 무학]좋은데이(패트)640ml
+  ['8801048101115', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 진로패트640ml
+  ['8801137140537', { targetStock: 6,  minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 대선패트15.9%-640ML
+  ['8802521894760', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당)쌀바나나막걸리-750ml
+  ['8802521122221', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당쌀막걸리750pet
+  ['8801147120703', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 순희막걸리750PET
+  ['8809022381010', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 생탁막걸리750ml
 
-  // B-7단 (피쳐 바닥)
-  ['8801022023181', { targetStock: 2, minOrderQty: 6, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '클라크러시패트-1.6L' }],
-  ['8801119381217', { targetStock: 3, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '하이트]켈리피쳐-1L' }],
-  ['8801119773814', { targetStock: 3, minOrderQty: 6, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '테라라이트패트-1.6L' }],
-  ['8801119730015', { targetStock: 3, minOrderQty: 6, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐' }], // 진로]테라(피쳐)1.6L
-  ['8801858133337', { targetStock: 3, minOrderQty: 6, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '카스큐팩-1.6L' }],
+  // B-7단 (피쳐 바닥 · 각 1줄)
+  ['8801022023181', { targetStock: 3,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '클라크러시패트-1.6L' }],
+  ['8801119381217', { targetStock: 3,  minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '하이트]켈리피쳐-1L' }],
+  ['8801119773814', { targetStock: 3,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '테라라이트패트-1.6L' }],
+  ['8801119730015', { targetStock: 3,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐' }], // 진로]테라(피쳐)1.6L
+  ['8801858133337', { targetStock: 3,  minOrderQty: 6,  zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '카스큐팩-1.6L' }],
 ];
 
 export const DEFAULT_LIQUOR_CHECKLIST_BARCODES: Record<string, LiquorChecklistEntry> = Object.fromEntries(
@@ -562,9 +563,9 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* 대분류 4탭 (2x2): A 상단 / A 하단 / B 상단 / B 하단 */}
+      {/* 대분류 4탭 (2x2): 1행 A 상단 / B 상단 · 2행 A 하단 / B 하단 */}
       <div className="grid grid-cols-2 gap-2 p-1.5 bg-sunken rounded-2xl border border-line">
-        {(['A_TOP', 'A_BOTTOM', 'B_TOP', 'B_BOTTOM'] as const).map((groupKey) => {
+        {(['A_TOP', 'B_TOP', 'A_BOTTOM', 'B_BOTTOM'] as const).map((groupKey) => {
           const isActive = activeGroup === groupKey;
           const stat = groupStats[groupKey];
           const grp = LIQUOR_GROUPS[groupKey];
