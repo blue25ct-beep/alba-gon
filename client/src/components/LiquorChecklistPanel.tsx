@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Product, AuditItem } from '../types';
-import { Check, Plus, Minus, Send, X, ChevronDown, ChevronUp, RotateCcw, Wine } from 'lucide-react';
+import { Check, Send, X, ChevronDown, ChevronUp, RotateCcw, Wine, EyeOff, Eye } from 'lucide-react';
 import { soundManager } from '../services/sound';
 
 export interface LiquorChecklistEntry {
@@ -9,134 +9,186 @@ export interface LiquorChecklistEntry {
   zone: string;
   subLabel?: string;
   displayName?: string;
-  buttons?: { label: string; value: number }[];
+  vendor?: 'spchain' | 'younme';
 }
 
 const LIQUOR_GROUPS = {
-  FRIDGE_A: {
-    label: '🍺 주류 냉장고 A',
-    sub: '왼쪽 문 (수입 · 500ml 캔)',
-    zones: ['🍺 주류 냉장고 A'],
+  A_TOP: {
+    label: '🍺 A 상단',
+    sub: '왼쪽 1~4단 (프리미엄 · 제로)',
+    zones: ['🍺 A 상단 (1~4단)'],
   },
-  FRIDGE_B: {
-    label: '🍶 주류 냉장고 B',
-    sub: '오른쪽 문 (소캔 · 국산 · 소주)',
-    zones: ['🍶 주류 냉장고 B', '📦 기타 등록 주류'],
+  A_BOTTOM: {
+    label: '🍺 A 하단',
+    sub: '왼쪽 5~7단 (순하리 · 인기)',
+    zones: ['🍺 A 하단 (5~7단)'],
+  },
+  B_TOP: {
+    label: '🍶 B 상단',
+    sub: '오른쪽 1~3단 (소캔 · 국산캔)',
+    zones: ['🍶 B 상단 (1~3단)'],
+  },
+  B_BOTTOM: {
+    label: '🍶 B 하단',
+    sub: '오른쪽 4~7단 (소주 · 피쳐)',
+    zones: ['🍶 B 하단 (4~7단)', '📦 기타 등록 주류'],
   },
 } as const;
 
-// 매장 실사진 5장 기준 주류 냉장고 A(왼쪽 문 7단) · B(오른쪽 문 7단) 진열 순서
-export const DEFAULT_LIQUOR_CHECKLIST_ENTRIES: [string, LiquorChecklistEntry][] = [
-  // === 1. 주류 냉장고 A (왼쪽 문 · 1단 ~ 7단) ===
-  // 1단
-  ['8809556110001', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '1단' }], // 제주위트에일캔-500ML
-  ['4902335060215', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '1단' }], // 블루문캔-500ml
-  ['6922384911137', { targetStock: 6, minOrderQty: 12, zone: '🍺 주류 냉장고 A', subLabel: '1단' }], // 하얼빈캔맥주-500ml
-  ['8809556112258', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '1단' }], // 제주)곰표밀맥주캔-500ml
-  ['8809363881286', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '1단' }], // 대표밀맥주캔-500ml
-  // 2단
-  ['4891032840421', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '2단' }], // 산미구엘페일펠젠캔-500ML
-  ['8410793336125', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '2단' }], // 이네딧담캔-500ml
-  ['8801021213217', { targetStock: 10, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '2단' }], // 오비]버드와이저(대캔)500ml
-  ['8801021229423', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '2단' }], // 버드와이저0.0캔-500ml
-  ['8801100133818', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '2단' }], // 톡소다자두캔5%-500ml
-  // 3단
-  ['8594404115115', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '3단' }], // 필스너우르켈500캔
-  ['8801030951582', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '3단' }], // 레몬진7.0캔-500ml
-  ['8801022915677', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '3단' }], // 순하리상그리아진7.0캔-500ml
-  ['8801022026083', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '3단' }], // 자몽진9.0캔-500ml
-  ['8801022915684', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '3단' }], // 롯데주류]순하리유자진캔500ml(4.5)
-  ['8410793286123', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '3단' }], // 에스트렐라담바르셀로나캔500ml
-  // 4단
-  ['8934822470135', { targetStock: 10, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '4단' }], // 하이네켄]하이네켄(대캔)500ml
-  ['8712000057190', { targetStock: 7, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '4단' }], // 하이네켄실버캔-500ml
-  ['4901777153325', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '4단' }], // 산토리캔-500ml
-  ['8593868006847', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '4단' }], // 신)밀러캔-500ml
-  ['6901035607230', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '4단' }], // 칭타오퓨어생캔-500ml
-  ['6901035603232', { targetStock: 10, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '4단' }], // 비어케이]칭타오(대캔)500ml
-  // 5단
-  ['8594404008042', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '5단' }], // 코젤다크캔500ml
-  ['8888017200215', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '5단' }], // 타이거포멜로캔-500ml
-  ['8934822520137', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '5단', displayName: '신)타이거라들러레몬캔-500ml' }], // 신)타이거라들러레몬캔-500ml
-  ['8809311399818', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '5단' }], // H)타이거캔-500ml
-  ['4066600292821', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '5단' }], // 파울라너바이스캔-500ml
-  ['4066600211822', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '5단' }], // 파울라너뮌헨라거캔-500ml
-  // 6단
-  ['5740700987502', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '6단' }], // 써머스비애플캔4.5%-500ml
-  ['4962656135016', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '6단' }], // 오리온더드래프트캔-500ml
-  ['8809311399184', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '6단' }], // 에델바이스캔-500ml
-  ['3080216031811', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '6단' }], // 1664블랑캔-500ml
-  // 7단
-  ['8801119197054', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '7단', displayName: '국산)기린이치방캔5%-500ml' }], // 기린이치방500캔
-  ['4901004039026', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '7단' }], // 아사히스타일프리캔-500ml
-  ['4901004058379', { targetStock: 10, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '7단' }], // 아사히생캔-485ml
-  ['4901004006813', { targetStock: 10, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '7단', displayName: '아사히캔슈퍼드라이-500ml' }], // 아사히캔슈퍼드라이-500ml
-  ['4901880211431', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '7단' }], // 삿포로생맥주70캔-500ml
-  ['4901880851446', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '7단' }], // 삿포로맥주(캔)-500ml
-  ['5000213030622', { targetStock: 8, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '7단' }], // 기네스스타우드캔-440ml
-  ['8801027884961', { targetStock: 6, minOrderQty: 24, zone: '🍺 주류 냉장고 A', subLabel: '7단' }], // 기네스논알콜캔-440ml
+type LiquorGroupKey = keyof typeof LIQUOR_GROUPS;
 
-  // === 2. 주류 냉장고 B (오른쪽 문 · 1단 ~ 7단) ===
-  // 1단 (소캔 · 하이볼)
-  ['8934822470111', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '1단' }], // 신)하이네켄(캔)-330ml
-  ['5010278103735', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '1단' }], // 짐빔하이볼레몬캔350ml
-  ['5010278105746', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '1단' }], // 짐빔하이볼진저캔-350ml
-  ['5010278103759', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '1단' }], // 짐빔하이볼자몽캔350ml
-  ['4901004006714', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '1단' }], // 아사히캔슈퍼드라이-350ml
-  ['4901004061690', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '1단' }], // 아사히생쇼쿠사이캔-340ml
-  ['4904230075905', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '1단' }], // 아사히레몬하이볼캔-350ml
-  // 2단 (국산 소캔 · 호로요이)
-  ['8801119834409', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '2단' }], // 하이트캔맥주-355ml
-  ['8801119740014', { targetStock: 10, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '2단' }], // 진로]테라(소캔)355ml
-  ['8801858011017', { targetStock: 7, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '2단' }], // 오비]카스(소캔)355ml
-  ['8801119241412', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '2단' }], // 필라이트후레쉬캔355ML
-  ['6901035605274', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '2단' }], // 칭타오캔330ml
-  ['4901777196698', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '2단' }], // 호로요이피치-350ml
-  ['4901777251977', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '2단' }], // 호로요이화이트샤워-350ml
-  // 3단 (국산 대캔)
-  ['8801119834201', { targetStock: 10, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '3단' }], // 하이트캔맥주-500ml
-  ['8801119740113', { targetStock: 12, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '3단' }], // 진로]테라(대캔)500ml
-  ['8801858042769', { targetStock: 10, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '3단' }], // 오비]카스라이트(대캔)500ml
-  ['8801119381019', { targetStock: 10, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '3단' }], // 진로]켈리(대캔)500ml
-  ['8801022915271', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '3단', displayName: '클라크러시캔-470ml' }], // 클라크러시캔-470ml
-  ['8801858011024', { targetStock: 12, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '3단' }], // 오비]카스(대캔)500ml
-  ['8801030998075', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '3단', displayName: '클라우드캔500ml' }], // 클라우드캔500ml
-  // 4단 (청하 · 복분자 · 칼스버그)
-  ['8801030995470', { targetStock: 6, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '4단' }], // 신)청하-300ml(지)
-  ['8801030951483', { targetStock: 6, minOrderQty: 12, zone: '🍶 주류 냉장고 B', subLabel: '4단' }], // 별빛청하-295ml
-  ['8801048232000', { targetStock: 6, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '4단', displayName: '진로복분자-300ml' }], // 진로복분자-300ml
-  ['5740700992896', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '4단' }], // 칼스버그500캔
-  ['8690582702403', { targetStock: 8, minOrderQty: 24, zone: '🍶 주류 냉장고 B', subLabel: '4단' }], // 칼스버그루나호핑캔-500ml
-  // 5단 (진로 · 새로 · 과일소주 · 바나나막걸리)
-  ['8801048101023', { targetStock: 10, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '5단' }], // 진로]뉴트로이즈백(병)360ml
-  ['8801048121007', { targetStock: 8, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '5단' }], // 진로골드제로15.5-360ml
-  ['8801100130473', { targetStock: 8, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '5단' }], // 좋은데이깔라만시12.5-360ml
-  ['8801022023679', { targetStock: 8, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '5단', displayName: '새로살구-360ml' }], // 새로살구-360ml
-  ['8801152136676', { targetStock: 10, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '5단' }], // 새로15.7%-360ml
-  ['8801022025277', { targetStock: 8, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '5단', displayName: '새로다래-360ml' }], // 새로다래-360ml
-  ['8802521894760', { targetStock: 6, minOrderQty: 12, zone: '🍶 주류 냉장고 B', subLabel: '5단' }], // 국순당)쌀바나나막걸리-750ml
-  // 6단 (페트 소주 + 병 소주)
-  ['8801100149727', { targetStock: 10, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '6단' }], // 좋은데이패트15.7%-360ml
-  ['8801100159733', { targetStock: 10, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '6단' }], // 무학]좋은데이(패트)640ml
-  ['8801048101115', { targetStock: 10, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '6단' }], // 진로패트640ml
-  ['8801137140537', { targetStock: 10, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '6단' }], // 대선패트15.9%-640ML
-  ['8801048941025', { targetStock: 10, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '6단', displayName: '신)참이슬클20.1-360ml (빨강)' }], // 참이슬 오리지널
-  ['8801048951017', { targetStock: 12, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '6단' }], // 진로]참이슬후레쉬(병)360ml
-  ['8801137520018', { targetStock: 10, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '6단' }], // 대선]대선소주(병)360ml
-  ['8801100129378', { targetStock: 10, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '6단' }], // 무학]좋은데이(병)360ml
-  ['8801137510019', { targetStock: 10, minOrderQty: 20, zone: '🍶 주류 냉장고 B', subLabel: '6단' }], // 시원소주지18%-360ml
-  // 7단 (피쳐 · 막걸리)
-  ['8801119730015', { targetStock: 3, minOrderQty: 6, zone: '🍶 주류 냉장고 B', subLabel: '7단(바닥)' }], // 진로]테라(피쳐)1.6L
-  ['8801022023181', { targetStock: 3, minOrderQty: 6, zone: '🍶 주류 냉장고 B', subLabel: '7단(바닥)', displayName: '클라크러시패트-1.6L' }], // 클라크러시패트-1.6L
-  ['8802521122221', { targetStock: 6, minOrderQty: 12, zone: '🍶 주류 냉장고 B', subLabel: '7단(바닥)' }], // 국순당쌀막걸리750pet
-  ['8801147120703', { targetStock: 6, minOrderQty: 12, zone: '🍶 주류 냉장고 B', subLabel: '7단(바닥)' }], // 순희막걸리750PET
+// 최종 확정 워크인 쿨러 배치표 기준 (A문 1~7단 · B문 1~7단, 기간당 판매량 기반 목표 수량)
+export const DEFAULT_LIQUOR_CHECKLIST_ENTRIES: [string, LiquorChecklistEntry][] = [
+  // ======================== 🍺 A 상단 (왼쪽 문 1단 ~ 4단) ========================
+  // A-1단 (할인X 프리미엄 7종)
+  ['4901004058379', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 아사히생캔-485ml
+  ['4962656135016', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 오리온더드래프트캔-500ml
+  ['4901777153325', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 산토리캔-500ml
+  ['050213085',     { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X', displayName: '기네스캔-440ml' }], // 기네스캔440ML
+  ['0796030624964', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 빅웨이브골든에일캔-473ml
+  ['8410793336125', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 이네딧담캔-500ml
+  ['8690582702403', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '1단 · 할인X' }], // 칼스버그루나호핑캔-500ml
+
+  // A-2단 (골든존 · 과일/RTD/소진품 + 버드와이저·기네스스타우트)
+  ['8801100133818', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 톡소다자두캔5%-500ml
+  ['8801100133849', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 톡소다애플시나몬캔-5%-500ml
+  ['8801119198013', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 효케츠복숭아캔-500ml
+  ['8801119198075', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 효케츠레몬캔-500ml
+  ['5740700987502', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 써머스비애플캔4.5%-500ml
+  ['5740700985973', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 써머스비망고라임캔-500ml
+  ['4054500121099', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 트롤브루자몽캔-500ml
+  ['8809799890210', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 빽라거캔-500ml
+  ['8801021213217', { targetStock: 10, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 오비]버드와이저(대캔)500ml
+  ['5000213030622', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '2단' }], // 기네스스타우드캔-440ml
+
+  // A-3단 (골든존 · 수입 + 아사히 + 제로존)
+  ['8423453916568', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 쿼트캔-500ml
+  ['6949352256632', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 설화캔-500ml
+  ['8410793286123', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 에스트렐라담바르셀로나캔500ml
+  ['5035766064442', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 비라모레띠캔-440ml
+  ['6922384911137', { targetStock: 4, minOrderQty: 12, zone: '🍺 A 상단 (1~4단)', subLabel: '3단' }], // 하얼빈캔맥주-500ml
+  ['4901004006813', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 아사히', displayName: '아사히캔슈퍼드라이-500ml' }],
+  ['4901004039026', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 제로존' }], // 아사히스타일프리캔-500ml
+  ['8801021229423', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 제로존' }], // 버드와이저0.0캔-500ml
+  ['8801027884961', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '3단 · 제로존' }], // 기네스논알콜캔-440ml
+
+  // A-4단 (골든존 · 밀맥주/제주)
+  ['4066600292821', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 파울라너바이스캔-500ml
+  ['4066600211822', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 파울라너뮌헨라거캔-500ml
+  ['4902335060215', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 블루문캔-500ml
+  ['8809311399184', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 에델바이스캔-500ml
+  ['8593868006847', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 신)밀러캔-500ml
+  ['8809556110223', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 제주' }], // 제주펠롱에일캔-500ml
+  ['8809556110001', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 제주' }], // 제주위트에일캔-500ML
+  ['8809707320167', { targetStock: 4, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단' }], // 서울숲라거캔-500ml
+  ['8809556112258', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 밀맥' }], // 제주)곰표밀맥주캔-500ml
+  ['8809363881286', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 상단 (1~4단)', subLabel: '4단 · 밀맥' }], // 대표밀맥주캔-500ml
+
+  // ======================== 🍺 A 하단 (왼쪽 문 5단 ~ 7단) ========================
+  // A-5단 (코젤 · 순하리 5종 · 칭타오퓨어 · 삿포로 2종)
+  ['8594404008042', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단' }], // 코젤다크캔500ml
+  ['8801022918906', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리 (유앤미)', vendor: 'younme', displayName: '순하리청레몬진캔-500ml (유앤미)' }],
+  ['8801030951582', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 레몬진7.0캔-500ml
+  ['8801022915684', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 롯데주류]순하리유자진캔500ml(4.5)
+  ['8801022915677', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 순하리상그리아진7.0캔-500ml
+  ['8801022026083', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 순하리' }], // 자몽진9.0캔-500ml
+  ['6901035607230', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단' }], // 칭타오퓨어생캔-500ml
+  ['4901880211431', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 삿포로' }], // 삿포로생맥주70캔-500ml
+  ['4901880851446', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '5단 · 삿포로' }], // 삿포로맥주(캔)-500ml
+
+  // A-6단 (상위권 고마진)
+  ['8712000057190', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단' }], // 하이네켄실버캔-500ml
+  ['8934822520137', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단 · 타이거', displayName: '신)타이거라들러레몬캔-500ml' }],
+  ['8809311399818', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단 · 타이거' }], // H)타이거캔-500ml
+  ['4891032840421', { targetStock: 10, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단' }], // 산미구엘페일펠젠캔-500ML
+  ['6901035603232', { targetStock: 10, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단' }], // 비어케이]칭타오(대캔)500ml
+  ['8594404115115', { targetStock: 6, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '6단' }], // 필스너우르켈500캔
+
+  // A-7단 (초인기 · 저마진)
+  ['8934822470135', { targetStock: 12, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '7단 · 초인기' }], // 하이네켄]하이네켄(대캔)500ml
+  ['8801021214320', { targetStock: 10, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '7단 · 초인기', displayName: '오비]호가든500ml' }],
+  ['3080216031811', { targetStock: 8, minOrderQty: 24, zone: '🍺 A 하단 (5~7단)', subLabel: '7단' }], // 1664블랑캔-500ml
+  ['8801021223124', { targetStock: 6, minOrderQty: 12, zone: '🍺 A 하단 (5~7단)', subLabel: '7단', displayName: '오비]스텔라아르투아500ml' }],
+
+  // ======================== 🍶 B 상단 (오른쪽 문 1단 ~ 3단) ========================
+  // B-1단 (소캔 · 인기)
+  ['8934822470111', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔' }], // 신)하이네켄(캔)-330ml
+  ['5010278103735', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 짐빔' }], // 짐빔하이볼레몬캔350ml
+  ['4901777196698', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 호로요이' }], // 호로요이피치-350ml
+  ['4901777251977', { targetStock: 8, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 호로요이' }], // 호로요이화이트샤워-350ml
+  ['4901004006714', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 아사히' }], // 아사히캔슈퍼드라이-350ml
+  ['4901004057044', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 아사히', displayName: '아사히생맥주캔-340ml' }],
+  ['8801119740014', { targetStock: 8, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔' }], // 진로]테라(소캔)355ml
+  ['8801858011017', { targetStock: 10, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '1단 · 소캔' }], // 오비]카스(소캔)355ml
+
+  // B-2단 (소캔 · 하이볼)
+  ['8801079411108', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 경주법주원컵-200ml
+  ['5010278105746', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼진저캔-350ml
+  ['5010278103759', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 짐빔' }], // 짐빔하이볼자몽캔350ml
+  ['6901035605274', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 칭타오캔330ml
+  ['4904230075882', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히', displayName: '아사히클리어오리지널(하이볼)-350ml' }],
+  ['4901004061690', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히' }], // 아사히생쇼쿠사이캔-340ml
+  ['4904230075905', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 아사히', displayName: '아사히클리어레몬(하이볼)-350ml' }],
+  ['8801119026019', { targetStock: 4, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 이슬톡톡파인애플355ml
+  ['8801021106878', { targetStock: 8, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 오비라거캔-355ml
+  ['8801119834409', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '2단 · 소캔' }], // 하이트캔맥주-355ml
+
+  // B-3단 (국산 대캔 + 카스 0.0)
+  ['8801858048853', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 제로연결', displayName: '카스 0.0 논알콜캔-500ml' }],
+  ['8801858042769', { targetStock: 10, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 오비]카스라이트(대캔)500ml
+  ['8801858011024', { targetStock: 12, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 오비]카스(대캔)500ml
+  ['8801119381019', { targetStock: 8, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 진로]켈리(대캔)500ml
+  ['8801030998075', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔', displayName: '클라우드캔-500ml' }],
+  ['8801119834201', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 하이트캔맥주-500ml
+  ['8801119773418', { targetStock: 6, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 테라라이트캔-453ml
+  ['8801119740113', { targetStock: 12, minOrderQty: 24, zone: '🍶 B 상단 (1~3단)', subLabel: '3단 · 국산캔' }], // 진로]테라(대캔)500ml
+
+  // ======================== 🍶 B 하단 (오른쪽 문 4단 ~ 7단) ========================
+  // B-4단 (과일소주 · 청하)
+  ['8801030949060', { targetStock: 4, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 청하' }], // 별빛청하로제-295ml
+  ['8801030995470', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 청하' }], // 신)청하-300ml(지)
+  ['8801137510019', { targetStock: 6, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 소주' }], // 시원소주지18%-360ml
+  ['8801048121007', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 소주' }], // 진로골드제로15.5-360ml
+  ['8801100130473', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 과일소주' }], // 좋은데이깔라만시12.5-360ml
+  ['8801100133498', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 소주', displayName: '부산갈매기 소주-360ml' }],
+  ['8801100129422', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 과일소주' }], // 톡소다블루베리5%-360ml
+  ['8801022916698', { targetStock: 6, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 새로' }], // 새로오미자-360ml
+  ['8801022025277', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 새로', displayName: '새로다래-360ml' }],
+  ['8801022023679', { targetStock: 4, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '4단 · 새로', displayName: '새로살구-360ml' }],
+
+  // B-5단 (메인 병소주)
+  ['8801030951483', { targetStock: 6, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 별빛청하-295ml
+  ['8801048101023', { targetStock: 10, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 진로]뉴트로이즈백(병)360ml
+  ['8801100129378', { targetStock: 10, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 무학]좋은데이(병)360ml
+  ['8801152136676', { targetStock: 8, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 새로15.7%-360ml
+  ['8801152135235', { targetStock: 6, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주', displayName: '롯데]처음처럼(병)360ml' }],
+  ['8801137520018', { targetStock: 10, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 대선]대선소주(병)360ml
+  ['8801048941025', { targetStock: 6, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주', displayName: '신)참이슬클20.1-360ml (빨강)' }],
+  ['8801048951017', { targetStock: 12, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '5단 · 병소주' }], // 진로]참이슬후레쉬(병)360ml
+
+  // B-6단 (페트 소주 · 막걸리 4종)
+  ['8801100149727', { targetStock: 6, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 좋은데이패트15.7%-360ml
+  ['8801100159733', { targetStock: 8, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 무학]좋은데이(패트)640ml
+  ['8801048101115', { targetStock: 10, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 진로패트640ml
+  ['8801137140537', { targetStock: 10, minOrderQty: 20, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 페트' }], // 대선패트15.9%-640ML
+  ['8802521894760', { targetStock: 4, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당)쌀바나나막걸리-750ml
+  ['8802521122221', { targetStock: 4, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 국순당쌀막걸리750pet
+  ['8801147120703', { targetStock: 4, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 순희막걸리750PET
+  ['8809022381010', { targetStock: 6, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '6단 · 막걸리' }], // 생탁막걸리750ml
+
+  // B-7단 (피쳐 바닥)
+  ['8801022023181', { targetStock: 2, minOrderQty: 6, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '클라크러시패트-1.6L' }],
+  ['8801119381217', { targetStock: 3, minOrderQty: 12, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '하이트]켈리피쳐-1L' }],
+  ['8801119773814', { targetStock: 3, minOrderQty: 6, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '테라라이트패트-1.6L' }],
+  ['8801119730015', { targetStock: 3, minOrderQty: 6, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐' }], // 진로]테라(피쳐)1.6L
+  ['8801858133337', { targetStock: 3, minOrderQty: 6, zone: '🍶 B 하단 (4~7단)', subLabel: '7단 · 피쳐', displayName: '카스큐팩-1.6L' }],
 ];
 
 export const DEFAULT_LIQUOR_CHECKLIST_BARCODES: Record<string, LiquorChecklistEntry> = Object.fromEntries(
   DEFAULT_LIQUOR_CHECKLIST_ENTRIES
 );
 
-export const LIQUOR_DRAFT_STORAGE_KEY = 'albagom_liquor_draft_v1';
+export const LIQUOR_DRAFT_STORAGE_KEY = 'albagom_liquor_draft_v2';
 
 const getTodayKstDateKey = () =>
   new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
@@ -185,7 +237,7 @@ export interface SubmittedLiquorItem {
   stockCount: number;
   targetStock: number;
   minOrderQty: number;
-  vendor: 'spchain';
+  vendor: 'spchain' | 'younme';
   category: string;
 }
 
@@ -197,57 +249,6 @@ interface LiquorChecklistPanelProps {
   onRemoveAuditBarcodes?: (barcodes: string[]) => void;
   onFirstCheck?: () => void;
 }
-
-const buildLiquorButtons = (target: number): { label: string; value: number }[] => {
-  if (target >= 10) {
-    const q1 = Math.max(1, Math.round(target * 0.3));
-    const q2 = Math.max(q1 + 1, Math.round(target * 0.6));
-    return [
-      { label: '0개', value: 0 },
-      { label: `${q1}개`, value: q1 },
-      { label: `${q2}개`, value: q2 },
-      { label: `${target}개+(충분)`, value: target },
-    ];
-  }
-  if (target >= 6) {
-    const step = Math.max(1, Math.round(target / 4));
-    return [
-      { label: '0개', value: 0 },
-      { label: `${step}개`, value: step },
-      { label: `${step * 2}개`, value: step * 2 },
-      { label: `${step * 3}개`, value: step * 3 },
-      { label: `${target}개+(충분)`, value: target },
-    ];
-  }
-  if (target >= 4) {
-    return [
-      { label: '0개', value: 0 },
-      { label: '1개', value: 1 },
-      { label: '2개', value: 2 },
-      { label: `${target - 1}개`, value: target - 1 },
-      { label: `${target}개+(충분)`, value: target },
-    ];
-  }
-  if (target === 3) {
-    return [
-      { label: '0개', value: 0 },
-      { label: '1개', value: 1 },
-      { label: '2개', value: 2 },
-      { label: '3개+(충분)', value: 3 },
-    ];
-  }
-  if (target === 2) {
-    return [
-      { label: '0개(품절)', value: 0 },
-      { label: '1개', value: 1 },
-      { label: '2개+(충분)', value: 2 },
-    ];
-  }
-  return [
-    { label: '0개(품절)', value: 0 },
-    { label: '1개+(충분)', value: 1 },
-  ];
-};
 
 const LiquorThumbnail: React.FC<{ barcode: string; name: string; onPreview: (url: string, name: string) => void }> = ({
   barcode,
@@ -291,10 +292,13 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
   onRemoveAuditBarcodes,
   onFirstCheck,
 }) => {
-  const [activeGroup, setActiveGroup] = useState<'FRIDGE_A' | 'FRIDGE_B'>('FRIDGE_A');
+  const [activeGroup, setActiveGroup] = useState<LiquorGroupKey>('A_TOP');
+  const [showUncheckedOnly, setShowUncheckedOnly] = useState(false);
   const [openZones, setOpenZones] = useState<Record<string, boolean>>({
-    '🍺 주류 냉장고 A': true,
-    '🍶 주류 냉장고 B': true,
+    '🍺 A 상단 (1~4단)': true,
+    '🍺 A 하단 (5~7단)': true,
+    '🍶 B 상단 (1~3단)': true,
+    '🍶 B 하단 (4~7단)': true,
     '📦 기타 등록 주류': false,
   });
   const [previewImg, setPreviewImg] = useState<{ url: string; name: string } | null>(null);
@@ -327,33 +331,32 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
       minOrderQty: number;
       zone: string;
       subLabel?: string;
-      buttons: { label: string; value: number }[];
+      vendor: 'spchain' | 'younme';
     }[] = [];
 
     DEFAULT_LIQUOR_CHECKLIST_ENTRIES.forEach(([barcode, cfg]) => {
       const p = prodMap.get(barcode);
       const isReviewed = Boolean(p && (p.reviewStatus || p.updatedAt));
-      const target =
-        isReviewed && p ? Math.max(1, p.targetStock) : cfg.targetStock;
+      const target = isReviewed && p ? Math.max(1, p.targetStock) : cfg.targetStock;
       const minQty = Math.max(1, p?.minOrderQty || cfg.minOrderQty || 1);
       const name = cfg.displayName || p?.name || barcode;
-      const buttons = cfg.buttons || buildLiquorButtons(target);
-      list.push({ barcode, name, targetStock: target, minOrderQty: minQty, zone: cfg.zone, subLabel: cfg.subLabel, buttons });
+      const vendor: 'spchain' | 'younme' = cfg.vendor || (p?.vendor === 'younme' ? 'younme' : 'spchain');
+      list.push({ barcode, name, targetStock: target, minOrderQty: minQty, zone: cfg.zone, subLabel: cfg.subLabel, vendor });
     });
 
-    // 마스터 DB의 나머지 주류(쌀국수 오분류 제외)도 누락 없이 기타 등록 주류로 표시
+    // 마스터 DB의 나머지 주류(양주·와인·화요·원소주 등, 쌀국수 오분류 제외)도 누락 없이 기타 등록 주류로 표시
     products.forEach((p) => {
       const isLiquor = p.vendor === 'spchain' || String(p.category || '').includes('주류');
       if (!isLiquor || p.name.includes('쌀국수') || p.name === 'Unknown' || p.name === 'Set') return;
       if (DEFAULT_LIQUOR_CHECKLIST_BARCODES[p.barcode]) return;
-      const target = Math.max(1, p.targetStock || 6);
+      const target = Math.max(1, p.targetStock || 4);
       list.push({
         barcode: p.barcode,
         name: p.name,
         targetStock: target,
         minOrderQty: Math.max(1, p.minOrderQty || 1),
         zone: '📦 기타 등록 주류',
-        buttons: buildLiquorButtons(target),
+        vendor: p.vendor === 'younme' ? 'younme' : 'spchain',
       });
     });
 
@@ -383,7 +386,7 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
           stockCount: stock,
           targetStock: it.targetStock,
           minOrderQty: it.minOrderQty,
-          vendor: 'spchain',
+          vendor: it.vendor,
           category: '주류',
         });
       }
@@ -493,34 +496,29 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
     onRemoveAuditBarcodes?.(barcodesToRemove);
   };
 
-  const handleAdjustStock = (barcode: string, targetStock: number, delta: number) => {
-    soundManager.playScanSuccess();
-    onFirstCheck?.();
-    isDirtyRef.current = true;
-    const current = latestStocksRef.current[barcode];
-    const base = current !== undefined && current !== null ? current : targetStock;
-    const next = { ...latestStocksRef.current, [barcode]: Math.max(0, base + delta) };
-    setSelectedStocks(next);
-    dirtyCountRef.current += 1;
-    if (dirtyCountRef.current >= 10) {
-      writeLiquorDraft(next);
-      flushAutoSaveToCloud(next);
-    }
-  };
-
   const toggleZone = (zone: string) => {
     flushAutoSaveToCloud();
     setOpenZones((prev) => ({ ...prev, [zone]: !prev[zone] }));
   };
 
-  const handleSwitchGroup = (nextGroup: 'FRIDGE_A' | 'FRIDGE_B') => {
+  const handleSwitchGroup = (nextGroup: LiquorGroupKey) => {
     flushAutoSaveToCloud();
     setActiveGroup(nextGroup);
   };
 
-  const checkedCount = useMemo(
-    () => checklistItems.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null).length,
+  const checkedItems = useMemo(
+    () => checklistItems.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null),
     [checklistItems, selectedStocks]
+  );
+
+  const orderItems = useMemo(
+    () => checkedItems.filter((it) => (selectedStocks[it.barcode] ?? it.targetStock) < it.targetStock),
+    [checkedItems, selectedStocks]
+  );
+
+  const sufficientItems = useMemo(
+    () => checkedItems.filter((it) => (selectedStocks[it.barcode] ?? 0) >= it.targetStock),
+    [checkedItems, selectedStocks]
   );
 
   const groupStats = useMemo(() => {
@@ -535,8 +533,10 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
       return { total, checked };
     };
     return {
-      FRIDGE_A: calc(LIQUOR_GROUPS.FRIDGE_A.zones),
-      FRIDGE_B: calc(LIQUOR_GROUPS.FRIDGE_B.zones),
+      A_TOP: calc(LIQUOR_GROUPS.A_TOP.zones),
+      A_BOTTOM: calc(LIQUOR_GROUPS.A_BOTTOM.zones),
+      B_TOP: calc(LIQUOR_GROUPS.B_TOP.zones),
+      B_BOTTOM: calc(LIQUOR_GROUPS.B_BOTTOM.zones),
     };
   }, [groupedChecklist, selectedStocks]);
 
@@ -545,15 +545,12 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
     return Object.entries(groupedChecklist).filter(([zoneTitle]) => allowed.has(zoneTitle));
   }, [groupedChecklist, activeGroup]);
 
-  const checkedItems = useMemo(
-    () => checklistItems.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null),
-    [checklistItems, selectedStocks]
-  );
+  const activeGroupUncheckedCount = groupStats[activeGroup].total - groupStats[activeGroup].checked;
 
   const handleFinalSubmit = () => {
     const payload = buildPayloadFromStocks(selectedStocks);
     if (payload.length === 0) {
-      alert('체크된 주류 품목이 1개도 없습니다! 먼저 재고 수량을 터치해 주세요.');
+      alert('체크된 주류 품목이 1개도 없습니다! 먼저 발주/충분 버튼을 터치해 주세요.');
       return;
     }
     isDirtyRef.current = false;
@@ -565,20 +562,23 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* 대분류 2탭: 주류 냉장고 A(왼쪽) / 주류 냉장고 B(오른쪽) */}
+      {/* 대분류 4탭 (2x2): A 상단 / A 하단 / B 상단 / B 하단 */}
       <div className="grid grid-cols-2 gap-2 p-1.5 bg-sunken rounded-2xl border border-line">
-        {(['FRIDGE_A', 'FRIDGE_B'] as const).map((groupKey) => {
+        {(['A_TOP', 'A_BOTTOM', 'B_TOP', 'B_BOTTOM'] as const).map((groupKey) => {
           const isActive = activeGroup === groupKey;
           const stat = groupStats[groupKey];
           const grp = LIQUOR_GROUPS[groupKey];
+          const isComplete = stat.total > 0 && stat.checked === stat.total;
           return (
             <button
               key={groupKey}
               type="button"
               onClick={() => handleSwitchGroup(groupKey)}
-              className={`py-2.5 px-3 rounded-xl font-bold text-sm transition-all flex flex-col items-center justify-center gap-0.5 ${
+              className={`py-2.5 px-2.5 rounded-xl font-bold text-sm transition-all flex flex-col items-center justify-center gap-0.5 ${
                 isActive
                   ? 'bg-blue-600 text-white shadow-sm'
+                  : isComplete
+                  ? 'bg-emerald-50/70 text-emerald-800 border border-emerald-200'
                   : 'bg-transparent text-ink-soft hover:text-ink'
               }`}
             >
@@ -586,7 +586,11 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
                 <span>{grp.label}</span>
                 <span
                   className={`text-[11px] px-1.5 py-0.5 rounded-full tabular font-extrabold ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-white text-blue-800 border border-blue-200'
+                    isActive
+                      ? 'bg-white/20 text-white'
+                      : isComplete
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-white text-blue-800 border border-blue-200'
                   }`}
                 >
                   {stat.checked}/{stat.total}
@@ -600,11 +604,39 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
         })}
       </div>
 
+      {/* 필터 바: Go/No-Go 요약 + 미체크만 보기 토글 */}
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-1.5 text-xs font-bold">
+          <span className="px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 tabular">
+            🔴 발주 {orderItems.length}건
+          </span>
+          <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 tabular">
+            ✅ 충분 {sufficientItems.length}건
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowUncheckedOnly((v) => !v)}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${
+            showUncheckedOnly
+              ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+              : 'bg-surface text-ink-soft border-line hover:text-ink'
+          }`}
+        >
+          {showUncheckedOnly ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+          <span>미체크만 ({activeGroupUncheckedCount})</span>
+        </button>
+      </div>
+
       {/* 구역별 아코디언 카드 */}
       <div className="space-y-3">
         {visibleZoneEntries.map(([zoneTitle, items]) => {
           const isOpen = openZones[zoneTitle] ?? true;
           const zChecked = items.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null).length;
+          const displayItems = showUncheckedOnly
+            ? items.filter((it) => selectedStocks[it.barcode] === undefined || selectedStocks[it.barcode] === null)
+            : items;
 
           return (
             <div key={zoneTitle} className="bg-surface border border-line rounded-3xl overflow-hidden shadow-xs">
@@ -643,100 +675,108 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
 
               {isOpen && (
                 <div className="divide-y divide-line">
-                  {items.map((it) => {
-                    const chosen = selectedStocks[it.barcode];
-                    const isChecked = chosen !== undefined && chosen !== null;
+                  {displayItems.length === 0 ? (
+                    <div className="p-6 text-center text-xs font-semibold text-emerald-700 bg-emerald-50/40">
+                      🎉 이 구역은 모든 품목 체크를 완료했습니다!
+                    </div>
+                  ) : (
+                    displayItems.map((it) => {
+                      const chosen = selectedStocks[it.barcode];
+                      const isChecked = chosen !== undefined && chosen !== null;
+                      const isGoOrder = isChecked && chosen < it.targetStock;
+                      const isNoGoSufficient = isChecked && chosen >= it.targetStock;
 
-                    return (
-                      <div
-                        key={it.barcode}
-                        className={`p-3.5 space-y-2.5 transition-colors ${
-                          isChecked ? 'bg-blue-50/35' : 'bg-surface'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          {/* 생필체인 상품 사진 썸네일 */}
-                          <LiquorThumbnail
-                            barcode={it.barcode}
-                            name={it.name}
-                            onPreview={(url, name) => setPreviewImg({ url, name })}
-                          />
+                      return (
+                        <div
+                          key={it.barcode}
+                          className={`p-3.5 space-y-2.5 transition-colors ${
+                            isGoOrder
+                              ? 'bg-red-50/45'
+                              : isNoGoSufficient
+                              ? 'bg-emerald-50/35'
+                              : 'bg-surface'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <LiquorThumbnail
+                              barcode={it.barcode}
+                              name={it.name}
+                              onPreview={(url, name) => setPreviewImg({ url, name })}
+                            />
 
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
-                                {it.subLabel && (
-                                  <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-soft font-semibold mb-1">
-                                    {it.subLabel}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="flex flex-wrap items-center gap-1 mb-1">
+                                    {it.subLabel && (
+                                      <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-soft font-semibold">
+                                        {it.subLabel}
+                                      </span>
+                                    )}
+                                    {it.vendor === 'younme' && (
+                                      <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">
+                                        유앤미
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="font-semibold text-sm text-ink leading-snug break-keep">{it.name}</p>
+                                  <p className="text-[11px] text-ink-faint mt-0.5 tabular">
+                                    기준 {it.targetStock}개 미만 시 발주 (1박스 {it.minOrderQty}입)
+                                  </p>
+                                </div>
+
+                                {isChecked ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleClearItem(it.barcode)}
+                                    className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full shrink-0 border transition-colors ${
+                                      isGoOrder
+                                        ? 'bg-red-100 text-red-700 border-red-300 hover:bg-red-200'
+                                        : 'bg-emerald-100 text-emerald-800 border-emerald-300 hover:bg-red-50 hover:text-red-600 hover:border-red-200'
+                                    }`}
+                                    title="누르면 선택 해제"
+                                  >
+                                    <span>{isGoOrder ? '🔴 발주' : '✅ 충분'}</span>
+                                    <X className="w-3 h-3" />
+                                  </button>
+                                ) : (
+                                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sunken text-ink-faint shrink-0">
+                                    미선택
                                   </span>
                                 )}
-                                <p className="font-semibold text-sm text-ink leading-snug break-keep">{it.name}</p>
                               </div>
-
-                              {isChecked ? (
-                                <button
-                                  type="button"
-                                  onClick={() => handleClearItem(it.barcode)}
-                                  className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full shrink-0 tabular bg-blue-100 text-blue-800 border border-blue-300 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors"
-                                  title="누르면 선택 해제"
-                                >
-                                  <span>현재 {chosen}개</span>
-                                  <X className="w-3 h-3" />
-                                </button>
-                              ) : (
-                                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sunken text-ink-faint shrink-0">
-                                  미선택
-                                </span>
-                              )}
                             </div>
                           </div>
-                        </div>
 
-                        {/* 원터치 수량 버튼 + [-][+] 미세 조절 */}
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {it.buttons.map((btn) => {
-                            const isSelected = isChecked && chosen === btn.value;
-                            return (
-                              <button
-                                key={btn.label}
-                                type="button"
-                                onClick={() => handleSelectStock(it.barcode, btn.value)}
-                                className={`flex-1 min-w-[58px] h-10 px-2 rounded-xl text-xs font-bold border transition-all tabular ${
-                                  isSelected
-                                    ? 'bg-blue-600 text-white border-blue-600 shadow-sm ring-2 ring-blue-300'
-                                    : 'bg-canvas hover:bg-sunken text-ink border-line'
-                                }`}
-                              >
-                                {btn.label}
-                              </button>
-                            );
-                          })}
-
-                          <div className="inline-flex items-center border border-line rounded-xl bg-canvas overflow-hidden h-10 shrink-0">
+                          {/* 목표 수량 기반 Go / No-Go 원터치 2버튼 */}
+                          <div className="grid grid-cols-2 gap-2">
                             <button
                               type="button"
-                              onClick={() => handleAdjustStock(it.barcode, it.targetStock, -1)}
-                              className="w-8 h-full flex items-center justify-center text-ink-soft hover:bg-sunken"
-                              aria-label="재고 1 감소"
+                              onClick={() => handleSelectStock(it.barcode, 0)}
+                              className={`h-11 px-3 rounded-xl text-xs font-extrabold border transition-all tabular ${
+                                isGoOrder
+                                  ? 'bg-red-600 text-white border-red-600 shadow-sm ring-2 ring-red-300'
+                                  : 'bg-canvas hover:bg-red-50 text-red-700 border-red-200'
+                              }`}
                             >
-                              <Minus className="w-3.5 h-3.5" />
+                              🔴 발주 ({it.targetStock}개 미만)
                             </button>
-                            <span className="w-8 text-center text-xs font-bold tabular text-ink">
-                              {isChecked ? chosen : '-'}
-                            </span>
                             <button
                               type="button"
-                              onClick={() => handleAdjustStock(it.barcode, it.targetStock, 1)}
-                              className="w-8 h-full flex items-center justify-center text-ink-soft hover:bg-sunken"
-                              aria-label="재고 1 증가"
+                              onClick={() => handleSelectStock(it.barcode, it.targetStock)}
+                              className={`h-11 px-3 rounded-xl text-xs font-extrabold border transition-all tabular ${
+                                isNoGoSufficient
+                                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm ring-2 ring-emerald-300'
+                                  : 'bg-canvas hover:bg-emerald-50 text-emerald-700 border-emerald-200'
+                              }`}
                             >
-                              <Plus className="w-3.5 h-3.5" />
+                              ✅ 충분 ({it.targetStock}개 이상)
                             </button>
                           </div>
                         </div>
-                      </div>
-                    );
-                  })}
+                      );
+                    })
+                  )}
                 </div>
               )}
             </div>
@@ -751,7 +791,9 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
         className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 transition-all"
       >
         <Check className="w-5 h-5" />
-        <span>📋 찍은 주류 수량 최종 확인하기 ({checkedCount}/{checklistItems.length})</span>
+        <span>
+          📋 주류 체크 최종 확인 (발주 {orderItems.length} · 완료 {checkedItems.length}/{checklistItems.length})
+        </span>
       </button>
 
       {/* 상품 사진 확대 미리보기 모달 */}
@@ -787,9 +829,9 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
           <div className="bg-surface rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl animate-rise overflow-hidden">
             <div className="p-5 border-b border-line flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-extrabold text-ink">📋 주류 재고 최종 확인</h3>
+                <h3 className="text-lg font-extrabold text-ink">📋 주류 발주 최종 확인</h3>
                 <p className="text-xs text-ink-soft mt-0.5">
-                  입력한 현재 재고 수량이 맞는지 한 번 더 확인해 주세요.
+                  발주 요청 {orderItems.length}종 · 충분 {sufficientItems.length}종 (총 {checkedItems.length}종 체크)
                 </p>
               </div>
               <button
@@ -801,47 +843,58 @@ export const LiquorChecklistPanel: React.FC<LiquorChecklistPanelProps> = ({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-3">
-              <h4 className="text-xs font-extrabold text-ink-soft px-1">
-                ✅ 내가 입력한 주류 재고 ({checkedItems.length}개 확인됨)
-              </h4>
-              <div className="divide-y divide-line border border-line rounded-2xl overflow-hidden bg-canvas">
-                {checkedItems.map((it) => {
-                  const stock = selectedStocks[it.barcode]!;
-                  const isShort = stock < it.targetStock;
-                  return (
-                    <div key={it.barcode} className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-ink truncate">{it.name}</p>
-                        <p className="text-[11px] text-ink-faint">
-                          {it.zone} {it.subLabel || ''} · {isShort ? '🔴 부족' : '🟢 충분'}
-                        </p>
-                      </div>
-                      <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 tabular shrink-0">
-                        {stock}개
-                      </span>
+            <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              {checkedItems.length === 0 ? (
+                <div className="py-10 text-center text-sm text-ink-soft">
+                  체크된 주류 품목이 없습니다.
+                </div>
+              ) : (
+                <>
+                  {orderItems.length > 0 && (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-extrabold text-red-700 px-1">
+                        🔴 발주 요청 ({orderItems.length}종 · 각 1박스)
+                      </p>
+                      {orderItems.map((it) => (
+                        <div
+                          key={it.barcode}
+                          className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-red-50/70 border border-red-200"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-ink truncate">{it.name}</p>
+                            <p className="text-[10px] text-ink-soft">
+                              {it.subLabel || it.zone} · 1박스({it.minOrderQty}입)
+                              {it.vendor === 'younme' ? ' · 유앤미' : ''}
+                            </p>
+                          </div>
+                          <span className="text-xs font-extrabold text-red-700 shrink-0">발주 Go</span>
+                        </div>
+                      ))}
                     </div>
-                  );
-                })}
-                {checkedItems.length === 0 && (
-                  <p className="p-4 text-center text-xs text-ink-faint">선택된 주류 품목이 없습니다.</p>
-                )}
-              </div>
+                  )}
+
+                  {sufficientItems.length > 0 && (
+                    <div className="px-3.5 py-3 rounded-xl bg-emerald-50/60 border border-emerald-200 flex items-center justify-between">
+                      <span className="text-xs font-bold text-emerald-800">✅ 재고 충분 (발주 제외)</span>
+                      <span className="text-xs font-extrabold text-emerald-700 tabular">{sufficientItems.length}종</span>
+                    </div>
+                  )}
+                </>
+              )}
             </div>
 
-            <div className="p-4 border-t border-line bg-surface flex gap-2">
+            <div className="p-4 border-t border-line bg-sunken/50 flex gap-2">
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="flex-1 py-3.5 rounded-2xl bg-sunken hover:bg-line text-ink font-bold text-sm"
+                className="flex-1 py-3 rounded-xl border border-line bg-surface font-bold text-sm text-ink-soft"
               >
-                돌아가기
+                다시 확인
               </button>
               <button
                 type="button"
                 onClick={handleFinalSubmit}
-                disabled={checkedItems.length === 0}
-                className="flex-[2] py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-40"
+                className="flex-[2] py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm flex items-center justify-center gap-1.5 shadow-sm"
               >
                 <Send className="w-4 h-4" />
                 <span>실사 목록에 반영하기</span>

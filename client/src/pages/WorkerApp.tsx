@@ -59,6 +59,9 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
   const [chilledUnlockPin, setChilledUnlockPin] = useState<string>('');
   const [chilledUnlockError, setChilledUnlockError] = useState<string>('');
   const [showLiquorScanner, setShowLiquorScanner] = useState<boolean>(false);
+  const [liquorGatePassed, setLiquorGatePassed] = useState<boolean>(false);
+  const [liquorGateInput, setLiquorGateInput] = useState<string>('');
+  const [liquorGateError, setLiquorGateError] = useState<string>('');
 
   const isChilledWindowOpen = isChilledCheckWindowOpen(nowMs);
   const isChilledAllowed = isChilledWindowOpen || chilledAdminBypass;
@@ -116,6 +119,10 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     if (selectedCategory === 'SPCHAIN') {
       onThemeChange?.('blue');
       onTitleChange?.('🍺 주류 발주');
+      // 주류 탭 매 진입 시 창고 보충 진열 확인 + 본인 이름 서명 초기화
+      setLiquorGatePassed(false);
+      setLiquorGateInput('');
+      setLiquorGateError('');
     } else if (selectedCategory === 'CHILLED') {
       onThemeChange?.('blue');
       onTitleChange?.('❄️ 저온 발주');
@@ -403,7 +410,13 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
         });
       });
     } else if (selectedCategory === 'SPCHAIN') {
-      const zoneOrder = ['🍺 주류 냉장고 A', '🍶 주류 냉장고 B', '📦 기타 등록 주류'];
+      const zoneOrder = [
+        '🍺 A 상단 (1~4단)',
+        '🍺 A 하단 (5~7단)',
+        '🍶 B 상단 (1~3단)',
+        '🍶 B 하단 (4~7단)',
+        '📦 기타 등록 주류',
+      ];
       const byZone = new Map<string, typeof itemsToOrder>();
       itemsToOrder.forEach((it) => {
         const z = DEFAULT_LIQUOR_CHECKLIST_BARCODES[it.barcode]?.zone || '📦 기타 등록 주류';
@@ -913,86 +926,160 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
         />
       )}
 
-      {/* 주류(SPCHAIN) 전용 원터치 사진 체크리스트 */}
+      {/* 주류(SPCHAIN) 전용 원터치 사진 체크리스트 — 매 진입 창고 보충 진열 서명 게이트 */}
       {selectedCategory === 'SPCHAIN' && (
         <div className="space-y-4">
-          <LiquorChecklistPanel
-            products={storageService.getProducts()}
-            existingAudits={audits}
-            onFirstCheck={() => {
-              try {
-                const todayKey = getKstDateKey();
-                const notifiedKey = localStorage.getItem('albagom_liquor_start_notified_date');
-                if (notifiedKey !== todayKey) {
-                  localStorage.setItem('albagom_liquor_start_notified_date', todayKey);
-                  sendDiscordNotification(
-                    `🚀 **[발주 시작]** 근무자(${workerName || '근무자'})가 **🍺 주류(생필체인)** 체크를 시작했습니다. (${formatKstDateTime()})`
-                  );
+          {!liquorGatePassed ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const expected = String(workerName || '').trim();
+                const entered = liquorGateInput.trim();
+                if (!entered) {
+                  setLiquorGateError('근무자 본인 이름을 입력해 주세요.');
+                  return;
                 }
-              } catch {}
-            }}
-            onAutoSaveChecklist={(items) => {
-              if (items.length === 0) return;
-              items.forEach((it) => {
-                storageService.saveAudit({
-                  barcode: it.barcode,
-                  productName: it.productName,
-                  stockCount: it.stockCount,
-                  targetStock: it.targetStock,
-                  minOrderQty: it.minOrderQty,
-                  photoUrls: [],
-                  isUnmapped: false,
-                  workerName,
-                  vendor: 'spchain',
-                  category: '주류',
-                });
-              });
-              const updated = storageService.getAudits();
-              setAudits(updated);
-              cloudSyncService.broadcastAudits(updated, 'WORKER');
-            }}
-            onRemoveAuditBarcodes={(barcodes) => {
-              barcodes.forEach((bc) => storageService.deleteAudit(bc));
-              const updated = storageService.getAudits();
-              setAudits(updated);
-              cloudSyncService.broadcastAudits(updated, 'WORKER');
-            }}
-            onSubmitChecklist={(items) => {
-              items.forEach((it) => {
-                storageService.saveAudit({
-                  barcode: it.barcode,
-                  productName: it.productName,
-                  stockCount: it.stockCount,
-                  targetStock: it.targetStock,
-                  minOrderQty: it.minOrderQty,
-                  photoUrls: [],
-                  isUnmapped: false,
-                  workerName,
-                  vendor: 'spchain',
-                  category: '주류',
-                });
-              });
-              const updated = storageService.getAudits();
-              setAudits(updated);
-              cloudSyncService.broadcastAudits(updated, 'WORKER');
-              soundManager.playSaveSuccess();
-              setToastMessage({
-                text: `🍺 주류 재고(${items.length}종) 반영 완료!`,
-                sub: '상단 [🏁 실사 완료 및 점장님 전송]을 눌러 전송해 주세요',
-              });
-              setTimeout(() => setToastMessage(null), 4000);
-            }}
-          />
+                if (expected && entered !== expected) {
+                  setLiquorGateError(`로그인된 근무자 이름(${expected})과 정확히 일치해야 합니다.`);
+                  return;
+                }
+                soundManager.playScanSuccess();
+                setLiquorGateError('');
+                setLiquorGatePassed(true);
+                try {
+                  const todayKey = getKstDateKey();
+                  const notifiedKey = localStorage.getItem('albagom_liquor_start_notified_date');
+                  if (notifiedKey !== todayKey) {
+                    localStorage.setItem('albagom_liquor_start_notified_date', todayKey);
+                    sendDiscordNotification(
+                      `🚀 **[주류 발주 시작 · 창고 보충 진열 확인 완료]** 근무자(${entered})가 창고 보충·앞면 라벨 정면 진열을 확인하고 **🍺 주류** 체크를 시작했습니다. (${formatKstDateTime()})`
+                    );
+                  }
+                } catch {}
+              }}
+              className="bg-surface border border-blue-200 rounded-3xl p-5 shadow-sm space-y-4"
+            >
+              <div className="space-y-2">
+                <span className="inline-block text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                  🍺 주류 발주 전 필수 확인
+                </span>
+                <h2 className="text-lg font-extrabold text-ink leading-snug break-keep">
+                  창고의 주류 재고를 냉장고에 먼저 보충 진열하셨나요?
+                </h2>
+                <p className="text-xs text-ink-soft leading-relaxed break-keep">
+                  창고에 남아있는 주류를 냉장고에 먼저 채워 넣은 뒤 체크해야 중복 발주를 막을 수 있습니다.
+                  진열 시 <strong className="text-ink">상품명 앞면 라벨이 정면에서 잘 보이도록</strong> 맞춰 주세요!
+                </p>
+              </div>
 
-          <button
-            type="button"
-            onClick={() => setShowLiquorScanner((v) => !v)}
-            className="w-full py-3 rounded-2xl bg-surface border border-line text-xs font-bold text-ink-soft hover:text-ink hover:bg-sunken transition-colors"
-          >
-            {showLiquorScanner ? '▲ 보조 바코드 스캐너 접기' : '📷 체크표에 없는 주류 바코드 스캔하기'}
-          </button>
-          {showLiquorScanner && (
-            <BarcodeScanner onDetected={handleBarcodeDetected} isPaused={step !== 'IDLE'} />
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-ink-soft">
+                  확인 서명 (로그인된 본인 이름 입력{workerName ? `: ${workerName}` : ''})
+                </label>
+                <input
+                  type="text"
+                  value={liquorGateInput}
+                  onChange={(e) => {
+                    setLiquorGateInput(e.target.value);
+                    if (liquorGateError) setLiquorGateError('');
+                  }}
+                  placeholder={workerName ? `${workerName} 입력` : '근무자 이름 입력'}
+                  className="w-full px-4 py-3 rounded-xl border border-line bg-canvas text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-blue-400"
+                />
+                {liquorGateError && (
+                  <p className="text-xs font-bold text-red-600">{liquorGateError}</p>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm transition-colors"
+              >
+                ✅ 보충 진열 확인 완료 · 주류 체크 시작하기
+              </button>
+            </form>
+          ) : (
+            <>
+              <LiquorChecklistPanel
+                products={storageService.getProducts()}
+                existingAudits={audits}
+                onFirstCheck={() => {
+                  try {
+                    const todayKey = getKstDateKey();
+                    const notifiedKey = localStorage.getItem('albagom_liquor_start_notified_date');
+                    if (notifiedKey !== todayKey) {
+                      localStorage.setItem('albagom_liquor_start_notified_date', todayKey);
+                      sendDiscordNotification(
+                        `🚀 **[발주 시작]** 근무자(${workerName || '근무자'})가 **🍺 주류(생필체인)** 체크를 시작했습니다. (${formatKstDateTime()})`
+                      );
+                    }
+                  } catch {}
+                }}
+                onAutoSaveChecklist={(items) => {
+                  if (items.length === 0) return;
+                  items.forEach((it) => {
+                    storageService.saveAudit({
+                      barcode: it.barcode,
+                      productName: it.productName,
+                      stockCount: it.stockCount,
+                      targetStock: it.targetStock,
+                      minOrderQty: it.minOrderQty,
+                      photoUrls: [],
+                      isUnmapped: false,
+                      workerName,
+                      vendor: it.vendor,
+                      category: '주류',
+                    });
+                  });
+                  const updated = storageService.getAudits();
+                  setAudits(updated);
+                  cloudSyncService.broadcastAudits(updated, 'WORKER');
+                }}
+                onRemoveAuditBarcodes={(barcodes) => {
+                  barcodes.forEach((bc) => storageService.deleteAudit(bc));
+                  const updated = storageService.getAudits();
+                  setAudits(updated);
+                  cloudSyncService.broadcastAudits(updated, 'WORKER');
+                }}
+                onSubmitChecklist={(items) => {
+                  items.forEach((it) => {
+                    storageService.saveAudit({
+                      barcode: it.barcode,
+                      productName: it.productName,
+                      stockCount: it.stockCount,
+                      targetStock: it.targetStock,
+                      minOrderQty: it.minOrderQty,
+                      photoUrls: [],
+                      isUnmapped: false,
+                      workerName,
+                      vendor: it.vendor,
+                      category: '주류',
+                    });
+                  });
+                  const updated = storageService.getAudits();
+                  setAudits(updated);
+                  cloudSyncService.broadcastAudits(updated, 'WORKER');
+                  soundManager.playSaveSuccess();
+                  const goCount = items.filter((it) => it.stockCount < it.targetStock).length;
+                  setToastMessage({
+                    text: `🍺 주류 체크(${items.length}종 · 발주 ${goCount}종) 반영 완료!`,
+                    sub: '상단 [🏁 실사 완료 및 점장님 전송]을 눌러 전송해 주세요',
+                  });
+                  setTimeout(() => setToastMessage(null), 4000);
+                }}
+              />
+
+              <button
+                type="button"
+                onClick={() => setShowLiquorScanner((v) => !v)}
+                className="w-full py-3 rounded-2xl bg-surface border border-line text-xs font-bold text-ink-soft hover:text-ink hover:bg-sunken transition-colors"
+              >
+                {showLiquorScanner ? '▲ 보조 바코드 스캐너 접기' : '📷 체크표에 없는 주류 바코드 스캔하기'}
+              </button>
+              {showLiquorScanner && (
+                <BarcodeScanner onDetected={handleBarcodeDetected} isPaused={step !== 'IDLE'} />
+              )}
+            </>
           )}
         </div>
       )}
