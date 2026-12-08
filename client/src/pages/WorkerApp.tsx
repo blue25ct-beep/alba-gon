@@ -12,11 +12,11 @@ import { soundManager } from '../services/sound';
 import {
   formatSearchableProductName,
   formatKstDateTime,
-  getKstDateKey,
   sendDiscordChunked,
   buildCoupangNotice,
 } from '../utils/discordFormat';
 import { cleanWorkerProductName } from '../utils/productNameFormat';
+import { getBusinessDateKey, getBusinessDayOfWeek } from '../utils/businessDay';
 
 const CHILLED_START_MIN = 22 * 60;      // 오후 10:00 (KST)
 const CHILLED_END_MIN = 1 * 60;         // 오전 01:00 (KST)
@@ -379,23 +379,14 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
           ? '유앤미24(저온)'
           : '유앤미24(상온)';
 
-    // 1. 발주 필요 품목 계산 (D+1 전날 발주 품목은 오늘 발주에서 자동 제외)
-    let extDPlus1: string[] = [];
-    try {
-      const res = await fetch('http://localhost:3001/api/pending-dplus1');
-      const d = await res.json();
-      if (d && d.success && Array.isArray(d.barcodes)) extDPlus1 = d.barcodes;
-    } catch {}
-    const yesterdayOrderedSet = storageService.getYesterdayOrderedBarcodes(extDPlus1);
+    // 1. 발주 필요 품목 계산 (근무자는 제외 판단 없이 실사 재고 기준으로 기계적으로 발주 목록 작성)
     const orderItems = filteredAudits.map(a => {
       const p = storageService.findProduct(a.barcode).product;
       const target = a.targetStock ?? p?.targetStock ?? 1;
       const minQty = a.minOrderQty ?? p?.minOrderQty ?? 1;
-      const isDPlus1 = storageService.isDPlus1Product(p, a.productName);
-      const isOrderedYesterday = isDPlus1 && yesterdayOrderedSet.has(a.barcode);
       const shortage = Math.max(0, target - a.stockCount);
-      const orderQty = isOrderedYesterday ? 0 : (shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0);
-      return { ...a, target, minQty, orderQty, isDPlus1, isOrderedYesterday };
+      const orderQty = shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0;
+      return { ...a, target, minQty, orderQty };
     });
 
     const itemsToOrder = orderItems.filter(it => it.orderQty > 0);
@@ -504,7 +495,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     // 체크리스트(저온/주류) 미체크 항목이 있으면 디스코드로 별도 경고 알림 전송
     if (selectedCategory === 'CHILLED') {
       const checkedBarcodes = new Set(filteredAudits.map((a) => a.barcode));
-      const todayDay = new Date().getDay();
+      const todayDay = getBusinessDayOfWeek();
       const prodMap = new Map(products.map((p) => [p.barcode, p]));
       const uncheckedChilled: { zone: string; subLabel?: string; name: string }[] = [];
       DEFAULT_CHILLED_CHECKLIST_ENTRIES.forEach(([bc, cfg]) => {
@@ -557,15 +548,12 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       return;
     }
     const vendorLabel = selectedCategory === 'SPCHAIN' ? '생필체인(주류/저온)' : '유앤미24(상온/냉장)';
-    const yesterdayOrderedSet = storageService.getYesterdayOrderedBarcodes();
     const orderItems = audits.map(a => {
       const p = storageService.findProduct(a.barcode).product;
       const target = a.targetStock ?? p?.targetStock ?? 1;
       const minQty = a.minOrderQty ?? p?.minOrderQty ?? 1;
-      const isDPlus1 = storageService.isDPlus1Product(p, a.productName);
-      const isOrderedYesterday = isDPlus1 && yesterdayOrderedSet.has(a.barcode);
       const shortage = Math.max(0, target - a.stockCount);
-      const orderQty = isOrderedYesterday ? 0 : (shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0);
+      const orderQty = shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0;
       return { ...a, target, minQty, orderQty };
     });
 
@@ -945,7 +933,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
             existingAudits={audits}
             onFirstCheck={() => {
               try {
-                const todayKey = getKstDateKey();
+                const todayKey = getBusinessDateKey();
                 const notifiedKey = localStorage.getItem('albagom_chilled_start_notified_date');
                 if (notifiedKey !== todayKey) {
                   localStorage.setItem('albagom_chilled_start_notified_date', todayKey);
@@ -1001,22 +989,13 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
               cloudSyncService.broadcastAudits(updated, 'WORKER');
               soundManager.playSaveSuccess();
 
-              // D+1 전날 발주 품목 자동 제외 후 구역별 디스코드 즉시 전송
-              let extDPlus1: string[] = [];
-              try {
-                const res = await fetch('http://localhost:3001/api/pending-dplus1');
-                const d = await res.json();
-                if (d && d.success && Array.isArray(d.barcodes)) extDPlus1 = d.barcodes;
-              } catch {}
-              const yesterdayOrderedSet = storageService.getYesterdayOrderedBarcodes(extDPlus1);
+              // 구역별 디스코드 즉시 전송 (근무자는 제외 판단 없이 실사 기준 발주 리스트 작성)
               const evaluated = items.map((it) => {
                 const p = storageService.findProduct(it.barcode).product;
                 const target = it.targetStock ?? p?.targetStock ?? 1;
                 const minQty = it.minOrderQty ?? p?.minOrderQty ?? 1;
-                const isDPlus1 = storageService.isDPlus1Product(p, it.productName);
-                const isOrderedYesterday = isDPlus1 && yesterdayOrderedSet.has(it.barcode);
                 const shortage = Math.max(0, target - it.stockCount);
-                const orderQty = isOrderedYesterday ? 0 : (shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0);
+                const orderQty = shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0;
                 return { ...it, target, minQty, orderQty };
               });
               const itemsToOrder = evaluated.filter((it) => it.orderQty > 0);
@@ -1169,7 +1148,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                   soundManager.playScanSuccess();
                   setLiquorGatePassed(true);
                   try {
-                    const todayKey = getKstDateKey();
+                    const todayKey = getBusinessDateKey();
                     const notifiedKey = localStorage.getItem('albagom_liquor_start_notified_date');
                     if (notifiedKey !== todayKey) {
                       localStorage.setItem('albagom_liquor_start_notified_date', todayKey);
@@ -1197,7 +1176,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                 existingAudits={audits}
                 onFirstCheck={() => {
                   try {
-                    const todayKey = getKstDateKey();
+                    const todayKey = getBusinessDateKey();
                     const notifiedKey = localStorage.getItem('albagom_liquor_start_notified_date');
                     if (notifiedKey !== todayKey) {
                       localStorage.setItem('albagom_liquor_start_notified_date', todayKey);

@@ -418,7 +418,7 @@
     "price": 2400,
     "cost": 1800,
     "category": "저온냉장",
-    "targetStock": 0,
+    "targetStock": 1,
     "minOrderQty": 1,
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
@@ -2329,7 +2329,7 @@
     "price": 1700,
     "cost": 807,
     "category": "저온냉장",
-    "targetStock": 0,
+    "targetStock": 1,
     "minOrderQty": 1,
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
@@ -2567,7 +2567,7 @@
     "price": 1700,
     "cost": 807,
     "category": "저온냉장",
-    "targetStock": 0,
+    "targetStock": 1,
     "minOrderQty": 1,
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
@@ -2645,7 +2645,7 @@
     "price": 1700,
     "cost": 807,
     "category": "저온냉장",
-    "targetStock": 0,
+    "targetStock": 1,
     "minOrderQty": 1,
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
@@ -5954,24 +5954,6 @@
     "minOrderQty": 10
   },
   {
-    "barcode": "8806723002312",
-    "name": "",
-    "price": 3500,
-    "cost": 2555,
-    "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 10
-  },
-  {
-    "barcode": "8806427035326",
-    "name": "",
-    "price": 3000,
-    "cost": 2190,
-    "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 5
-  },
-  {
     "barcode": "8809659911734",
     "name": "(1***1)고독한미식가]리얼쥐포튀김50g-50%할인",
     "price": 7900,
@@ -8204,7 +8186,7 @@
     "price": 3600,
     "cost": 2160,
     "category": "라면/면류",
-    "targetStock": 0,
+    "targetStock": 1,
     "minOrderQty": 3,
     "reviewStatus": "MODIFIED",
     "updatedAt": "10. 29. 오후 10:25"
@@ -8345,11 +8327,12 @@
     "name": "백제]쌀국수멸치92g",
     "price": 1850,
     "cost": 1221,
-    "category": "주류",
+    "category": "라면/면류",
     "targetStock": 30,
     "minOrderQty": 5,
     "updatedAt": "11. 19. 오후 09:45",
-    "reviewStatus": "MODIFIED"
+    "reviewStatus": "MODIFIED",
+    "vendor": "younme"
   },
   {
     "barcode": "5996379377360",
@@ -11694,15 +11677,6 @@
     "lastOrderDate": "11. 9. 오후 11:23"
   },
   {
-    "barcode": "8806521016931",
-    "name": "",
-    "price": 2700,
-    "cost": 1971,
-    "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 10
-  },
-  {
     "barcode": "8801117276201",
     "name": "(행사)오리온]뉴촉촉한초코칩160g(2800)",
     "price": 2800,
@@ -12158,7 +12132,7 @@
     "price": 5400,
     "cost": 3350,
     "category": "상온",
-    "targetStock": 0,
+    "targetStock": 1,
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
     "updatedAt": "10. 22. 오후 10:33"
@@ -12505,7 +12479,7 @@
     "cost": 5886,
     "category": "주류",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 6
   },
   {
     "barcode": "8801111186247",
@@ -12855,7 +12829,7 @@
     "cost": 1875,
     "category": "상온",
     "targetStock": 6,
-    "minOrderQty": 6
+    "minOrderQty": 24
   },
   {
     "barcode": "6901035603232",
@@ -12875,7 +12849,7 @@
     "cost": 2448,
     "category": "상온",
     "targetStock": 9,
-    "minOrderQty": 6
+    "minOrderQty": 24
   },
   {
     "barcode": "4901004006813",
@@ -12884,7 +12858,7 @@
     "cost": 2457,
     "category": "상온",
     "targetStock": 6,
-    "minOrderQty": 6,
+    "minOrderQty": 24,
     "lastOrderDate": "12. 9. 오전 12:27"
   },
   {
@@ -13302,11 +13276,12 @@
     "name": "백제]쌀국수김치92g",
     "price": 1850,
     "cost": 1221,
-    "category": "주류",
+    "category": "라면/면류",
     "targetStock": 30,
     "minOrderQty": 5,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "11. 19. 오후 09:45"
+    "updatedAt": "11. 19. 오후 09:45",
+    "vendor": "younme"
   },
   {
     "barcode": "8801037087550",
@@ -13395,7 +13370,7 @@
     "price": 5500,
     "cost": 3740,
     "category": "상온",
-    "targetStock": 0,
+    "targetStock": 1,
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
     "updatedAt": "10. 22. 오후 10:18"
@@ -14036,7 +14011,7 @@
     "price": 2300,
     "cost": 1495,
     "category": "상온",
-    "targetStock": 0,
+    "targetStock": 1,
     "minOrderQty": 8,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 26. 오후 10:06"
@@ -14316,15 +14291,6 @@
     "category": "과자/간식",
     "targetStock": 12,
     "minOrderQty": 12
-  },
-  {
-    "barcode": "8806438004632",
-    "name": "",
-    "price": 3900,
-    "cost": 2847,
-    "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 10
   },
   {
     "barcode": "8801006813401",
@@ -15924,15 +15890,6 @@
     "minOrderQty": 4
   },
   {
-    "barcode": "8806438004526",
-    "name": "",
-    "price": 3700,
-    "cost": 2161,
-    "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 10
-  },
-  {
     "barcode": "8801043036672",
     "name": "농심]인디안밥83g(1700)",
     "price": 1800,
@@ -17521,15 +17478,16 @@
   },
   {
     "barcode": "8801022023181",
-    "name": "Unknown",
+    "name": "클라크러시패트-1.6L",
     "price": 0,
     "cost": 0,
     "category": "주류",
     "targetStock": 1,
-    "minOrderQty": 1,
+    "minOrderQty": 6,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:24",
-    "lastOrderDate": "11. 3. 오후 11:33"
+    "lastOrderDate": "11. 3. 오후 11:33",
+    "vendor": "spchain"
   },
   {
     "barcode": "8801119773418",
@@ -18116,7 +18074,7 @@
     "price": 0,
     "cost": 0,
     "targetStock": 6,
-    "minOrderQty": 1,
+    "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 3. 오후 11:30",
     "lastOrderDate": "11. 3. 오후 11:33"
@@ -18186,7 +18144,7 @@
     "cost": 3969,
     "category": "저온냉장",
     "vendor": "chilled",
-    "targetStock": 0,
+    "targetStock": 2,
     "minOrderQty": 1,
     "isDPlus1": false,
     "reviewStatus": "MODIFIED",

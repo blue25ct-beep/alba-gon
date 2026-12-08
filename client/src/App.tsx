@@ -1,10 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { Header } from './components/Header';
 import { WorkerApp } from './pages/WorkerApp';
-import { AdminDashboard } from './pages/AdminDashboard';
 import { storageService } from './services/storage';
 import seedProducts from './data/seedProducts.json';
 import { RefreshCw } from 'lucide-react';
+
+// 관리자 대시보드는 코드 스플리팅으로 분리 → 근무자 모바일 초기 로딩 경량화
+const AdminDashboard = lazy(() =>
+  import('./pages/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
 
 declare const __BUILD_TIME__: string;
 
@@ -161,7 +165,19 @@ export function App() {
 
       <Header currentMode={mode} onSwitchMode={setMode} theme={theme} title={title} />
       <main className="flex-1 w-full">
-        {mode === 'WORKER' ? <WorkerApp selectedCategory={selectedCategory} onCategoryChange={setSelectedCategory} onThemeChange={setTheme} onTitleChange={setTitle} onSwitchMode={setMode} /> : <AdminDashboard initialCategory={selectedCategory} onThemeChange={setTheme} onTitleChange={setTitle} />}
+        {mode === 'WORKER' ? (
+          <WorkerApp selectedCategory={selectedCategory} onCategoryChange={setSelectedCategory} onThemeChange={setTheme} onTitleChange={setTitle} onSwitchMode={setMode} />
+        ) : (
+          <Suspense
+            fallback={
+              <div className="min-h-[60vh] flex items-center justify-center text-sm font-medium text-ink-faint">
+                관리자 화면 불러오는 중...
+              </div>
+            }
+          >
+            <AdminDashboard initialCategory={selectedCategory} onThemeChange={setTheme} onTitleChange={setTitle} />
+          </Suspense>
+        )}
       </main>
     </div>
   );

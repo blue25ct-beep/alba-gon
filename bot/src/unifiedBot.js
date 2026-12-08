@@ -30,6 +30,7 @@ const mqtt = require('mqtt');
 const { runDirectOrderAdd, fetchPendingDPlus1Barcodes, fetchYounmeSiteSnapshot } = require('./orderEngine');
 const { getSeasonTransitionAlerts } = require('./seasonCalendar');
 
+const BOT_VERSION = '2026-12-09.2';
 const SEASON_ALERTS_SENT_FILE = path.join(__dirname, '..', 'season_alerts_sent.json');
 
 function claimSeasonAlertKey(alertKey) {
@@ -459,7 +460,8 @@ client.on('message', async (topic, message) => {
       if (msg.type === 'AUDITS_UPDATE') {
         fs.writeFileSync(AUDITS_BACKUP_FILE, message.toString(), 'utf8');
         try {
-          const dateStr = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+          // 오전 6시 KST 영업일 기준 아카이브 파일명 (자정 00:00~05:59 분할 방지)
+          const dateStr = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
           const archiveFile = path.join(__dirname, '..', `audits_archive_${dateStr}.json`);
           fs.writeFileSync(archiveFile, message.toString(), 'utf8');
         } catch(e) {}
@@ -1133,7 +1135,7 @@ app.post('/api/season-alert-claim', (req, res) => {
 });
 
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', server: 'unifiedBot', historyCount: getOrderHistoryFromDisk().length });
+  res.json({ status: 'ok', server: 'unifiedBot', botVersion: BOT_VERSION, historyCount: getOrderHistoryFromDisk().length });
 });
 
 // 기동 10초 후 및 매 1시간마다 발주 패턴 변경 사전 예고 / 2028년 이후 달력 만료 알림 체크

@@ -16,7 +16,6 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { AuditItem, Product, OrderItem, OrderFailure, BarcodeAlias, WorkerAuth, OrderHistoryEntry } from '../types';
-import * as XLSX from 'xlsx';
 import { storageService } from '../services/storage';
 import { unifiedOrderService, OrderProgressEvent } from '../services/unifiedOrderService';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
@@ -36,6 +35,9 @@ import {
 import { DEFAULT_LIQUOR_CHECKLIST_BARCODES } from '../components/LiquorChecklistPanel';
 import { getSeasonOrderContext } from '../utils/seasonCalendar';
 import { checkAndNotifySeasonAlerts } from '../services/seasonAlertService';
+import { getBusinessDateKey, getBusinessDateParts } from '../utils/businessDay';
+
+const EXPECTED_BOT_VERSION = '2026-12-09.2';
 
 
 export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' | 'SPCHAIN' | null; onThemeChange?: (theme: 'sage' | 'blue' | 'neutral') => void; onTitleChange?: (title: string) => void }> = ({ initialCategory, onThemeChange, onTitleChange }) => {
@@ -74,11 +76,12 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
   const [archivedAudits, setArchivedAudits] = useState<Record<string, AuditItem[]>>({});
   const [expandedArchiveDate, setExpandedArchiveDate] = useState<string | null>(null);
   const [pendingDPlus1Barcodes, setPendingDPlus1Barcodes] = useState<string[]>([]);
+  const [botVersionInfo, setBotVersionInfo] = useState<{ connected: boolean; version?: string }>({ connected: false });
 
-  // 관리자 화면에서 개별 삭제 / 목록 비우기 / 발주 완료한 자동 삼각김밥 추적 (오늘 KST 날짜 기준 영구 저장 → 새로고침 후 부활 방지)
+  // 관리자 화면에서 개별 삭제 / 목록 비우기 / 발주 완료한 자동 삼각김밥 추적 (오전 6시 KST 영업일 기준 영구 저장 → 새로고침 후 부활 방지)
   const [dismissedAutoKimbaps, setDismissedAutoKimbaps] = useState<Set<string>>(() => {
     try {
-      const todayKey = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      const todayKey = getBusinessDateKey();
       const raw = localStorage.getItem('albagom_dismissed_kimbaps_v1');
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -92,7 +95,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
 
   useEffect(() => {
     try {
-      const todayKey = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      const todayKey = getBusinessDateKey();
       localStorage.setItem(
         'albagom_dismissed_kimbaps_v1',
         JSON.stringify({ date: todayKey, barcodes: Array.from(dismissedAutoKimbaps) })
@@ -383,6 +386,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         .then(res => res.json())
         .then(data => {
           if (data && data.status === 'ok') {
+            setBotVersionInfo({ connected: true, version: data.botVersion });
             if (!botConnected) {
               botConnected = true;
               console.log('[봇 연동 감지] 브라우저에 저장된 목표재고/발주단위 설정을 봇 PC 하드디스크에 영구 저장합니다.');
@@ -393,6 +397,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         })
         .catch(() => {
           botConnected = false;
+          setBotVersionInfo({ connected: false });
         });
     }, 4000);
 
@@ -838,13 +843,14 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
     }
   };
 
-  const handleExcelDownload = () => {
+  const handleExcelDownload = async () => {
     const products = storageService.getProducts();
     if (products.length === 0) {
       alert('내보낼 상품 데이터가 없습니다.');
       return;
     }
 
+    const XLSX = await import('xlsx');
     const data = products.map(p => ({
       '바코드': p.barcode,
       '상품명': p.name,
@@ -860,7 +866,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
     const ws = XLSX.utils.json_to_sheet(data);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, '마스터_상품목록');
-    XLSX.writeFile(wb, `알바곤_상품마스터_${new Date().toISOString().slice(0,10)}.xlsx`);
+    XLSX.writeFile(wb, `알바곤_상품마스터_${getBusinessDateKey()}.xlsx`);
   };
 
   
@@ -1316,10 +1322,17 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         <div className="w-full flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border border-emerald-200/80 px-4 py-3 rounded-2xl text-xs text-emerald-950 font-medium mb-6 shadow-xs">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="font-bold text-sm">📅 오늘 발주 관리: {new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+            <span className="font-bold text-sm">
+              📅 오늘 발주 관리: {(() => { const b = getBusinessDateParts(); return `${b.year}년 ${b.month}월 ${b.day}일`; })()}
+            </span>
             <span className="text-emerald-700">| 오늘 실사 근무자: <strong className="text-emerald-950 font-bold">{Array.from(new Set(audits.map(a => a.workerName).filter(Boolean))).join(', ') || '실사 대기 중'}</strong></span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {botVersionInfo.connected && botVersionInfo.version !== EXPECTED_BOT_VERSION && (
+              <span className="text-amber-900 bg-amber-100 px-2.5 py-1 rounded-lg text-[11px] font-bold border border-amber-300">
+                🔄 로컬 봇 재실행 권장 (구버전 실행 중)
+              </span>
+            )}
             <span className="text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-emerald-200">
               🔒 당일 실사만 자동 보존 (과거 날짜 실사는 '발주 내역 및 통계' 탭에 날짜별로 안전 보관됨)
             </span>

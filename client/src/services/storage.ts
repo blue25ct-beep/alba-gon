@@ -1,6 +1,6 @@
 import { Product, AuditItem, BarcodeAlias, OrderFailure, AppSettings, OrderHistoryEntry } from '../types';
 import seedProducts from '../data/seedProducts.json';
-import * as XLSX from 'xlsx';
+import { getBusinessDateKey, getBusinessDateParts, getYesterdayBusinessDateParts } from '../utils/businessDay';
 
 const KEYS = {
   PRODUCTS: 'albagom_products_v3',
@@ -17,11 +17,9 @@ const KEYS = {
   ARCHIVED_AUDITS: 'albagom_archived_audits_by_date_v1',
 };
 
-// 영업일(오전 6시 KST 기준) 날짜 키 계산 헬퍼 — 야간 근무(22:00~01:00)가 자정을 넘겨도 실사가 초기화되지 않도록 6시간 시프트
-const BUSINESS_DAY_CUTOFF_MS = 6 * 3600 * 1000;
+// 공통 단일 영업일 유틸(businessDay.ts) 사용 — 오전 6시 KST 경계
 function getBusinessDayKey(ms: number): string {
-  const shifted = new Date(ms + 9 * 3600 * 1000 - BUSINESS_DAY_CUTOFF_MS);
-  return shifted.toISOString().slice(0, 10);
+  return getBusinessDateKey(ms);
 }
 
 // 당일(현재 영업일: 오전 6시~익일 오전 6시) 실사 여부 판정 헬퍼 (과거 세션 데이터의 현재 화면 혼입 원천 차단)
@@ -37,10 +35,7 @@ export function isTodayAudit(item: any): boolean {
   }
 
   // 2. updatedAt 날짜 문자열 검사 (밀리초 id가 없는 구형 데이터 폴백)
-  const now = new Date();
-  const todayM = now.getMonth() + 1;
-  const todayD = now.getDate();
-  const todayYear = now.getFullYear();
+  const { year: todayYear, month: todayM, day: todayD } = getBusinessDateParts(nowMs);
   if (item.updatedAt && typeof item.updatedAt === 'string') {
     if (
       item.updatedAt.includes(todayM + '. ' + todayD + '.') ||
@@ -274,17 +269,34 @@ export const storageService = {
     }
   },
 
-  // 주류 목표재고 공식(3/6/12) 개편 시 1회성 마이그레이션 — 과거 브라우저 캐시의 24/20 값만 정리하고 이후 수동 수정은 그대로 유지
-  migrateLiquorTargetStocksOnce(liquorMap: Record<string, { targetStock: number }>): boolean {
-    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v5';
+  // 주류 목표재고/발주단위 및 오분류 상품 1회성 마이그레이션 — 과거 브라우저 캐시 자동 정리
+  migrateLiquorTargetStocksOnce(liquorMap: Record<string, { targetStock: number; minOrderQty?: number; displayName?: string }>): boolean {
+    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v6';
+    const RICE_NOODLE_BARCODES = new Set(['8803060080805', '8803060080942']);
     try {
       if (localStorage.getItem(MIGRATION_KEY) === 'done') return false;
       const customized = this.getCustomizedSettings();
       let customChanged = false;
       Object.entries(liquorMap).forEach(([bc, cfg]) => {
-        if (customized[bc] && customized[bc].targetStock !== cfg.targetStock) {
-          customized[bc] = { ...customized[bc], targetStock: cfg.targetStock };
-          customChanged = true;
+        if (customized[bc]) {
+          const next = { ...customized[bc] };
+          let dirty = false;
+          if (next.targetStock !== cfg.targetStock) {
+            next.targetStock = cfg.targetStock;
+            dirty = true;
+          }
+          if (cfg.minOrderQty !== undefined && next.minOrderQty !== cfg.minOrderQty) {
+            next.minOrderQty = cfg.minOrderQty;
+            dirty = true;
+          }
+          if (bc === '8801022023181' && (!next.name || next.name === 'Unknown')) {
+            next.name = cfg.displayName || '클라크러시패트-1.6L';
+            dirty = true;
+          }
+          if (dirty) {
+            customized[bc] = next;
+            customChanged = true;
+          }
         }
       });
       if (customChanged) {
@@ -295,15 +307,45 @@ export const storageService = {
       if (raw) {
         const list: Product[] = JSON.parse(raw);
         let prodChanged = false;
-        list.forEach((p) => {
-          const cfg = liquorMap[p.barcode];
-          if (cfg && p.targetStock !== cfg.targetStock) {
-            p.targetStock = cfg.targetStock;
-            prodChanged = true;
-          }
-        });
+        const cleaned = list
+          .filter((p) => Boolean(p && p.barcode && p.name && p.name.trim() !== ''))
+          .map((p) => {
+            const cfg = liquorMap[p.barcode];
+            if (cfg) {
+              const updated = { ...p };
+              if (updated.targetStock !== cfg.targetStock) {
+                updated.targetStock = cfg.targetStock;
+                prodChanged = true;
+              }
+              if (cfg.minOrderQty !== undefined && updated.minOrderQty !== cfg.minOrderQty) {
+                updated.minOrderQty = cfg.minOrderQty;
+                prodChanged = true;
+              }
+              if (p.barcode === '8801022023181' && (!updated.name || updated.name === 'Unknown')) {
+                updated.name = cfg.displayName || '클라크러시패트-1.6L';
+                updated.vendor = 'spchain';
+                updated.category = '주류';
+                prodChanged = true;
+              }
+              return updated;
+            }
+            if (RICE_NOODLE_BARCODES.has(p.barcode) && p.category === '주류') {
+              prodChanged = true;
+              return { ...p, category: '라면/면류', vendor: 'younme' as const };
+            }
+            if (p.barcode === '8801118400957' && (!p.targetStock || p.targetStock <= 0)) {
+              prodChanged = true;
+              return { ...p, targetStock: 1 };
+            }
+            if (p.barcode === '8801118034909' && (!p.targetStock || p.targetStock <= 0)) {
+              prodChanged = true;
+              return { ...p, targetStock: 2 };
+            }
+            return p;
+          });
+        if (cleaned.length !== list.length) prodChanged = true;
         if (prodChanged) {
-          localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(list));
+          localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(cleaned));
         }
       }
       localStorage.setItem(MIGRATION_KEY, 'done');
@@ -419,15 +461,10 @@ getProducts(): Product[] {
     return name.toUpperCase().includes('D+1');
   },
 
-  // 특정 날짜 문자열(orderDate / lastOrderDate)이 전날(어제)인지 판별
+  // 특정 날짜 문자열(orderDate / lastOrderDate)이 전날 영업일(오전 6시 KST 기준 어제)인지 판별
   isDateStringYesterday(dateStr?: string): boolean {
     if (!dateStr || typeof dateStr !== 'string') return false;
-    const yest = new Date();
-    yest.setDate(yest.getDate() - 1);
-    const yM = yest.getMonth() + 1;
-    const yD = yest.getDate();
-    const yYear = yest.getFullYear();
-    const yIso = `${yYear}-${String(yM).padStart(2, '0')}-${String(yD).padStart(2, '0')}`;
+    const { year: yYear, month: yM, day: yD, dateKey: yIso } = getYesterdayBusinessDateParts();
 
     if (dateStr.includes(yIso)) return true;
     // 예: "2026. 11. 22. 오후..." 또는 "11. 22. 오후..."
@@ -441,24 +478,19 @@ getProducts(): Product[] {
     return false;
   },
 
-  // 전날(어제) 발주된 바코드 집합 반환 (D+1 상품 오늘 발주 자동 제외용)
+  // 전날 영업일(오전 6시 KST 기준 어제) 발주된 바코드 집합 반환 (D+1 상품 오늘 발주 자동 제외용)
   getYesterdayOrderedBarcodes(externalBarcodes?: string[]): Set<string> {
     const result = new Set<string>(externalBarcodes || []);
     try {
       const history = this.getOrderHistory();
-      const yest = new Date();
-      yest.setDate(yest.getDate() - 1);
-      const yM = yest.getMonth() + 1;
-      const yD = yest.getDate();
-      const yYear = yest.getFullYear();
+      const { dateKey: yIso } = getYesterdayBusinessDateParts();
 
       for (const h of history) {
         let isYest = this.isDateStringYesterday(h.orderDate);
         if (!isYest && h.id) {
           const ts = parseInt(String(h.id).replace(/[^0-9]/g, ''), 10);
           if (!isNaN(ts) && ts > 1000000000000) {
-            const d = new Date(ts);
-            if (d.getFullYear() === yYear && (d.getMonth() + 1) === yM && d.getDate() === yD) {
+            if (getBusinessDayKey(ts) === yIso) {
               isYest = true;
             }
           }
@@ -1252,7 +1284,7 @@ getProducts(): Product[] {
   async importExcelFile(file: File): Promise<{ count: number; duplicates: number }> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         try {
           const text = e.target?.result as string;
           let parsedProducts: Product[] = [];
@@ -1286,7 +1318,8 @@ getProducts(): Product[] {
               }
             });
           } else {
-            // ?쇰컲 諛붿씠?덈━ XLSX / XLS ?뚯떛
+            // ?쇰컲 諛붿씠?덈━ XLSX / XLS ?뚯떛 (동적 임포트로 모바일 초기 번들 경량화)
+            const XLSX = await import('xlsx');
             const workbook = XLSX.read(text, { type: 'binary' });
             const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
             const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 }) as string[][];
