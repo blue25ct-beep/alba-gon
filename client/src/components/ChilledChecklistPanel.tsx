@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Product, AuditItem } from '../types';
-import { Check, Plus, Minus, Send, X, ChevronDown, ChevronUp, RotateCcw, Eye, EyeOff } from 'lucide-react';
+import { Check, Plus, Minus, Send, X, RotateCcw, Eye, EyeOff, ArrowRight, ChevronLeft } from 'lucide-react';
 import { soundManager } from '../services/sound';
 
 export const TRIANGLE_KIMBAP_BASIC = [
@@ -29,38 +29,26 @@ export interface ChilledChecklistEntry {
 }
 
 export const CHILLED_ZONES = [
-  { id: 'ICE', label: '🧊 얼음컵 냉장고' },
-  { id: 'BREAD', label: '🍞 빵 진열대' },
-  { id: 'FREEZER_A', label: '🥶 수직 냉동고 A' },
-  { id: 'FREEZER_B', label: '🥶 수직 냉동고 B' },
   { id: 'SHOWCASE_A', label: '🥗 쇼케이스 A' },
   { id: 'SHOWCASE_B', label: '🥛 쇼케이스 B' },
   { id: 'BASKET', label: '🧺 하단 바구니' },
+  { id: 'ICE', label: '🧊 얼음컵 냉동고' },
+  { id: 'FREEZER_A', label: '🥶 수직 냉동고 A' },
+  { id: 'FREEZER_B', label: '🥶 수직 냉동고 B' },
+  { id: 'BREAD', label: '🍞 빵 진열대' },
 ] as const;
 
-// 대분류 2탭(저온 냉장 / 냉동 및 기타) + 소구역 구성 (총 7구역 전체 활성화)
-const CHILLED_GROUPS = {
-  FRIDGE: {
-    label: '🥗 저온 냉장',
-    zones: ['🥗 쇼케이스 A', '🥛 쇼케이스 B'],
-  },
-  FREEZER: {
-    label: '🥶 냉동 및 기타',
-    zones: ['🥶 수직 냉동고 A', '🥶 수직 냉동고 B', '🧊 얼음컵 냉장고', '🍞 빵 진열대', '🧺 하단 바구니'],
-  },
-} as const;
+// 매장 실제 동선 순서 (단일 7단계 순차 진행)
+export const CHILLED_ZONE_FLOW: string[] = CHILLED_ZONES.map((z) => z.label);
 
-const ACTIVE_CHILLED_ZONES = new Set<string>([
-  ...CHILLED_GROUPS.FRIDGE.zones,
-  ...CHILLED_GROUPS.FREEZER.zones,
-]);
+const ACTIVE_CHILLED_ZONES = new Set<string>(CHILLED_ZONE_FLOW);
 
 // 매장 실사진 6구역 배치도 기준 저온 + 합동진열 상온 통합 체크리스트
 export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][] = [
-  // === 1. 얼음컵 냉장고 ===
+  // === 1. 얼음컵 냉동고 ===
   ['8801308449940', {
     targetStock: 12,
-    zone: '🧊 얼음컵 냉장고',
+    zone: '🧊 얼음컵 냉동고',
     subLabel: '🔵 파란 뚜껑 · 왼쪽 칸',
     vendor: 'chilled',
     hideStepper: true,
@@ -71,7 +59,7 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   }], // $우신]큰얼음컵230g(냉동)
   ['8801308442026', {
     targetStock: 15,
-    zone: '🧊 얼음컵 냉장고',
+    zone: '🧊 얼음컵 냉동고',
     subLabel: '🩷 분홍 뚜껑 · 오른쪽 칸',
     vendor: 'chilled',
     hideStepper: true,
@@ -82,7 +70,7 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   }], // $우신]작은얼음컵185g(냉동)
   ['8801308470319', {
     targetStock: 15,
-    zone: '🧊 얼음컵 냉장고',
+    zone: '🧊 얼음컵 냉동고',
     subLabel: '⚫ 검정 뚜껑 · 오른쪽 칸',
     vendor: 'chilled',
     hideStepper: true,
@@ -478,20 +466,9 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
   onRemoveAuditBarcodes,
   onFirstCheck,
 }) => {
-  // 상단 대분류 탭 (저온 냉장 / 저온 냉동)
-  const [activeGroup, setActiveGroup] = useState<'FRIDGE' | 'FREEZER'>('FRIDGE');
+  // 현재 진행 중인 구역 단계 (0 = 쇼케이스 A ~ 6 = 빵 진열대)
+  const [activeZoneIdx, setActiveZoneIdx] = useState<number>(0);
   const [showUncheckedOnly, setShowUncheckedOnly] = useState(false);
-
-  // 구역별 아코디언 열림 상태 (기본: 쇼케이스 A 열림)
-  const [openZones, setOpenZones] = useState<Record<string, boolean>>({
-    '🧊 얼음컵 냉장고': false,
-    '🍞 빵 진열대': false,
-    '🥶 수직 냉동고 A': false,
-    '🥶 수직 냉동고 B': false,
-    '🥗 쇼케이스 A': true,
-    '🥛 쇼케이스 B': false,
-    '🧺 하단 바구니': false,
-  });
 
   // 체크리스트 상품별 근무자 선택 재고 상태 (existingAudits + 오늘 날짜 임시저장 자동 복원)
   const [selectedStocks, setSelectedStocks] = useState<Record<string, number | null>>(() => {
@@ -810,76 +787,79 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
     }
   };
 
-  const toggleZone = (zoneTitle: string) => {
-    flushAutoSaveToCloud();
-    setOpenZones((prev) => ({ ...prev, [zoneTitle]: !prev[zoneTitle] }));
-  };
-
-  const focusZone = (zoneTitle: string) => {
-    flushAutoSaveToCloud();
-    setOpenZones((prev) => {
-      const next: Record<string, boolean> = {};
-      Object.keys(prev).forEach((k) => {
-        next[k] = k === zoneTitle;
-      });
-      next[zoneTitle] = true;
-      return next;
+  const orderedZoneList: [string, typeof checklistItems][] = useMemo(() => {
+    const base = CHILLED_ZONE_FLOW
+      .filter((z) => groupedChecklist[z] && groupedChecklist[z].length > 0)
+      .map((z) => [z, groupedChecklist[z]] as [string, typeof checklistItems]);
+    // 추가 지정 저온 상품이 있을 경우 마지막에 포함
+    Object.keys(groupedChecklist).forEach((z) => {
+      if (!CHILLED_ZONE_FLOW.includes(z) && groupedChecklist[z]?.length > 0) {
+        base.push([z, groupedChecklist[z]]);
+      }
     });
-  };
+    return base;
+  }, [groupedChecklist]);
 
-  const handleSelectGroup = (groupKey: 'FRIDGE' | 'FREEZER') => {
-    if (groupKey === activeGroup) return;
-    flushAutoSaveToCloud();
-    setActiveGroup(groupKey);
-    const firstZone = CHILLED_GROUPS[groupKey].zones[0];
-    setOpenZones((prev) => {
-      const next: Record<string, boolean> = {};
-      Object.keys(prev).forEach((k) => {
-        next[k] = k === firstZone;
-      });
-      next[firstZone] = true;
-      return next;
-    });
-  };
-
-  const activeGroupZoneList: [string, typeof checklistItems][] = CHILLED_GROUPS[activeGroup].zones
-    .filter((z) => groupedChecklist[z] && groupedChecklist[z].length > 0)
-    .map((z) => [z, groupedChecklist[z]]);
-
-  const activeGroupLabel = CHILLED_GROUPS[activeGroup].label;
-  const activeGroupItems = activeGroupZoneList.flatMap(([, items]) => items);
-  const activeGroupCheckedItems = activeGroupItems.filter(
+  const safeZoneIdx = Math.min(activeZoneIdx, Math.max(0, orderedZoneList.length - 1));
+  const [currentZoneTitle, currentZoneItems] = orderedZoneList[safeZoneIdx] || ['', []];
+  const isLastZone = safeZoneIdx >= orderedZoneList.length - 1;
+  const nextZoneTitle = !isLastZone ? orderedZoneList[safeZoneIdx + 1]?.[0] : null;
+  const currentZoneChecked = currentZoneItems.filter(
     (it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null
-  );
-  const activeGroupUncheckedItems = activeGroupItems.filter(
-    (it) => selectedStocks[it.barcode] === undefined || selectedStocks[it.barcode] === null
-  );
-  const activeGroupOrderItems = activeGroupCheckedItems.filter(
-    (it) => selectedStocks[it.barcode]! < it.targetStock
-  );
+  ).length;
 
   const checkedItems = checklistItems.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null);
   const uncheckedItems = checklistItems.filter((it) => selectedStocks[it.barcode] === undefined || selectedStocks[it.barcode] === null);
+  const orderItemsAll = checkedItems.filter((it) => selectedStocks[it.barcode]! < it.targetStock);
   const checkedCount = checkedItems.length;
 
-  const handleFinalConfirm = () => {
-    const activeSet = new Set(activeGroupItems.map((it) => it.barcode));
-    const finalPayload = buildPayloadFromStocks(selectedStocks).filter((it) => activeSet.has(it.barcode));
-    isDirtyRef.current = false;
-    dirtyCountRef.current = 0;
-    setShowConfirmModal(false);
-    onSubmitChecklist(finalPayload, activeGroupLabel);
+  const goToZone = (idx: number) => {
+    flushAutoSaveToCloud();
+    setActiveZoneIdx(Math.max(0, Math.min(orderedZoneList.length - 1, idx)));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleCompleteZoneAndNext = () => {
+    flushAutoSaveToCloud();
+    soundManager.playSaveSuccess();
+    if (!isLastZone) {
+      setActiveZoneIdx(safeZoneIdx + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setShowConfirmModal(true);
+    }
+  };
+
+  const handleFinalConfirm = () => {
+    const finalPayload = buildPayloadFromStocks(selectedStocks);
+    isDirtyRef.current = false;
+    dirtyCountRef.current = 0;
+    clearChilledDraftStorage();
+    setShowConfirmModal(false);
+    onSubmitChecklist(finalPayload, '저온 전체');
+  };
+
+  const incompleteZones = orderedZoneList
+    .map(([zTitle, zItems], idx) => {
+      const doneCnt = zItems.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null).length;
+      return { zTitle, idx, total: zItems.length, doneCnt, remaining: zItems.length - doneCnt };
+    })
+    .filter((z) => z.remaining > 0);
+
   return (
-    <div className="space-y-5">
-      {/* 1. 대분류 2탭(저온 냉장 / 저온 냉동) + 소구역 선택 */}
+    <div className="space-y-4">
+      {/* 1. 단일 7단계 순차 진행 헤더 + 구역 칩 */}
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="min-w-0">
-            <h4 className="font-bold text-ink text-base">🗺️ 구역별 재고 체크표</h4>
-            <p className="text-xs text-ink-faint mt-0.5">
-              구역을 고른 뒤 현재 재고 수량을 톡톡 눌러주세요.
+            <div className="flex items-center gap-1.5">
+              <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-600 text-white tabular">
+                STEP {safeZoneIdx + 1}/{orderedZoneList.length}
+              </span>
+              <h4 className="font-extrabold text-ink text-base truncate">{currentZoneTitle}</h4>
+            </div>
+            <p className="text-xs text-ink-faint mt-1">
+              이 구역 체크 후 맨 아래 버튼을 누르면 다음 구역이 바로 시작됩니다.
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -895,132 +875,104 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
               {showUncheckedOnly ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
               <span>미체크만 ({uncheckedItems.length})</span>
             </button>
-            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-800 tabular shrink-0">
-              {checkedCount} / {checklistItems.length}
-            </span>
           </div>
         </div>
 
-        {/* 대분류 2탭: 저온 냉장 / 저온 냉동 */}
-        <div className="grid grid-cols-2 gap-2">
-          {(['FRIDGE', 'FREEZER'] as const).map((gKey) => {
-            const grp = CHILLED_GROUPS[gKey];
-            const gItems = grp.zones.flatMap((z) => groupedChecklist[z] || []);
-            const gChecked = gItems.filter(
-              (it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null
-            ).length;
-            const isSelected = activeGroup === gKey;
-            return (
-              <button
-                key={gKey}
-                type="button"
-                onClick={() => handleSelectGroup(gKey)}
-                className={`py-2.5 px-3 rounded-2xl text-sm font-extrabold border transition-all flex items-center justify-between ${
-                  isSelected
-                    ? 'bg-cyan-600 text-white border-cyan-600 shadow-sm'
-                    : 'bg-surface text-ink-soft border-line hover:bg-sunken'
-                }`}
-              >
-                <span>{grp.label}</span>
-                <span className={`text-xs font-bold tabular px-2 py-0.5 rounded-full ${
-                  isSelected ? 'bg-white/20 text-white' : 'bg-sunken text-ink-faint'
-                }`}>
-                  {gChecked}/{gItems.length}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        {/* 전체 진행률 바 */}
+        <div className="bg-surface border border-line rounded-2xl p-3 space-y-2.5 shadow-xs">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-ink-soft">전체 진행률</span>
+            <span className="font-extrabold text-cyan-800 tabular">
+              {checkedCount} / {checklistItems.length} 확인 ({Math.round((checkedCount / Math.max(1, checklistItems.length)) * 100)}%)
+            </span>
+          </div>
+          <div className="w-full h-2 bg-sunken rounded-full overflow-hidden">
+            <div
+              className="h-full bg-cyan-600 rounded-full transition-all duration-300"
+              style={{ width: `${Math.min(100, Math.round((checkedCount / Math.max(1, checklistItems.length)) * 100))}%` }}
+            />
+          </div>
 
-        {/* 선택된 대분류의 소구역 버튼 */}
-        <div className={`grid gap-1.5 ${activeGroupZoneList.length <= 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
-          {activeGroupZoneList.map(([zoneTitle, zItems]) => {
-            const zChecked = zItems.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null).length;
-            const isOpen = !!openZones[zoneTitle];
-            return (
-              <button
-                key={zoneTitle}
-                type="button"
-                onClick={() => focusZone(zoneTitle)}
-                className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all flex items-center justify-between gap-1 ${
-                  isOpen
-                    ? 'bg-cyan-50 text-cyan-900 border-cyan-400 shadow-xs'
-                    : 'bg-surface text-ink-soft border-line hover:bg-sunken'
-                }`}
-              >
-                <span className="truncate">{zoneTitle}</span>
-                <span className={`text-[11px] tabular shrink-0 ${isOpen ? 'text-cyan-700 font-extrabold' : 'text-ink-faint'}`}>
-                  {zChecked}/{zItems.length}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {activeGroupZoneList.map(([zoneTitle, items]) => {
-          const isOpen = !!openZones[zoneTitle];
-          const zChecked = items.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null).length;
-          return (
-            <div key={zoneTitle} className="bg-surface border border-line rounded-2xl overflow-hidden shadow-xs">
-              <div className="w-full bg-sunken/70 px-4 py-3 border-b border-line flex items-center justify-between gap-2">
+          {/* 7개 구역 단일 선택 칩 (원하는 구역으로 바로 이동·수정 가능) */}
+          <div className="flex flex-wrap gap-1.5 pt-0.5">
+            {orderedZoneList.map(([zTitle, zItems], idx) => {
+              const zChecked = zItems.filter((it) => selectedStocks[it.barcode] !== undefined && selectedStocks[it.barcode] !== null).length;
+              const isCurrent = idx === safeZoneIdx;
+              const isAllDone = zItems.length > 0 && zChecked === zItems.length;
+              const shortLabel = zTitle.replace(/^[^\s]+\s/, '');
+              return (
                 <button
+                  key={zTitle}
                   type="button"
-                  onClick={() => toggleZone(zoneTitle)}
-                  className="flex-1 flex items-center gap-2 text-left min-w-0"
+                  onClick={() => goToZone(idx)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
+                    isCurrent
+                      ? 'bg-cyan-600 text-white border-cyan-600 shadow-xs'
+                      : isAllDone
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                        : 'bg-canvas text-ink-soft border-line hover:bg-sunken'
+                  }`}
                 >
-                  <span className="font-bold text-sm text-ink truncate">{zoneTitle}</span>
-                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-cyan-800 border border-cyan-200 tabular shrink-0">
-                    {zChecked} / {items.length}
+                  <span>{isAllDone && !isCurrent ? '✓' : `${idx + 1}.`}</span>
+                  <span>{shortLabel}</span>
+                  <span className={`tabular ${isCurrent ? 'text-cyan-100' : isAllDone ? 'text-emerald-700' : 'text-ink-faint'}`}>
+                    {zChecked}/{zItems.length}
                   </span>
                 </button>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {zChecked > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => handleResetZone(zoneTitle, items)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors"
-                      title={`${zoneTitle} 체크 내용 초기화`}
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      초기화
-                    </button>
-                  )}
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 현재 진행 구역 카드 (단일 집중 표시 · 아코디언 없음) */}
+        {currentZoneTitle && (
+          <div className="bg-surface border border-line rounded-2xl overflow-hidden shadow-xs">
+            <div className="w-full bg-sunken/70 px-4 py-3 border-b border-line flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="font-bold text-sm text-ink truncate">{currentZoneTitle}</span>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-cyan-800 border border-cyan-200 tabular shrink-0">
+                  {currentZoneChecked} / {currentZoneItems.length}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {currentZoneChecked > 0 && (
                   <button
                     type="button"
-                    onClick={() => toggleZone(zoneTitle)}
-                    className="p-1 text-ink-faint hover:text-ink transition-colors"
-                    aria-label={`${zoneTitle} 접기/펼치기`}
+                    onClick={() => handleResetZone(currentZoneTitle, currentZoneItems)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition-colors"
+                    title={`${currentZoneTitle} 체크 내용 초기화`}
                   >
-                    {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    <RotateCcw className="w-3 h-3" />
+                    초기화
                   </button>
-                </div>
+                )}
               </div>
+            </div>
 
-              {isOpen && (
-                <div className="divide-y divide-line">
-                  {zoneTitle === '🧊 얼음컵 냉장고' && (
-                    <div className="px-4 py-3 bg-cyan-50/90 border-b border-cyan-200 flex items-start gap-2.5">
-                      <span className="text-base leading-none shrink-0 mt-0.5">📢</span>
-                      <div className="text-xs leading-relaxed text-cyan-950 break-keep">
-                        <p className="font-extrabold">수직냉동고 아래에서 재고를 채워 주세요.</p>
-                        <p className="text-cyan-800 mt-0.5">
-                          채운 뒤에도 <strong>1줄 이상 자리가 비어 있으면</strong> 아래 발주 버튼을 눌러주세요.
-                        </p>
-                      </div>
+            <div className="divide-y divide-line">
+              {currentZoneTitle === '🧊 얼음컵 냉동고' && (
+                <div className="px-4 py-3 bg-cyan-50/90 border-b border-cyan-200 flex items-start gap-2.5">
+                  <span className="text-base leading-none shrink-0 mt-0.5">📢</span>
+                  <div className="text-xs leading-relaxed text-cyan-950 break-keep">
+                    <p className="font-extrabold">수직냉동고 아래에서 재고를 채워 주세요.</p>
+                    <p className="text-cyan-800 mt-0.5">
+                      채운 뒤에도 <strong>1줄 이상 자리가 비어 있으면</strong> 아래 발주 버튼을 눌러주세요.
+                    </p>
+                  </div>
+                </div>
+              )}
+              {(() => {
+                const visibleItems = showUncheckedOnly
+                  ? currentZoneItems.filter((it) => selectedStocks[it.barcode] === undefined || selectedStocks[it.barcode] === null)
+                  : currentZoneItems;
+                if (visibleItems.length === 0) {
+                  return (
+                    <div className="px-4 py-8 text-center text-xs font-semibold text-emerald-700 bg-emerald-50/40">
+                      ✨ {currentZoneTitle}의 모든 상품이 체크되었습니다! 아래 버튼으로 다음 구역을 진행해 주세요.
                     </div>
-                  )}
-                  {(() => {
-                    const visibleItems = showUncheckedOnly
-                      ? items.filter((it) => selectedStocks[it.barcode] === undefined || selectedStocks[it.barcode] === null)
-                      : items;
-                    if (visibleItems.length === 0) {
-                      return (
-                        <div className="px-4 py-6 text-center text-xs font-semibold text-emerald-700 bg-emerald-50/40">
-                          ✨ 이 구역의 모든 상품이 체크되었습니다!
-                        </div>
-                      );
-                    }
-                    return visibleItems.map((it) => {
+                  );
+                }
+                return visibleItems.map((it) => {
                       const chosen = selectedStocks[it.barcode];
                       const isChecked = chosen !== undefined && chosen !== null;
                       const isNeedsOrder = isChecked && chosen! < it.targetStock;
@@ -1131,35 +1083,58 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
                           </div>
                         </div>
                       );
-                    });
-                  })()}
-                </div>
-              )}
+                });
+              })()}
             </div>
-          );
-        })}
+          </div>
+        )}
       </div>
 
-      {/* 4. 하단 [카테고리별 완료 및 전송] 버튼 */}
-      <button
-        type="button"
-        onClick={() => setShowConfirmModal(true)}
-        disabled={activeGroupCheckedItems.length === 0}
-        className="w-full py-4 rounded-2xl bg-cyan-600 hover:bg-cyan-700 disabled:opacity-50 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 transition-all"
-      >
-        <Send className="w-5 h-5" />
-        <span>✅ [{activeGroupLabel}] 완료 및 전송 ({activeGroupCheckedItems.length}/{activeGroupItems.length})</span>
-      </button>
+      {/* 4. 하단 순차 진행 버튼 (1~6단계: 다음 구역 시작 / 7단계: 전체 완료 및 전송) */}
+      <div className="flex items-center gap-2">
+        {safeZoneIdx > 0 && (
+          <button
+            type="button"
+            onClick={() => goToZone(safeZoneIdx - 1)}
+            className="h-14 px-3.5 rounded-2xl bg-surface hover:bg-sunken border border-line text-ink-soft font-bold text-xs flex items-center justify-center gap-1 shrink-0 transition-colors"
+            title="이전 구역으로 돌아가기"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            <span>이전</span>
+          </button>
+        )}
 
-      {/* 5. 카테고리별 최종 확인 및 전송 모달 */}
+        {!isLastZone ? (
+          <button
+            type="button"
+            onClick={handleCompleteZoneAndNext}
+            className="flex-1 h-14 px-4 rounded-2xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition-all"
+          >
+            <span className="truncate">✅ {currentZoneTitle.replace(/^[^\s]+\s/, '')} 완료 → 다음: {nextZoneTitle}</span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowConfirmModal(true)}
+            disabled={checkedCount === 0}
+            className="flex-1 h-14 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-extrabold text-base shadow-md flex items-center justify-center gap-2 transition-all"
+          >
+            <Send className="w-5 h-5" />
+            <span>🏁 저온 전체 완료 및 전송 ({checkedCount}/{checklistItems.length})</span>
+          </button>
+        )}
+      </div>
+
+      {/* 5. 저온 전체 최종 확인 및 전송 모달 (7단계 완료 시 1회 통합 전송) */}
       {showConfirmModal && (
         <div className="fixed inset-0 z-50 bg-ink/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
           <div className="bg-surface rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col shadow-2xl animate-rise overflow-hidden">
             <div className="p-5 border-b border-line flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-extrabold text-ink">✅ {activeGroupLabel} 완료 및 전송</h3>
+                <h3 className="text-lg font-extrabold text-ink">🏁 저온 전체 완료 및 전송</h3>
                 <p className="text-xs text-ink-soft mt-0.5">
-                  발주 필요 <strong className="text-red-600">{activeGroupOrderItems.length}종</strong> · 충분 <strong className="text-emerald-700">{activeGroupCheckedItems.length - activeGroupOrderItems.length}종</strong>
+                  총 {checkedCount}종 확인 · 발주 필요 <strong className="text-red-600">{orderItemsAll.length}종</strong> · 충분 <strong className="text-emerald-700">{checkedCount - orderItemsAll.length}종</strong>
                 </p>
               </div>
               <button
@@ -1172,19 +1147,39 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
             </div>
 
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
-              {activeGroupUncheckedItems.length > 0 && (
-                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900">
-                  ℹ️ {activeGroupLabel} 미선택 상품 <strong>{activeGroupUncheckedItems.length}개</strong>는 제외하고, 선택하신 <strong>{activeGroupCheckedItems.length}개</strong>만 전송됩니다.
+              {incompleteZones.length > 0 && (
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 space-y-2">
+                  <p className="font-bold">
+                    ℹ️ 미체크 상품이 남은 구역 ({incompleteZones.length}곳 · 총 {uncheckedItems.length}개)
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {incompleteZones.map((z) => (
+                      <button
+                        key={z.zTitle}
+                        type="button"
+                        onClick={() => {
+                          setShowConfirmModal(false);
+                          goToZone(z.idx);
+                        }}
+                        className="px-2 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold hover:bg-amber-100 transition-colors"
+                      >
+                        {z.zTitle} ({z.doneCnt}/{z.total})
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-amber-800">
+                    구역 버튼을 누르면 바로 돌아가서 마저 체크할 수 있습니다. 그대로 전송하면 체크된 {checkedCount}종만 반영됩니다.
+                  </p>
                 </div>
               )}
 
               {/* 발주 필요 품목 우선 확인 & 즉시 수정 */}
               <div className="space-y-2">
                 <h4 className="text-xs font-extrabold text-ink-soft px-1">
-                  📋 {activeGroupLabel} 체크 내역 ({activeGroupCheckedItems.length}개 · 발주 필요 {activeGroupOrderItems.length}개)
+                  📋 전체 체크 내역 ({checkedCount}개 · 발주 필요 {orderItemsAll.length}개)
                 </h4>
                 <div className="divide-y divide-line border border-line rounded-2xl overflow-hidden bg-canvas">
-                  {[...activeGroupCheckedItems]
+                  {[...checkedItems]
                     .sort((a, b) => {
                       const aNeed = selectedStocks[a.barcode]! < a.targetStock ? 0 : 1;
                       const bNeed = selectedStocks[b.barcode]! < b.targetStock ? 0 : 1;
@@ -1243,10 +1238,10 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
               <button
                 type="button"
                 onClick={handleFinalConfirm}
-                className="flex-1 h-12 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm"
+                className="flex-1 h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm"
               >
                 <Send className="w-4 h-4" />
-                <span>✅ [{activeGroupLabel}] 완료 및 전송</span>
+                <span>🏁 저온 전체 완료 및 전송</span>
               </button>
             </div>
           </div>

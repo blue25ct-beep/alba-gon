@@ -394,11 +394,11 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       const zoneOrder = [
         '🥗 쇼케이스 A',
         '🥛 쇼케이스 B',
+        '🧺 하단 바구니',
+        '🧊 얼음컵 냉동고',
         '🥶 수직 냉동고 A',
         '🥶 수직 냉동고 B',
-        '🧊 얼음컵 냉장고',
         '🍞 빵 진열대',
-        '🧺 하단 바구니',
       ];
       const byZone = new Map<string, typeof itemsToOrder>();
       itemsToOrder.forEach((it) => {
@@ -963,11 +963,11 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                 const zoneOrder = [
                   '🥗 쇼케이스 A',
                   '🥛 쇼케이스 B',
+                  '🧺 하단 바구니',
+                  '🧊 얼음컵 냉동고',
                   '🥶 수직 냉동고 A',
                   '🥶 수직 냉동고 B',
-                  '🧊 얼음컵 냉장고',
                   '🍞 빵 진열대',
-                  '🧺 하단 바구니',
                 ];
                 const byZone = new Map<string, typeof itemsToOrder>();
                 itemsToOrder.forEach((it) => {
