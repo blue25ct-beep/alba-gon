@@ -274,6 +274,45 @@ export const storageService = {
     }
   },
 
+  // 주류 목표재고 공식(3/6/12) 개편 시 1회성 마이그레이션 — 과거 브라우저 캐시의 24/20 값만 정리하고 이후 수동 수정은 그대로 유지
+  migrateLiquorTargetStocksOnce(liquorMap: Record<string, { targetStock: number }>): boolean {
+    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v2';
+    try {
+      if (localStorage.getItem(MIGRATION_KEY) === 'done') return false;
+      const customized = this.getCustomizedSettings();
+      let customChanged = false;
+      Object.entries(liquorMap).forEach(([bc, cfg]) => {
+        if (customized[bc] && customized[bc].targetStock !== cfg.targetStock) {
+          customized[bc] = { ...customized[bc], targetStock: cfg.targetStock };
+          customChanged = true;
+        }
+      });
+      if (customChanged) {
+        localStorage.setItem(KEYS.CUSTOMIZED_PRODUCT_SETTINGS, JSON.stringify(customized));
+      }
+
+      const raw = localStorage.getItem(KEYS.PRODUCTS);
+      if (raw) {
+        const list: Product[] = JSON.parse(raw);
+        let prodChanged = false;
+        list.forEach((p) => {
+          const cfg = liquorMap[p.barcode];
+          if (cfg && p.targetStock !== cfg.targetStock) {
+            p.targetStock = cfg.targetStock;
+            prodChanged = true;
+          }
+        });
+        if (prodChanged) {
+          localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(list));
+        }
+      }
+      localStorage.setItem(MIGRATION_KEY, 'done');
+      return true;
+    } catch {
+      return false;
+    }
+  },
+
 getProducts(): Product[] {
     try {
       const customized = this.getCustomizedSettings();

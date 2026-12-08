@@ -27,6 +27,7 @@ import { OrderFailureModal } from '../components/OrderFailureModal';
 import { ProductStockSetupModal } from '../components/ProductStockSetupModal';
 import { RestoreAuditModal } from '../components/RestoreAuditModal';
 import { TRIANGLE_KIMBAP_BASIC, TRIANGLE_KIMBAP_THU_EXTRA, DEFAULT_CHILLED_CHECKLIST_BARCODES } from '../components/ChilledChecklistPanel';
+import { DEFAULT_LIQUOR_CHECKLIST_BARCODES } from '../components/LiquorChecklistPanel';
 
 
 export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' | 'SPCHAIN' | null; onThemeChange?: (theme: 'sage' | 'blue' | 'neutral') => void; onTitleChange?: (title: string) => void }> = ({ initialCategory, onThemeChange, onTitleChange }) => {
@@ -213,6 +214,9 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
 
   const loadData = () => {
     setAudits(storageService.getAudits());
+    // 주류 3/6/12 목표재고 1회성 마이그레이션 (과거 브라우저 캐시의 24/20 값 자동 정리)
+    storageService.migrateLiquorTargetStocksOnce(DEFAULT_LIQUOR_CHECKLIST_BARCODES);
+
     setProducts(storageService.getProducts());
     setAliases(storageService.getAliases());
     setFailures(storageService.getOrderFailures());
@@ -345,7 +349,10 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
       .catch(() => {});
 
     const unsubProducts = cloudSyncService.onProductsUpdate(() => {
-      setProducts(storageService.getProducts());
+      // 주류 3/6/12 목표재고 1회성 마이그레이션 (과거 브라우저 캐시의 24/20 값 자동 정리)
+    storageService.migrateLiquorTargetStocksOnce(DEFAULT_LIQUOR_CHECKLIST_BARCODES);
+
+    setProducts(storageService.getProducts());
     });
 
     const unsubAuth = cloudSyncService.onAuthUpdate((newWorkers) => {
@@ -392,13 +399,16 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
     const { product, alias } = storageService.findProduct(audit.barcode);
 
     const chilledCfg = DEFAULT_CHILLED_CHECKLIST_BARCODES[audit.barcode];
+    const liquorCfg = DEFAULT_LIQUOR_CHECKLIST_BARCODES[audit.barcode];
     const dayOverrideTarget = chilledCfg?.targetStockByDay?.[new Date().getDay()];
     const targetStock =
       dayOverrideTarget !== undefined
         ? dayOverrideTarget
-        : (product && product.targetStock !== undefined
-            ? product.targetStock
-            : (audit.targetStock !== undefined ? audit.targetStock : 1));
+        : (liquorCfg && !sessionEdited.has(audit.barcode) && audit.targetStock !== undefined
+            ? audit.targetStock
+            : (product && product.targetStock !== undefined
+                ? product.targetStock
+                : (audit.targetStock !== undefined ? audit.targetStock : 1)));
 
     const minOrderQty =
       product && product.minOrderQty !== undefined
