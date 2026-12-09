@@ -4817,7 +4817,7 @@
     "price": 1000,
     "cost": 400,
     "category": "상온",
-    "targetStock": 20,
+    "targetStock": 40,
     "minOrderQty": 20
   },
   {
@@ -4873,7 +4873,7 @@
     "price": 1800,
     "cost": 1176,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 18,
     "minOrderQty": 6
   },
   {
@@ -5209,7 +5209,7 @@
     "price": 1700,
     "cost": 884,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 18,
     "minOrderQty": 6
   },
   {
@@ -5638,7 +5638,7 @@
     "price": 7000,
     "cost": 4200,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -5866,7 +5866,7 @@
     "price": 850,
     "cost": 442,
     "category": "상온",
-    "targetStock": 20,
+    "targetStock": 60,
     "minOrderQty": 20
   },
   {
@@ -7220,7 +7220,7 @@
     "price": 8500,
     "cost": 5100,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -7229,7 +7229,7 @@
     "price": 6500,
     "cost": 3900,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -8093,7 +8093,7 @@
     "price": 6000,
     "cost": 3600,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -9047,7 +9047,7 @@
     "price": 8500,
     "cost": 5100,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -9493,7 +9493,7 @@
     "price": 7000,
     "cost": 4200,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -10477,7 +10477,7 @@
     "price": 1000,
     "cost": 550,
     "category": "상온",
-    "targetStock": 20,
+    "targetStock": 60,
     "minOrderQty": 20
   },
   {
@@ -10677,7 +10677,7 @@
     "price": 6500,
     "cost": 3900,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -10686,7 +10686,7 @@
     "price": 6000,
     "cost": 3600,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -10883,7 +10883,7 @@
     "price": 6000,
     "cost": 3600,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -11940,7 +11940,7 @@
     "price": 7000,
     "cost": 4200,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -12325,7 +12325,7 @@
     "price": 8500,
     "cost": 5100,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -13566,7 +13566,7 @@
     "price": 7000,
     "cost": 4200,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -13620,7 +13620,7 @@
     "price": 7000,
     "cost": 4200,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -13794,7 +13794,7 @@
     "price": 7000,
     "cost": 4200,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {
@@ -16093,7 +16093,7 @@
     "price": 8500,
     "cost": 5100,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1
   },
   {

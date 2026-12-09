@@ -4,12 +4,21 @@ import { QuantityModal } from '../components/QuantityModal';
 import { PhotoCaptureModal } from '../components/PhotoCaptureModal';
 import { AmbientQuickSearch } from '../components/AmbientQuickSearch';
 import { ProductThumbnail } from '../components/ProductThumbnail';
+import { MonThuCheckPanel, clearMonThuDraft } from '../components/MonThuCheckPanel';
+import {
+  MON_THU_CHECK_ITEMS,
+  MON_THU_GROUPS,
+  MonThuCheckState,
+  evaluateMonThuCrossCheck,
+  getWeekMondayKey,
+  readLocalMonThuState,
+} from '../data/monThuCheckConfig';
 import { ChilledChecklistPanel, clearChilledDraftStorage, DEFAULT_CHILLED_CHECKLIST_BARCODES, DEFAULT_CHILLED_CHECKLIST_ENTRIES, CHILLED_ZONE_FLOW } from '../components/ChilledChecklistPanel';
 import { LiquorChecklistPanel, clearLiquorDraftStorage, DEFAULT_LIQUOR_CHECKLIST_BARCODES, DEFAULT_LIQUOR_CHECKLIST_ENTRIES } from '../components/LiquorChecklistPanel';
 import { AuditItem, Product } from '../types';
 import { storageService } from '../services/storage';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
-import { Trash2, Camera, RefreshCw, Check, Lock, Send, Clock, X, Search } from 'lucide-react';
+import { Trash2, Camera, RefreshCw, Check, Lock, Send, Clock, X, Search, ClipboardCheck } from 'lucide-react';
 import { soundManager } from '../services/sound';
 import {
   formatSearchableProductName,
@@ -70,8 +79,9 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
 
   const isChilledWindowOpen = isChilledCheckWindowOpen(nowMs);
   const isChilledAllowed = isChilledWindowOpen || chilledAdminBypass;
-  const [ambientSubMode, setAmbientSubMode] = useState<'SCAN' | 'SEARCH'>('SCAN');
+  const [ambientSubMode, setAmbientSubMode] = useState<'SCAN' | 'SEARCH' | 'MON_THU'>('SCAN');
   const [ambientPreviewImg, setAmbientPreviewImg] = useState<{ url: string; name: string } | null>(null);
+  const [monThuState, setMonThuState] = useState<MonThuCheckState | null>(() => readLocalMonThuState());
 
   useEffect(() => {
     const refreshNow = () => setNowMs(Date.now());
@@ -239,6 +249,10 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       setProducts(storageService.getProducts());
     });
 
+    const unsubMonThu = cloudSyncService.onMonThuCheckUpdate((st) => {
+      setMonThuState(st);
+    });
+
     return () => {
       document.removeEventListener('visibilitychange', handleWakeup);
       window.removeEventListener('pageshow', handleWakeup);
@@ -247,6 +261,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       unsubClear();
       if(typeof unsubAuth !== "undefined") unsubAuth();
       unsubProducts();
+      unsubMonThu();
       cloudSyncService.disconnect();
     };
   }, []);
@@ -401,6 +416,161 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     } catch (err) {
       console.error(err);
       alert('저장 중 오류가 발생했습니다.');
+    }
+  };
+
+  // 상온 월·목 정기체크 (생수·팬티·삼선슬리퍼 24종) 제출 및 교차검증 처리
+  const handleSubmitMonThuCheck = (payload: {
+    counts: Record<string, number>;
+    waterRestockedConfirmed: boolean;
+    slot: 'monday' | 'thursday';
+    weekKey: string;
+    dateKey: string;
+    dayOfWeek: number;
+  }) => {
+    const nowStr = formatKstDateTime();
+    const snapshot = {
+      dateKey: payload.dateKey,
+      dayOfWeek: payload.dayOfWeek,
+      workerName: workerName || '근무자',
+      submittedAt: nowStr,
+      timestamp: Date.now(),
+      waterRestockedConfirmed: payload.waterRestockedConfirmed,
+      counts: payload.counts,
+    };
+
+    const baseState: MonThuCheckState =
+      monThuState && monThuState.weekKey === payload.weekKey
+        ? { ...monThuState, updatedAt: Date.now() }
+        : { weekKey: payload.weekKey, updatedAt: Date.now() };
+
+    const nextState: MonThuCheckState = {
+      ...baseState,
+      [payload.slot]: snapshot,
+      updatedAt: Date.now(),
+    };
+
+    setMonThuState(nextState);
+    cloudSyncService.broadcastMonThuCheck(nextState);
+    clearMonThuDraft();
+    soundManager.playSaveSuccess();
+
+    if (payload.slot === 'monday') {
+      // 월요일(1차): 발주 목록에 넣지 않고 기록만 보관 + 디스코드 요약 전송
+      let msg =
+        `📋 **[정기체크 1차(월) 기록 완료 · 생수·팬티·슬리퍼]** — ${nowStr}\n` +
+        `• **근무자**: ${workerName || '근무자'}\n` +
+        `• **생수 보충**: ✅ 워크인 쿨러·상온 진열대 낱개 보충 완료 후 번들 확인\n` +
+        `• **안내**: 월요일은 기록만 저장됩니다. **목요일 2차 체크와 숫자가 동일한 부족 품목만** 자동 발주됩니다.\n` +
+        `────────────────────────\n`;
+      for (const g of MON_THU_GROUPS) {
+        const items = MON_THU_CHECK_ITEMS.filter((it) => it.group === g.id);
+        const line = items
+          .map((it) => {
+            const v = payload.counts[it.barcode];
+            const mark = v < it.targetCount ? '🔴' : '';
+            return `${mark}${it.label}: ${v}${it.unitLabel}`;
+          })
+          .join(' / ');
+        msg += `**${g.title}**\n  ${line}\n`;
+      }
+      sendDiscordNotification(msg);
+
+      setToastMessage({
+        text: '📋 월요일 1차 정기체크 기록 완료!',
+        sub: '목요일 2차 체크와 비교 후 발주가 자동 확정됩니다.',
+      });
+      setTimeout(() => setToastMessage(null), 4000);
+      return;
+    }
+
+    // 목요일(2차): 직전 월요일과 엄격 일치 교차검증 수행
+    const result = evaluateMonThuCrossCheck(nextState);
+
+    if (result.hasMonday) {
+      // 1) 월 == 목 동일 AND 목표 미만 품목만 유앤미(상온) 발주 목록(audits)에 자동 편성
+      if (result.confirmedOrders.length > 0) {
+        result.confirmedOrders.forEach((row) => {
+          const master = products.find((p) => p.barcode === row.item.barcode);
+          storageService.saveAudit({
+            barcode: row.item.barcode,
+            productName: master?.name || row.item.fullName,
+            stockCount: (row.thuCount ?? 0) * row.item.unitMultiplier,
+            targetStock: row.item.targetCount * row.item.unitMultiplier,
+            minOrderQty: row.item.unitMultiplier,
+            photoUrls: [],
+            isUnmapped: false,
+            workerName: `${workerName || '근무자'}(월목일치)`,
+            vendor: 'younme',
+            category: master?.category || '상온',
+          });
+        });
+        const updated = storageService.getAudits();
+        setAudits(updated);
+        cloudSyncService.broadcastAudits(updated, 'WORKER');
+      }
+
+      let msg =
+        `✅ **[정기체크 2차(목) 교차검증 완료 · 생수·팬티·슬리퍼]** — ${nowStr}\n` +
+        `• **1차(월)**: ${nextState.monday?.workerName || '-'} (${nextState.monday?.submittedAt || '-'})\n` +
+        `• **2차(목)**: ${workerName || '근무자'} (${nowStr}) · 생수 낱개 보충 완료\n` +
+        `• **결과**: 🔴 발주 확정 **${result.confirmedOrders.length}건** | ⚠️ 불일치 보류 **${result.mismatchShortages.length}건** | 🟢 충분 **${result.sufficient.length}건**\n` +
+        `────────────────────────\n`;
+
+      if (result.confirmedOrders.length > 0) {
+        msg += `🔴 **[발주 확정 · 월=목 동일 & 부족]** (관리자 발주표 자동 편성)\n`;
+        result.confirmedOrders.forEach((row, idx) => {
+          const orderDesc =
+            row.item.unitMultiplier > 1
+              ? `**${row.shortageUnits}번들 (${row.orderQty}병)**`
+              : `**${row.orderQty}개**`;
+          msg += `${idx + 1}. **${row.item.fullName}** (월 ${row.monCount} = 목 ${row.thuCount} / 목표 ${row.item.targetCount}${row.item.unitLabel} → 발주 ${orderDesc})\n`;
+        });
+      } else {
+        msg += `✨ 월·목 일치하는 부족 품목이 없어 자동 발주 대상은 0건입니다.\n`;
+      }
+
+      if (result.mismatchShortages.length > 0) {
+        msg += `\n⚠️ **[수량 불일치 보류 · 월≠목]** (자동 발주 제외 · 관리자 화면에서 확인 가능)\n`;
+        result.mismatchShortages.forEach((row, idx) => {
+          msg += `${idx + 1}. ${row.item.fullName} (월 ${row.monCount} → 목 ${row.thuCount} / 목표 ${row.item.targetCount}${row.item.unitLabel})\n`;
+        });
+      }
+      sendDiscordNotification(msg);
+
+      setToastMessage({
+        text: `✅ 목요일 교차검증 완료! (발주 확정 ${result.confirmedOrders.length}건)`,
+        sub:
+          result.mismatchShortages.length > 0
+            ? `수량 불일치 ${result.mismatchShortages.length}건은 보류 처리되었습니다.`
+            : '확정 품목이 관리자 발주표에 자동 반영되었습니다.',
+      });
+      setTimeout(() => setToastMessage(null), 4500);
+    } else {
+      // 이번 주 월요일 기록이 없는 상태에서 목요일 체크 시: 자동 발주 보류 + 디스코드 안내
+      let msg =
+        `⚠️ **[정기체크 2차(목) 기록 완료 · 월요일 기록 없음]** — ${nowStr}\n` +
+        `• **근무자**: ${workerName || '근무자'} (생수 낱개 보충 완료)\n` +
+        `• **안내**: 이번 주 월요일 1차 기록이 없어 교차검증 자동 발주를 보류했습니다. 관리자 화면에서 확인해 주세요.\n` +
+        `────────────────────────\n`;
+      for (const g of MON_THU_GROUPS) {
+        const items = MON_THU_CHECK_ITEMS.filter((it) => it.group === g.id);
+        const line = items
+          .map((it) => {
+            const v = payload.counts[it.barcode];
+            const mark = v < it.targetCount ? '🔴' : '';
+            return `${mark}${it.label}: ${v}${it.unitLabel}`;
+          })
+          .join(' / ');
+        msg += `**${g.title}**\n  ${line}\n`;
+      }
+      sendDiscordNotification(msg);
+
+      setToastMessage({
+        text: '⚠️ 정기체크 기록 전송 완료 (월요일 기록 없음)',
+        sub: '관리자 화면에서 수치를 확인 후 발주할 수 있습니다.',
+      });
+      setTimeout(() => setToastMessage(null), 4000);
     }
   };
 
@@ -1329,54 +1499,87 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
         </div>
       )}
 
-      {/* 상온(YOUNME) 전용: 바코드 스캔 ↔ 빈칸 사진 빠른 검색 2모드 전환 */}
-      {selectedCategory === 'YOUNME' && (
-        <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-sunken border border-line">
-            <button
-              type="button"
-              onClick={() => setAmbientSubMode('SCAN')}
-              className={`h-10 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
-                ambientSubMode === 'SCAN'
-                  ? 'bg-surface text-sage shadow-xs border border-sage/30'
-                  : 'text-ink-soft hover:text-ink'
-              }`}
-            >
-              <Camera className="w-4 h-4" />
-              <span>바코드 스캔</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setAmbientSubMode('SEARCH')}
-              className={`h-10 rounded-xl text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all ${
-                ambientSubMode === 'SEARCH'
-                  ? 'bg-surface text-sage shadow-xs border border-sage/30'
-                  : 'text-ink-soft hover:text-ink'
-              }`}
-            >
-              <Search className="w-4 h-4" />
-              <span>빈칸 사진 검색</span>
-            </button>
-          </div>
+      {/* 상온(YOUNME) 전용: 바코드 스캔 ↔ 빈칸 사진 검색 ↔ 월·목 정기체크 3모드 전환 */}
+      {selectedCategory === 'YOUNME' && (() => {
+        const bizToday = getBusinessDateKey();
+        const bizDow = getBusinessDayOfWeek();
+        const curWeekKey = getWeekMondayKey();
+        const alreadySubmittedToday = Boolean(
+          monThuState &&
+          monThuState.weekKey === curWeekKey &&
+          (monThuState.monday?.dateKey === bizToday || monThuState.thursday?.dateKey === bizToday)
+        );
+        const needMonThuBadge = (bizDow === 1 || bizDow === 4) && !alreadySubmittedToday;
 
-          {ambientSubMode === 'SCAN' ? (
-            <BarcodeScanner
-              onDetected={handleBarcodeDetected}
-              onQuickZeroSave={handleQuickZeroSave}
-              categoryMode="YOUNME"
-              isPaused={step !== 'IDLE'}
-            />
-          ) : (
-            <AmbientQuickSearch
-              products={products}
-              existingAudits={audits}
-              onQuickZeroSave={handleQuickZeroSave}
-              onSelectForQuantity={handleBarcodeDetected}
-              onPreviewImage={(url, name) => setAmbientPreviewImg({ url, name })}
-            />
-          )}
-        </div>
-      )}
+        return (
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-sunken border border-line">
+              <button
+                type="button"
+                onClick={() => setAmbientSubMode('SCAN')}
+                className={`h-10 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all ${
+                  ambientSubMode === 'SCAN'
+                    ? 'bg-surface text-sage shadow-xs border border-sage/30'
+                    : 'text-ink-soft hover:text-ink'
+                }`}
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>스캔</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAmbientSubMode('SEARCH')}
+                className={`h-10 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all ${
+                  ambientSubMode === 'SEARCH'
+                    ? 'bg-surface text-sage shadow-xs border border-sage/30'
+                    : 'text-ink-soft hover:text-ink'
+                }`}
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span>사진검색</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setAmbientSubMode('MON_THU')}
+                className={`relative h-10 rounded-xl text-[11px] font-extrabold flex items-center justify-center gap-1 transition-all ${
+                  ambientSubMode === 'MON_THU'
+                    ? 'bg-surface text-sage shadow-xs border border-sage/30'
+                    : 'text-ink-soft hover:text-ink'
+                }`}
+              >
+                <ClipboardCheck className="w-3.5 h-3.5" />
+                <span>월·목체크</span>
+                {needMonThuBadge && (
+                  <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse absolute top-1.5 right-1.5" />
+                )}
+              </button>
+            </div>
+
+            {ambientSubMode === 'SCAN' ? (
+              <BarcodeScanner
+                onDetected={handleBarcodeDetected}
+                onQuickZeroSave={handleQuickZeroSave}
+                categoryMode="YOUNME"
+                isPaused={step !== 'IDLE'}
+              />
+            ) : ambientSubMode === 'SEARCH' ? (
+              <AmbientQuickSearch
+                products={products}
+                existingAudits={audits}
+                onQuickZeroSave={handleQuickZeroSave}
+                onSelectForQuantity={handleBarcodeDetected}
+                onPreviewImage={(url, name) => setAmbientPreviewImg({ url, name })}
+              />
+            ) : (
+              <MonThuCheckPanel
+                onSubmitMonThuCheck={handleSubmitMonThuCheck}
+                onPreviewImage={(url, name) => setAmbientPreviewImg({ url, name })}
+                alreadySubmittedToday={alreadySubmittedToday}
+              />
+            )}
+          </div>
+        );
+      })()}
 
       {/* 스캔 목록 */}
       <section className="space-y-3">

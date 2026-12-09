@@ -36,8 +36,17 @@ import { DEFAULT_LIQUOR_CHECKLIST_BARCODES } from '../components/LiquorChecklist
 import { getSeasonOrderContext } from '../utils/seasonCalendar';
 import { checkAndNotifySeasonAlerts } from '../services/seasonAlertService';
 import { getBusinessDateKey, getBusinessDateParts } from '../utils/businessDay';
+import {
+  MON_THU_CHECK_MAP,
+  MonThuCheckState,
+  MonThuCrossCheckRow,
+  evaluateMonThuCrossCheck,
+  getWeekMondayKey,
+  readLocalMonThuState,
+  writeLocalMonThuState,
+} from '../data/monThuCheckConfig';
 
-const EXPECTED_BOT_VERSION = '2026-12-09.2';
+const EXPECTED_BOT_VERSION = '2026-12-09.3';
 
 
 export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' | 'SPCHAIN' | null; onThemeChange?: (theme: 'sage' | 'blue' | 'neutral') => void; onTitleChange?: (title: string) => void }> = ({ initialCategory, onThemeChange, onTitleChange }) => {
@@ -77,6 +86,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
   const [expandedArchiveDate, setExpandedArchiveDate] = useState<string | null>(null);
   const [pendingDPlus1Barcodes, setPendingDPlus1Barcodes] = useState<string[]>([]);
   const [botVersionInfo, setBotVersionInfo] = useState<{ connected: boolean; version?: string }>({ connected: false });
+  const [monThuState, setMonThuState] = useState<MonThuCheckState | null>(() => readLocalMonThuState());
 
   // 관리자 화면에서 개별 삭제 / 목록 비우기 / 발주 완료한 자동 삼각김밥 추적 (오전 6시 KST 영업일 기준 영구 저장 → 새로고침 후 부활 방지)
   const [dismissedAutoKimbaps, setDismissedAutoKimbaps] = useState<Set<string>>(() => {
@@ -376,6 +386,20 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
       if (time) setLastSyncTime(time);
     });
 
+    const unsubMonThu = cloudSyncService.onMonThuCheckUpdate((st) => {
+      setMonThuState(st);
+    });
+
+    fetch('http://localhost:3001/api/mon-thu-check')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.success && data.state && typeof data.state.weekKey === 'string') {
+          writeLocalMonThuState(data.state);
+          setMonThuState(data.state);
+        }
+      })
+      .catch(() => {});
+
     // 발주 패턴 변경 사전 예고(D-1) / 당일 전환 / 2028년 이후 공휴일 달력 만료 알림 체크
     checkAndNotifySeasonAlerts(storageService.getSettings().discordWebhookUrl);
 
@@ -407,6 +431,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
       unsubStatus();
       unsubHistory();
       unsubProducts();
+      unsubMonThu();
     };
   }, []);
 
@@ -419,14 +444,17 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
 
     const chilledCfg = DEFAULT_CHILLED_CHECKLIST_BARCODES[audit.barcode];
     const liquorCfg = DEFAULT_LIQUOR_CHECKLIST_BARCODES[audit.barcode];
+    const monThuCfg = MON_THU_CHECK_MAP[audit.barcode];
     const targetStock =
       chilledCfg && !sessionEdited.has(audit.barcode)
         ? resolveChilledTargetStock(chilledCfg, product, seasonCtx)
-        : (liquorCfg && !sessionEdited.has(audit.barcode) && audit.targetStock !== undefined
+        : (monThuCfg && !sessionEdited.has(audit.barcode) && audit.targetStock !== undefined
             ? audit.targetStock
-            : (product && product.targetStock !== undefined
-                ? product.targetStock
-                : (audit.targetStock !== undefined ? audit.targetStock : 1)));
+            : (liquorCfg && !sessionEdited.has(audit.barcode) && audit.targetStock !== undefined
+                ? audit.targetStock
+                : (product && product.targetStock !== undefined
+                    ? product.targetStock
+                    : (audit.targetStock !== undefined ? audit.targetStock : 1))));
 
     const minOrderQty =
       product && product.minOrderQty !== undefined
@@ -531,6 +559,30 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         workerName: kimbapWorkerLabel,
       };
     });
+
+  const handleAddMonThuMismatchToOrder = (row: MonThuCrossCheckRow) => {
+    const master = products.find((p) => p.barcode === row.item.barcode);
+    const thuCount = row.thuCount ?? 0;
+    storageService.saveAudit({
+      barcode: row.item.barcode,
+      productName: master?.name || row.item.fullName,
+      stockCount: thuCount * row.item.unitMultiplier,
+      targetStock: row.item.targetCount * row.item.unitMultiplier,
+      minOrderQty: row.item.unitMultiplier,
+      photoUrls: [],
+      isUnmapped: false,
+      workerName: '점장님승인(변동)',
+      vendor: 'younme',
+      category: master?.category || '상온',
+    });
+    const updated = storageService.getAudits();
+    setAudits(updated);
+    cloudSyncService.broadcastAudits(updated, 'ADMIN');
+  };
+
+  const currentWeekMonThu =
+    monThuState && monThuState.weekKey === getWeekMondayKey() ? monThuState : null;
+  const monThuCrossResult = currentWeekMonThu ? evaluateMonThuCrossCheck(currentWeekMonThu) : null;
 
   const combinedOrderItems: OrderItem[] = [...orderItems, ...autoKimbapOrderItems];
 
@@ -1557,6 +1609,86 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         </section>
         )}
       </div>
+
+      {/* 이번 주 월·목 정기체크 교차검증 현황 카드 (생수·팬티·삼선슬리퍼) */}
+      {(tempFilter === 'ALL' || tempFilter === 'YOUNME') && currentWeekMonThu && monThuCrossResult && (
+        <section className="mt-4 bg-white border border-emerald-200 rounded-3xl p-5 shadow-sm space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-base font-extrabold text-emerald-900">
+                📋 이번 주 월·목 정기체크 교차검증 (생수·팬티·삼선슬리퍼)
+              </h3>
+              <p className="text-xs text-ink-soft mt-0.5">
+                월요일 1차:{' '}
+                {currentWeekMonThu.monday ? (
+                  <strong className="text-emerald-800">
+                    ✅ {currentWeekMonThu.monday.workerName} ({currentWeekMonThu.monday.submittedAt})
+                  </strong>
+                ) : (
+                  <span className="text-ink-faint">미입력</span>
+                )}{' '}
+                · 목요일 2차:{' '}
+                {currentWeekMonThu.thursday ? (
+                  <strong className="text-emerald-800">
+                    ✅ {currentWeekMonThu.thursday.workerName} ({currentWeekMonThu.thursday.submittedAt})
+                  </strong>
+                ) : (
+                  <span className="text-ink-faint">대기 중</span>
+                )}
+              </p>
+            </div>
+            {monThuCrossResult.hasMonday && monThuCrossResult.hasThursday && (
+              <div className="flex items-center gap-2 text-xs font-bold">
+                <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                  🔴 일치 확정 {monThuCrossResult.confirmedOrders.length}건
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                  ⚠️ 불일치 보류 {monThuCrossResult.mismatchShortages.length}건
+                </span>
+              </div>
+            )}
+          </div>
+
+          {monThuCrossResult.mismatchShortages.length > 0 && (
+            <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 space-y-2">
+              <p className="text-xs font-extrabold text-amber-900">
+                ⚠️ 월·목 수량 불일치 보류 품목 (자동 발주 제외 — 확인 후 필요 시 발주표에 추가)
+              </p>
+              <div className="divide-y divide-amber-200/70">
+                {monThuCrossResult.mismatchShortages.map((row) => {
+                  const alreadyInAudits = audits.some((a) => a.barcode === row.item.barcode);
+                  return (
+                    <div
+                      key={row.item.barcode}
+                      className="py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <span className="font-bold text-ink">{row.item.fullName}</span>
+                        <span className="ml-2 text-amber-900 tabular">
+                          월 <strong>{row.monCount}</strong> → 목 <strong>{row.thuCount}</strong> (목표 {row.item.targetCount}
+                          {row.item.unitLabel})
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={alreadyInAudits || row.orderQty <= 0}
+                        onClick={() => handleAddMonThuMismatchToOrder(row)}
+                        className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-600 hover:bg-amber-700 disabled:bg-sunken disabled:text-ink-faint text-white transition-colors shrink-0"
+                      >
+                        {alreadyInAudits
+                          ? '발주표 포함됨'
+                          : row.orderQty > 0
+                            ? `+ 발주표 추가 (${row.item.unitMultiplier > 1 ? `${row.shortageUnits}번들` : `${row.orderQty}개`})`
+                            : '목요일 충분'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
       
       {/* 액션 버튼 그룹 */}
       <div className="flex flex-wrap items-center gap-2 mt-4">

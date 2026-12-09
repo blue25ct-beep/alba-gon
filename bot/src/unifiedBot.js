@@ -30,7 +30,7 @@ const mqtt = require('mqtt');
 const { runDirectOrderAdd, fetchPendingDPlus1Barcodes, fetchYounmeSiteSnapshot } = require('./orderEngine');
 const { getSeasonTransitionAlerts } = require('./seasonCalendar');
 
-const BOT_VERSION = '2026-12-09.2';
+const BOT_VERSION = '2026-12-09.3';
 const SEASON_ALERTS_SENT_FILE = path.join(__dirname, '..', 'season_alerts_sent.json');
 
 function claimSeasonAlertKey(alertKey) {
@@ -101,6 +101,9 @@ const SETTINGS_BACKUP_FILE = path.join(__dirname, '..', 'settings_backup.json');
 
 const TOPIC_HISTORY_1060 = `albagom-v2/sync/store_1060/history`;
 const HISTORY_BACKUP_FILE = path.join(__dirname, '..', 'order_history_backup.json');
+
+const TOPIC_MON_THU_1060 = `albagom-v2/sync/store_1060/mon_thu_check`;
+const MON_THU_BACKUP_FILE = path.join(__dirname, '..', 'mon_thu_check_backup.json');
 
 const TOPIC_AUTO_ORDER_1060 = `albagom-v2/sync/store_1060/auto_order_eval`;
 
@@ -410,6 +413,7 @@ client.on('connect', () => {
     TOPIC_SETTINGS_1060,
     TOPIC_AUTO_ORDER_1060,
     TOPIC_HISTORY_1060,
+    TOPIC_MON_THU_1060,
   ]);
   
   // 봇 재시작 시, 혹은 클라우드 리셋 시 백업된 데이터로 강제 복구
@@ -434,6 +438,10 @@ client.on('connect', () => {
     }
     if (fs.existsSync(HISTORY_BACKUP_FILE)) {
       client.publish(TOPIC_HISTORY_1060, fs.readFileSync(HISTORY_BACKUP_FILE, 'utf8'), { retain: true });
+      restored = true;
+    }
+    if (fs.existsSync(MON_THU_BACKUP_FILE)) {
+      client.publish(TOPIC_MON_THU_1060, fs.readFileSync(MON_THU_BACKUP_FILE, 'utf8'), { retain: true });
       restored = true;
     }
     if (restored) console.log('[백업 시스템] 클라우드 데이터 복구 완료 (근무자/실사/상품/발주내역 유지)');
@@ -491,6 +499,18 @@ client.on('message', async (topic, message) => {
   // 2. 근무자 인증 목록
   if (topic === TOPIC_AUTH_1060) {
     try { fs.writeFileSync(AUTH_BACKUP_FILE, message.toString(), 'utf8'); } catch(e){}
+    return;
+  }
+
+  // 2-1. 월·목 정기체크(생수·팬티·슬리퍼) 교차검증 백업 동기화
+  if (topic === TOPIC_MON_THU_1060) {
+    try {
+      const parsed = JSON.parse(message.toString());
+      if (parsed && parsed.weekKey) {
+        fs.writeFileSync(MON_THU_BACKUP_FILE, JSON.stringify(parsed, null, 2), 'utf8');
+        console.log(`[월·목 정기체크] 주차(${parsed.weekKey}) 데이터 백업 완료 (월:${Boolean(parsed.monday)}, 목:${Boolean(parsed.thursday)})`);
+      }
+    } catch (e) {}
     return;
   }
 
@@ -1125,6 +1145,32 @@ app.get('/api/pending-dplus1', async (req, res) => {
   } catch (e) {
     return res.json({ success: false, barcodes: [], details: [] });
   }
+});
+
+app.get('/api/mon-thu-check', (req, res) => {
+  try {
+    if (fs.existsSync(MON_THU_BACKUP_FILE)) {
+      const data = JSON.parse(fs.readFileSync(MON_THU_BACKUP_FILE, 'utf8'));
+      return res.json({ success: true, state: data });
+    }
+  } catch (e) {}
+  res.json({ success: true, state: null });
+});
+
+app.post('/api/mon-thu-check', (req, res) => {
+  try {
+    const state = req.body;
+    if (state && typeof state.weekKey === 'string') {
+      fs.writeFileSync(MON_THU_BACKUP_FILE, JSON.stringify(state, null, 2), 'utf8');
+      if (client && client.connected) {
+        client.publish(TOPIC_MON_THU_1060, JSON.stringify(state), { qos: 1, retain: true });
+      }
+      return res.json({ success: true, state });
+    }
+  } catch (e) {
+    console.error('[월·목 정기체크] 저장 오류:', e.message);
+  }
+  res.status(400).json({ success: false });
 });
 
 app.post('/api/season-alert-claim', (req, res) => {

@@ -1,6 +1,7 @@
 import mqtt, { MqttClient } from 'mqtt';
 import { AuditItem, OrderHistoryEntry } from '../types';
 import { storageService } from './storage';
+import { MonThuCheckState, writeLocalMonThuState } from '../data/monThuCheckConfig';
 
 export interface AuditsSyncMessage {
   type: 'AUDITS_UPDATE' | 'AUDITS_CLEAR' | 'PRODUCTS_UPDATE' | 'PING' | 'PONG' | 'BACKUP_DATA' | 'REQUEST_RESTORE' | 'RESTORE_DATA';
@@ -23,6 +24,7 @@ type StatusListener = (status: SyncStatus, lastSyncTime?: string) => void;
 type VoidListener = () => void;
 type AuthListener = (workers: any[]) => void;
 type HistoryListener = (history: OrderHistoryEntry[]) => void;
+type MonThuListener = (state: MonThuCheckState) => void;
 
 class CloudSyncService {
   private client: MqttClient | null = null;
@@ -34,6 +36,7 @@ class CloudSyncService {
   private clearListeners: Set<VoidListener> = new Set();
   private productsUpdateListeners: Set<VoidListener> = new Set();
   private historyListeners: Set<HistoryListener> = new Set();
+  private monThuListeners: Set<MonThuListener> = new Set();
   private connectionStatus: SyncStatus = 'DISCONNECTED';
   private lastSyncTime: string = '';
   private pingResolvers: Set<(val: boolean) => void> = new Set();
@@ -126,6 +129,11 @@ class CloudSyncService {
     return () => this.historyListeners.delete(listener);
   }
 
+  public onMonThuCheckUpdate(listener: MonThuListener): () => void {
+    this.monThuListeners.add(listener);
+    return () => this.monThuListeners.delete(listener);
+  }
+
   public onStatusChange(listener: StatusListener): () => void {
     this.statusListeners.add(listener);
     listener(this.connectionStatus, this.lastSyncTime);
@@ -182,6 +190,7 @@ class CloudSyncService {
         this.client?.subscribe(topicSync, { qos: 1 });
         this.client?.subscribe(`albagom-v2/stores/store_${this.currentStoreId}/products_sync`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/history`, { qos: 1 });
+        this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/mon_thu_check`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/auth`, { qos: 1 }, (err) => {
           if (err) {
             console.error('[CloudSync] 토픽 구독 실패:', err);
@@ -280,6 +289,20 @@ class CloudSyncService {
             }
           } catch (e) {
             console.error('History parse error:', e);
+          }
+          return;
+        }
+
+        const monThuTopic = `albagom-v2/sync/store_${this.currentStoreId}/mon_thu_check`;
+        if (topic === monThuTopic) {
+          try {
+            const parsed = JSON.parse(payload.toString()) as MonThuCheckState;
+            if (parsed && typeof parsed.weekKey === 'string') {
+              writeLocalMonThuState(parsed);
+              this.monThuListeners.forEach((l) => l(parsed));
+            }
+          } catch (e) {
+            console.error('MonThuCheck parse error:', e);
           }
           return;
         }
@@ -696,6 +719,20 @@ class CloudSyncService {
     if (!this.client || !this.client.connected) return;
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/history`;
     this.client.publish(topic, JSON.stringify(history), { retain: true });
+  }
+
+  public broadcastMonThuCheck(state: MonThuCheckState) {
+    writeLocalMonThuState(state);
+    try {
+      fetch('http://localhost:3001/api/mon-thu-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(state),
+      }).catch(() => {});
+    } catch {}
+    if (!this.client || !this.client.connected) return;
+    const topic = `albagom-v2/sync/store_${this.currentStoreId}/mon_thu_check`;
+    this.client.publish(topic, JSON.stringify(state), { qos: 1, retain: true });
   }
 
 
