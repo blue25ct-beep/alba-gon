@@ -1,5 +1,17 @@
 [
   {
+    "barcode": "8809405029492",
+    "name": "*플레오]Cto8핀케이블(1M)",
+    "price": 4900,
+    "cost": 2695,
+    "category": "상온",
+    "vendor": "younme",
+    "targetStock": 1,
+    "minOrderQty": 1,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 10. 오후 9:54"
+  },
+  {
     "barcode": "8809099645329",
     "name": "CP]케이엠제약 뽀로로 저불소 복숭아향 + 바나나향 + 포도향 유아 치약, 150g, 1세트",
     "category": "미등록신상품",
@@ -182,7 +194,7 @@
       6
     ],
     "autoOrderQty": 1,
-    "lastOrderDate": "12. 8. 오후 10:22",
+    "lastOrderDate": "12. 10. 오후 09:46",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:58",
     "updatedAt": "11. 25. 오후 11:58"
@@ -205,7 +217,7 @@
       6
     ],
     "autoOrderQty": 1,
-    "lastOrderDate": "12. 8. 오후 10:22",
+    "lastOrderDate": "12. 10. 오후 09:46",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:58",
     "updatedAt": "11. 25. 오후 11:58"
@@ -226,7 +238,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 26. 오후 07:55",
     "updatedAt": "11. 26. 오후 07:55",
-    "lastOrderDate": "12. 3. 오후 09:41"
+    "lastOrderDate": "12. 10. 오후 09:46"
   },
   {
     "barcode": "8801121764176",
@@ -851,7 +863,7 @@
       6
     ],
     "autoOrderQty": 1,
-    "lastOrderDate": "12. 8. 오후 10:22",
+    "lastOrderDate": "12. 10. 오후 09:46",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:58",
     "updatedAt": "11. 25. 오후 11:58"
@@ -5214,8 +5226,12 @@
     "price": 1700,
     "cost": 884,
     "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 6
+    "targetStock": 18,
+    "minOrderQty": 6,
+    "reviewStatus": "MODIFIED",
+    "reviewedAt": "12. 10. 오후 09:46",
+    "updatedAt": "12. 10. 오후 09:51",
+    "lastOrderDate": "12. 10. 오후 09:51"
   },
   {
     "barcode": "8801056028886",
@@ -5871,8 +5887,12 @@
     "price": 850,
     "cost": 442,
     "category": "상온",
-    "targetStock": 20,
-    "minOrderQty": 20
+    "targetStock": 60,
+    "minOrderQty": 20,
+    "reviewStatus": "MODIFIED",
+    "reviewedAt": "12. 10. 오후 09:46",
+    "updatedAt": "12. 10. 오후 09:51",
+    "lastOrderDate": "12. 10. 오후 09:51"
   },
   {
     "barcode": "8801056083571",
