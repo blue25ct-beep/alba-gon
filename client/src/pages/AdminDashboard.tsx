@@ -230,8 +230,10 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
   const [previewPhotoUrl, setPreviewPhotoUrl] = useState<string | null>(null);
 
   const [isYounmeOrdering, setIsYounmeOrdering] = useState(false);
+  const [isChilledOrdering, setIsChilledOrdering] = useState(false);
   const [isSpchainOrdering, setIsSpchainOrdering] = useState(false);
   const [younmeProgress, setYounmeProgress] = useState<OrderProgressEvent | null>(null);
+  const [chilledProgress, setChilledProgress] = useState<OrderProgressEvent | null>(null);
   const [spchainProgress, setSpchainProgress] = useState<OrderProgressEvent | null>(null);
   const [tempFilter, setTempFilter] = useState<'ALL' | 'YOUNME' | 'CHILLED' | 'SPCHAIN' | 'COUPANG'>(initialCategory || 'ALL');
   const [onlyOrdersFilter, setOnlyOrdersFilter] = useState(false);
@@ -751,7 +753,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
   };
 
   
-  const handleStartOrder = async (vendor: 'YOUNME' | 'SPCHAIN', targetItems: OrderItem[]) => {
+  const handleStartOrder = async (vendor: 'YOUNME' | 'CHILLED' | 'SPCHAIN', targetItems: OrderItem[]) => {
     if (targetItems.length === 0) {
       alert('발주할 상품이 없습니다.');
       return;
@@ -766,20 +768,35 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
       };
     });
 
-    const vendorName = vendor === 'YOUNME' ? '유앤미24' : '생필체인';
-    if (!confirm(`${sanitizedItems.length}개 품목을 ${vendorName} 시스템으로 발주합니다.`)) return;
+    const vendorName =
+      vendor === 'YOUNME'
+        ? '🌿 유앤미24(상온)'
+        : vendor === 'CHILLED'
+          ? '❄️ 유앤미24(저온)'
+          : '🍺 생필체인(주류)';
+    const previewNames = sanitizedItems
+      .slice(0, 3)
+      .map((i) => `• ${i.productName} (${i.finalOrderQty}개)`)
+      .join('\n');
+    const extraLine = sanitizedItems.length > 3 ? `\n...외 ${sanitizedItems.length - 3}건` : '';
+    if (!confirm(`${sanitizedItems.length}개 품목을 ${vendorName} 시스템으로 발주합니다.\n\n${previewNames}${extraLine}`)) return;
 
+    const apiVendor: 'YOUNME' | 'SPCHAIN' = vendor === 'SPCHAIN' ? 'SPCHAIN' : 'YOUNME';
     if (vendor === 'YOUNME') {
       setIsYounmeOrdering(true);
       setYounmeProgress(null);
+    } else if (vendor === 'CHILLED') {
+      setIsChilledOrdering(true);
+      setChilledProgress(null);
     } else {
       setIsSpchainOrdering(true);
       setSpchainProgress(null);
     }
 
     try {
-      const result = await unifiedOrderService.executeOrder(vendor, sanitizedItems, (evt: OrderProgressEvent) => {
+      const result = await unifiedOrderService.executeOrder(apiVendor, sanitizedItems, (evt: OrderProgressEvent) => {
         if (vendor === 'YOUNME') setYounmeProgress(evt);
+        else if (vendor === 'CHILLED') setChilledProgress(evt);
         else setSpchainProgress(evt);
       });
 
@@ -808,56 +825,48 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         storageService.addOrderHistory({
           id: Date.now().toString(),
           orderDate: new Date().toLocaleString('ko-KR'),
-          vendor,
+          vendor: apiVendor,
           items: successItems,
           totalAmount
         });
         const latestHist = storageService.getOrderHistory();
         setOrderHistory(latestHist);
         cloudSyncService.broadcastOrderHistory(latestHist);
-        // ★ 점장님 요청: 발주 성공 시 발주 품목뿐만 아니라 발주 수량이 0인 실사 품목(재고 충분 품목)도 함께 자동 정리
+        // ★ 발주 성공 시 해당 카테고리(상온/저온/주류)의 발주 수량 0 실사 품목만 정리 (타 카테고리 실사 보존!)
         const zeroQtyBarcodes = new Set<string>();
+        const targetVendorKey = vendor === 'CHILLED' ? 'chilled' : vendor === 'SPCHAIN' ? 'spchain' : 'younme';
         orderItems.forEach((it) => {
-          if (it.finalOrderQty === 0) {
-            // 해당 벤더 상품이거나 일반 상온 상품
-            if (it.vendor?.toUpperCase() === vendor || (vendor === 'YOUNME' && it.vendor !== 'spchain')) {
-              zeroQtyBarcodes.add(it.barcode);
-            }
+          if (it.finalOrderQty === 0 && it.vendor === targetVendorKey) {
+            zeroQtyBarcodes.add(it.barcode);
           }
         });
-
-        // 남은 다른 벤더 발주 품목(finalOrderQty > 0)이 전혀 없다면, 전체 0개 실사 품목도 일괄 정리
-        const otherPendingOrdersCount = itemsToOrder.filter((it) => !successOriginalBarcodes.has(it.barcode)).length;
-        if (otherPendingOrdersCount === 0) {
-          orderItems.forEach((it) => {
-            if (it.finalOrderQty === 0) {
-              zeroQtyBarcodes.add(it.barcode);
-            }
-          });
-        }
 
         const toRemoveBarcodes = new Set([...successOriginalBarcodes, ...zeroQtyBarcodes]);
 
         // 발주 완료 품목 및 실사 완료(수량 0) 품목은 언제든 복구할 수 있도록 직전 백업에 안전 보존
         const allAuditsNow = storageService.getAudits();
         const clearedAuditsToBackup: AuditItem[] = allAuditsNow.filter((a) => toRemoveBarcodes.has(a.barcode));
-        storageService.saveLastClearedAudits(clearedAuditsToBackup, `${vendorName} 발주 성공 (발주 및 수량 0 실사 품목 정리)`);
+        if (clearedAuditsToBackup.length > 0) {
+          storageService.saveLastClearedAudits(clearedAuditsToBackup, `${vendorName} 발주 성공 (발주 및 수량 0 실사 품목 정리)`);
+        }
 
-        // 발주 완료 품목 및 발주 수량 0인 실사 품목 완전 제거 (로컬 및 원격 즉시 반영)
-        toRemoveBarcodes.forEach((b) => storageService.recordDeletedTombstone(b));
-        const remainingAudits = allAuditsNow.filter((a) => !toRemoveBarcodes.has(a.barcode));
-        storageService.saveAudits(remainingAudits);
-        setAudits(remainingAudits);
-        if (remainingAudits.length === 0) {
-          try { localStorage.setItem('albagom_last_cleared_at', Date.now().toString()); } catch (e) {}
-          fetch('http://localhost:3001/api/audits', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ audits: [], isClear: true })
-          }).catch(() => {});
-          cloudSyncService.broadcastClear('ADMIN');
-        } else {
-          cloudSyncService.broadcastAudits(remainingAudits, 'ADMIN');
+        // 실제 audits에 있던 항목이 제거될 때만 로컬/원격 동기화 (자동 삼각김밥만 발주했을 때 원격 실사 목록을 비우지 않음!)
+        if (clearedAuditsToBackup.length > 0) {
+          clearedAuditsToBackup.forEach((a) => storageService.recordDeletedTombstone(a.barcode));
+          const remainingAudits = allAuditsNow.filter((a) => !toRemoveBarcodes.has(a.barcode));
+          storageService.saveAudits(remainingAudits);
+          setAudits(remainingAudits);
+          if (remainingAudits.length === 0) {
+            try { localStorage.setItem('albagom_last_cleared_at', Date.now().toString()); } catch (e) {}
+            fetch('http://localhost:3001/api/audits', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ audits: [], isClear: true })
+            }).catch(() => {});
+            cloudSyncService.broadcastClear('ADMIN');
+          } else {
+            cloudSyncService.broadcastAudits(remainingAudits, 'ADMIN');
+          }
         }
         cloudSyncService.broadcastBackup();
 
@@ -894,6 +903,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
       alert(e instanceof Error ? e.message : '발주 중 오류가 발생했습니다.');
     } finally {
       if (vendor === 'YOUNME') setIsYounmeOrdering(false);
+      else if (vendor === 'CHILLED') setIsChilledOrdering(false);
       else setIsSpchainOrdering(false);
     }
   };
@@ -1487,9 +1497,9 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         {(tempFilter === "ALL" || tempFilter === "YOUNME") && (
         <section className="bg-white border border-line rounded-3xl p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <h3 className="text-lg font-bold text-sage-deep mb-2">🌿 유앤미24 발주</h3>
+            <h3 className="text-lg font-bold text-sage-deep mb-2">🌿 유앤미24(상온) 발주</h3>
             <p className="text-sm text-ink-soft mb-6 break-keep">
-              상온/냉장 카테고리 상품들을 유앤미24 시스템을 통해 자동 발주합니다.
+              상온 카테고리 상품(생수·과자·라면·음료·잡화)을 유앤미24 상온 장바구니로 자동 발주합니다.
             </p>
           </div>
           <div className="flex items-center justify-between mt-auto">
@@ -1500,11 +1510,11 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
               </div>
             </div>
             <button
-              disabled={isYounmeOrdering || younmeItems.length === 0 || isSpchainOrdering}
+              disabled={isYounmeOrdering || isChilledOrdering || younmeItems.length === 0 || isSpchainOrdering}
               onClick={() => handleStartOrder('YOUNME', younmeItems)}
-              className="h-10 px-6 rounded-full bg-sage hover:bg-sage-deep disabled:bg-sunken disabled:text-ink-faint text-white text-sm font-medium transition-colors"
+              className="h-10 px-6 rounded-full bg-sage hover:bg-sage-deep disabled:bg-sunken disabled:text-ink-faint text-white text-sm font-medium transition-colors whitespace-nowrap"
             >
-              {isYounmeOrdering ? '발주 중' : '발주하기'}
+              {isYounmeOrdering ? '발주 중' : '상온 발주하기'}
             </button>
           </div>
           {younmeProgress && (
@@ -1563,13 +1573,27 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
               </div>
             </div>
             <button
-              disabled={isYounmeOrdering || chilledItems.length === 0 || isSpchainOrdering}
-              onClick={() => handleStartOrder("YOUNME", chilledItems)}
+              disabled={isYounmeOrdering || isChilledOrdering || chilledItems.length === 0 || isSpchainOrdering}
+              onClick={() => handleStartOrder('CHILLED', chilledItems)}
               className="h-10 px-6 rounded-full bg-cyan-600 hover:bg-cyan-700 disabled:bg-sunken disabled:text-ink-faint text-white text-sm font-medium transition-colors whitespace-nowrap"
             >
-              {isYounmeOrdering ? "발주 중" : "저온 발주하기"}
+              {isChilledOrdering ? '발주 중' : '저온 발주하기'}
             </button>
           </div>
+          {chilledProgress && (
+            <div className="mt-4 p-4 bg-cyan-50 rounded-2xl animate-settle">
+              <div className="flex justify-between items-center gap-4 text-sm mb-2">
+                <span className="text-cyan-900 font-medium break-keep">{chilledProgress.message}</span>
+                <span className="text-cyan-700 font-bold tabular shrink-0">{chilledProgress.percent}%</span>
+              </div>
+              <div className="w-full h-1.5 bg-cyan-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-cyan-600 transition-all duration-300 ease-out"
+                  style={{ width: `${chilledProgress.percent}%` }}
+                />
+              </div>
+            </div>
+          )}
         </section>
         )}
         {(tempFilter === "ALL" || tempFilter === "SPCHAIN") && (
@@ -1588,7 +1612,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
               </div>
             </div>
             <button
-              disabled={isSpchainOrdering || spchainItems.length === 0 || isYounmeOrdering}
+              disabled={isSpchainOrdering || spchainItems.length === 0 || isYounmeOrdering || isChilledOrdering}
               onClick={() => handleStartOrder('SPCHAIN', spchainItems)}
               className="h-10 px-6 rounded-full bg-blue-600 hover:bg-blue-700 disabled:bg-sunken disabled:text-ink-faint text-white text-sm font-medium transition-colors"
             >

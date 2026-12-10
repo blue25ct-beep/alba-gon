@@ -1074,7 +1074,7 @@ app.get('/api/audits', (req, res) => {
 
 app.post('/api/audits', (req, res) => {
   try {
-    const { audits, tombstones, clearedAt, senderId, senderRole, isClear, broadcast } = req.body || {};
+    const { audits, tombstones, clearedAt, senderId, senderRole, subType, isClear, broadcast } = req.body || {};
     if (isClear) {
       try {
         if (fs.existsSync(AUDITS_BACKUP_FILE)) {
@@ -1090,6 +1090,7 @@ app.post('/api/audits', (req, res) => {
         type: 'AUDITS_UPDATE',
         senderId: senderId || 'REST_API',
         senderRole: senderRole || 'ADMIN',
+        ...(subType ? { subType } : {}),
         storeId: '1060',
         timestamp: Date.now(),
         tombstones: tombstones || {},
