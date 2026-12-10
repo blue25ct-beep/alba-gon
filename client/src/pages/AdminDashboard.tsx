@@ -37,7 +37,9 @@ import { getSeasonOrderContext } from '../utils/seasonCalendar';
 import { checkAndNotifySeasonAlerts } from '../services/seasonAlertService';
 import { getBusinessDateKey, getBusinessDateParts } from '../utils/businessDay';
 import {
+  MON_THU_CHECK_ITEMS,
   MON_THU_CHECK_MAP,
+  MON_THU_GROUPS,
   MonThuCheckState,
   MonThuCrossCheckRow,
   evaluateMonThuCrossCheck,
@@ -87,6 +89,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
   const [pendingDPlus1Barcodes, setPendingDPlus1Barcodes] = useState<string[]>([]);
   const [botVersionInfo, setBotVersionInfo] = useState<{ connected: boolean; version?: string }>({ connected: false });
   const [monThuState, setMonThuState] = useState<MonThuCheckState | null>(() => readLocalMonThuState());
+  const [showMonThuDetail, setShowMonThuDetail] = useState(false);
 
   // 관리자 화면에서 개별 삭제 / 목록 비우기 / 발주 완료한 자동 삼각김밥 추적 (오전 6시 KST 영업일 기준 영구 저장 → 새로고침 후 부활 방지)
   const [dismissedAutoKimbaps, setDismissedAutoKimbaps] = useState<Set<string>>(() => {
@@ -1610,13 +1613,13 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         )}
       </div>
 
-      {/* 이번 주 월·목 정기체크 교차검증 현황 카드 (생수·팬티·삼선슬리퍼) */}
+      {/* 이번 주 월·목 정기체크 교차검증 현황 카드 (생수 즉시발주 + 팬티·삼선슬리퍼 교차검증) */}
       {(tempFilter === 'ALL' || tempFilter === 'YOUNME') && currentWeekMonThu && monThuCrossResult && (
         <section className="mt-4 bg-white border border-emerald-200 rounded-3xl p-5 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-base font-extrabold text-emerald-900">
-                📋 이번 주 월·목 정기체크 교차검증 (생수·팬티·삼선슬리퍼)
+                📋 이번 주 월·목 정기체크 현황 (생수 즉시발주 · 팬티·슬리퍼 교차검증)
               </h3>
               <p className="text-xs text-ink-soft mt-0.5">
                 월요일 1차:{' '}
@@ -1637,22 +1640,61 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
                 )}
               </p>
             </div>
-            {monThuCrossResult.hasMonday && monThuCrossResult.hasThursday && (
-              <div className="flex items-center gap-2 text-xs font-bold">
-                <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-                  🔴 일치 확정 {monThuCrossResult.confirmedOrders.length}건
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                  ⚠️ 불일치 보류 {monThuCrossResult.mismatchShortages.length}건
-                </span>
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              {monThuCrossResult.hasMonday && monThuCrossResult.hasThursday && (
+                <>
+                  <span className="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                    🔴 팬티·슬리퍼 일치 {monThuCrossResult.confirmedOrders.length}건
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                    ⚠️ 불일치 보류 {monThuCrossResult.mismatchShortages.length}건
+                  </span>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowMonThuDetail((v) => !v)}
+                className="px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition-colors"
+              >
+                {showMonThuDetail ? '입력 수치 접기 ▲' : '월·목 입력 수치 전체 보기 ▼'}
+              </button>
+            </div>
           </div>
+
+          {showMonThuDetail && (
+            <div className="bg-sunken/50 border border-line rounded-2xl p-3.5 space-y-3 text-xs">
+              {MON_THU_GROUPS.map((g) => {
+                const items = MON_THU_CHECK_ITEMS.filter((it) => it.group === g.id);
+                return (
+                  <div key={g.id} className="space-y-1">
+                    <p className="font-extrabold text-ink">{g.title}</p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-1.5">
+                      {items.map((it) => {
+                        const monV = currentWeekMonThu.monday?.counts?.[it.barcode];
+                        const thuV = currentWeekMonThu.thursday?.counts?.[it.barcode];
+                        return (
+                          <div
+                            key={it.barcode}
+                            className="px-2.5 py-1.5 rounded-xl bg-white border border-line flex items-center justify-between gap-1 tabular"
+                          >
+                            <span className="font-semibold text-ink truncate">{it.label}</span>
+                            <span className="text-[11px] text-ink-soft shrink-0">
+                              월:{monV ?? '-'} / 목:{thuV ?? '-'}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           {monThuCrossResult.mismatchShortages.length > 0 && (
             <div className="bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 space-y-2">
               <p className="text-xs font-extrabold text-amber-900">
-                ⚠️ 월·목 수량 불일치 보류 품목 (자동 발주 제외 — 확인 후 필요 시 발주표에 추가)
+                ⚠️ 팬티·슬리퍼 월·목 수량 불일치 보류 품목 (자동 발주 제외 — 확인 후 필요 시 발주표에 추가)
               </p>
               <div className="divide-y divide-amber-200/70">
                 {monThuCrossResult.mismatchShortages.map((row) => {
@@ -1678,7 +1720,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
                         {alreadyInAudits
                           ? '발주표 포함됨'
                           : row.orderQty > 0
-                            ? `+ 발주표 추가 (${row.item.unitMultiplier > 1 ? `${row.shortageUnits}번들` : `${row.orderQty}개`})`
+                            ? `+ 발주표 추가 (${row.orderQty}개)`
                             : '목요일 충분'}
                       </button>
                     </div>

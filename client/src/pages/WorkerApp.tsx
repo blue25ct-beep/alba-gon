@@ -9,6 +9,7 @@ import {
   MON_THU_CHECK_ITEMS,
   MON_THU_GROUPS,
   MonThuCheckState,
+  evaluateImmediateWaterOrders,
   evaluateMonThuCrossCheck,
   getWeekMondayKey,
   readLocalMonThuState,
@@ -455,15 +456,60 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     clearMonThuDraft();
     soundManager.playSaveSuccess();
 
+    // 1) 생수 5종(requireCrossCheck=false): 월·목 구분 없이 체크 즉시 목표 미만이면 발주표에 바로 반영
+    const waterOrders = evaluateImmediateWaterOrders(payload.counts);
+    const existingAuditsMap = new Map(storageService.getAudits().map((a) => [a.barcode, a]));
+    let auditsDirty = false;
+
+    MON_THU_CHECK_ITEMS.filter((it) => !it.requireCrossCheck).forEach((item) => {
+      const cnt = payload.counts[item.barcode];
+      if (typeof cnt !== 'number') return;
+      const master = products.find((p) => p.barcode === item.barcode);
+      if (cnt < item.targetCount || existingAuditsMap.has(item.barcode)) {
+        storageService.saveAudit({
+          barcode: item.barcode,
+          productName: master?.name || item.fullName,
+          stockCount: cnt * item.unitMultiplier,
+          targetStock: item.targetCount * item.unitMultiplier,
+          minOrderQty: item.unitMultiplier,
+          photoUrls: [],
+          isUnmapped: false,
+          workerName: `${workerName || '근무자'}(생수즉시)`,
+          vendor: 'younme',
+          category: master?.category || '상온',
+        });
+        auditsDirty = true;
+      }
+    });
+
+    const buildWaterDiscordBlock = () => {
+      if (waterOrders.length === 0) {
+        return `💧 **[생수 즉시 발주]**\n  ✨ 생수 5종 모두 목표 번들 이상으로 충분합니다.\n`;
+      }
+      let s = `💧 **[생수 즉시 발주 반영 · ${waterOrders.length}종]** (관리자 발주표 자동 편성)\n`;
+      waterOrders.forEach((w, idx) => {
+        s += `${idx + 1}. **${w.item.fullName}** (${w.currentCount}번들 / 목표 ${w.item.targetCount}번들 → 발주 **${w.shortageUnits}번들 · ${w.orderQty}병**)\n`;
+      });
+      return s;
+    };
+
     if (payload.slot === 'monday') {
-      // 월요일(1차): 발주 목록에 넣지 않고 기록만 보관 + 디스코드 요약 전송
+      if (auditsDirty) {
+        const updated = storageService.getAudits();
+        setAudits(updated);
+        cloudSyncService.broadcastAudits(updated, 'WORKER');
+      }
+
+      // 월요일(1차): 생수는 즉시 발주 반영 / 팬티·슬리퍼는 1차 기록만 보관
       let msg =
-        `📋 **[정기체크 1차(월) 기록 완료 · 생수·팬티·슬리퍼]** — ${nowStr}\n` +
+        `📋 **[정기체크 1차(월) 완료 · 생수 즉시발주 + 팬티·슬리퍼 기록]** — ${nowStr}\n` +
         `• **근무자**: ${workerName || '근무자'}\n` +
         `• **생수 보충**: ✅ 워크인 쿨러·상온 진열대 낱개 보충 완료 후 번들 확인\n` +
-        `• **안내**: 월요일은 기록만 저장됩니다. **목요일 2차 체크와 숫자가 동일한 부족 품목만** 자동 발주됩니다.\n` +
-        `────────────────────────\n`;
-      for (const g of MON_THU_GROUPS) {
+        `• **안내**: 생수는 즉시 발주 반영되며, **팬티·슬리퍼는 목요일 2차 체크와 숫자가 동일할 때만** 발주 확정됩니다.\n` +
+        `────────────────────────\n` +
+        buildWaterDiscordBlock() +
+        `\n📋 **[팬티·슬리퍼 1차(월) 기록 현황]**\n`;
+      for (const g of MON_THU_GROUPS.filter((grp) => grp.section !== 'WATER')) {
         const items = MON_THU_CHECK_ITEMS.filter((it) => it.group === g.id);
         const line = items
           .map((it) => {
@@ -472,23 +518,22 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
             return `${mark}${it.label}: ${v}${it.unitLabel}`;
           })
           .join(' / ');
-        msg += `**${g.title}**\n  ${line}\n`;
+        msg += `**${g.title.replace(/\s*\(월·목 일치 시 발주\)/, '')}**\n  ${line}\n`;
       }
       sendDiscordNotification(msg);
 
       setToastMessage({
-        text: '📋 월요일 1차 정기체크 기록 완료!',
-        sub: '목요일 2차 체크와 비교 후 발주가 자동 확정됩니다.',
+        text: `📋 월요일 정기체크 완료! (생수 발주 ${waterOrders.length}건 즉시 반영)`,
+        sub: '팬티·슬리퍼는 목요일 2차 체크와 일치 시 발주 확정됩니다.',
       });
-      setTimeout(() => setToastMessage(null), 4000);
+      setTimeout(() => setToastMessage(null), 4500);
       return;
     }
 
-    // 목요일(2차): 직전 월요일과 엄격 일치 교차검증 수행
+    // 목요일(2차): 생수는 위에서 이미 즉시 반영 완료 + 팬티·슬리퍼 19종만 직전 월요일과 엄격 일치 교차검증
     const result = evaluateMonThuCrossCheck(nextState);
 
     if (result.hasMonday) {
-      // 1) 월 == 목 동일 AND 목표 미만 품목만 유앤미(상온) 발주 목록(audits)에 자동 편성
       if (result.confirmedOrders.length > 0) {
         result.confirmedOrders.forEach((row) => {
           const master = products.find((p) => p.barcode === row.item.barcode);
@@ -504,34 +549,36 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
             vendor: 'younme',
             category: master?.category || '상온',
           });
+          auditsDirty = true;
         });
+      }
+
+      if (auditsDirty) {
         const updated = storageService.getAudits();
         setAudits(updated);
         cloudSyncService.broadcastAudits(updated, 'WORKER');
       }
 
       let msg =
-        `✅ **[정기체크 2차(목) 교차검증 완료 · 생수·팬티·슬리퍼]** — ${nowStr}\n` +
+        `✅ **[정기체크 2차(목) 완료 · 생수 즉시발주 + 팬티·슬리퍼 교차검증]** — ${nowStr}\n` +
         `• **1차(월)**: ${nextState.monday?.workerName || '-'} (${nextState.monday?.submittedAt || '-'})\n` +
         `• **2차(목)**: ${workerName || '근무자'} (${nowStr}) · 생수 낱개 보충 완료\n` +
-        `• **결과**: 🔴 발주 확정 **${result.confirmedOrders.length}건** | ⚠️ 불일치 보류 **${result.mismatchShortages.length}건** | 🟢 충분 **${result.sufficient.length}건**\n` +
-        `────────────────────────\n`;
+        `• **결과**: 💧 생수 즉시 **${waterOrders.length}건** | 🔴 팬티·슬리퍼 일치 확정 **${result.confirmedOrders.length}건** | ⚠️ 불일치 보류 **${result.mismatchShortages.length}건**\n` +
+        `────────────────────────\n` +
+        buildWaterDiscordBlock() +
+        `\n`;
 
       if (result.confirmedOrders.length > 0) {
-        msg += `🔴 **[발주 확정 · 월=목 동일 & 부족]** (관리자 발주표 자동 편성)\n`;
+        msg += `🔴 **[팬티·슬리퍼 발주 확정 · 월=목 동일 & 부족]** (관리자 발주표 자동 편성)\n`;
         result.confirmedOrders.forEach((row, idx) => {
-          const orderDesc =
-            row.item.unitMultiplier > 1
-              ? `**${row.shortageUnits}번들 (${row.orderQty}병)**`
-              : `**${row.orderQty}개**`;
-          msg += `${idx + 1}. **${row.item.fullName}** (월 ${row.monCount} = 목 ${row.thuCount} / 목표 ${row.item.targetCount}${row.item.unitLabel} → 발주 ${orderDesc})\n`;
+          msg += `${idx + 1}. **${row.item.fullName}** (월 ${row.monCount} = 목 ${row.thuCount} / 목표 ${row.item.targetCount}${row.item.unitLabel} → 발주 **${row.orderQty}개**)\n`;
         });
       } else {
-        msg += `✨ 월·목 일치하는 부족 품목이 없어 자동 발주 대상은 0건입니다.\n`;
+        msg += `✨ 팬티·슬리퍼 중 월·목 일치하는 부족 품목은 0건입니다.\n`;
       }
 
       if (result.mismatchShortages.length > 0) {
-        msg += `\n⚠️ **[수량 불일치 보류 · 월≠목]** (자동 발주 제외 · 관리자 화면에서 확인 가능)\n`;
+        msg += `\n⚠️ **[팬티·슬리퍼 수량 불일치 보류 · 월≠목]** (자동 발주 제외 · 관리자 화면에서 확인 가능)\n`;
         result.mismatchShortages.forEach((row, idx) => {
           msg += `${idx + 1}. ${row.item.fullName} (월 ${row.monCount} → 목 ${row.thuCount} / 목표 ${row.item.targetCount}${row.item.unitLabel})\n`;
         });
@@ -539,21 +586,29 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       sendDiscordNotification(msg);
 
       setToastMessage({
-        text: `✅ 목요일 교차검증 완료! (발주 확정 ${result.confirmedOrders.length}건)`,
+        text: `✅ 목요일 정기체크 완료! (생수 ${waterOrders.length}건 · 일치 ${result.confirmedOrders.length}건 반영)`,
         sub:
           result.mismatchShortages.length > 0
-            ? `수량 불일치 ${result.mismatchShortages.length}건은 보류 처리되었습니다.`
-            : '확정 품목이 관리자 발주표에 자동 반영되었습니다.',
+            ? `팬티·슬리퍼 불일치 ${result.mismatchShortages.length}건은 보류 처리되었습니다.`
+            : '발주 대상이 관리자 발주표에 자동 반영되었습니다.',
       });
       setTimeout(() => setToastMessage(null), 4500);
     } else {
-      // 이번 주 월요일 기록이 없는 상태에서 목요일 체크 시: 자동 발주 보류 + 디스코드 안내
+      // 이번 주 월요일 기록이 없는 상태에서 목요일 체크 시: 생수는 즉시 발주 반영, 팬티·슬리퍼만 보류
+      if (auditsDirty) {
+        const updated = storageService.getAudits();
+        setAudits(updated);
+        cloudSyncService.broadcastAudits(updated, 'WORKER');
+      }
+
       let msg =
-        `⚠️ **[정기체크 2차(목) 기록 완료 · 월요일 기록 없음]** — ${nowStr}\n` +
+        `⚠️ **[정기체크 2차(목) 완료 · 생수 즉시발주 / 팬티·슬리퍼 월요일 기록 없음]** — ${nowStr}\n` +
         `• **근무자**: ${workerName || '근무자'} (생수 낱개 보충 완료)\n` +
-        `• **안내**: 이번 주 월요일 1차 기록이 없어 교차검증 자동 발주를 보류했습니다. 관리자 화면에서 확인해 주세요.\n` +
-        `────────────────────────\n`;
-      for (const g of MON_THU_GROUPS) {
+        `• **안내**: 생수는 즉시 발주표에 반영했습니다. 팬티·슬리퍼는 이번 주 월요일 기록이 없어 자동 발주를 보류했으니 관리자 화면에서 확인해 주세요.\n` +
+        `────────────────────────\n` +
+        buildWaterDiscordBlock() +
+        `\n📋 **[팬티·슬리퍼 목요일 입력 현황]**\n`;
+      for (const g of MON_THU_GROUPS.filter((grp) => grp.section !== 'WATER')) {
         const items = MON_THU_CHECK_ITEMS.filter((it) => it.group === g.id);
         const line = items
           .map((it) => {
@@ -562,15 +617,15 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
             return `${mark}${it.label}: ${v}${it.unitLabel}`;
           })
           .join(' / ');
-        msg += `**${g.title}**\n  ${line}\n`;
+        msg += `**${g.title.replace(/\s*\(월·목 일치 시 발주\)/, '')}**\n  ${line}\n`;
       }
       sendDiscordNotification(msg);
 
       setToastMessage({
-        text: '⚠️ 정기체크 기록 전송 완료 (월요일 기록 없음)',
-        sub: '관리자 화면에서 수치를 확인 후 발주할 수 있습니다.',
+        text: `✅ 생수 ${waterOrders.length}건 즉시 발주 반영 완료!`,
+        sub: '팬티·슬리퍼는 월요일 기록이 없어 관리자 확인 대기 중입니다.',
       });
-      setTimeout(() => setToastMessage(null), 4000);
+      setTimeout(() => setToastMessage(null), 4500);
     }
   };
 

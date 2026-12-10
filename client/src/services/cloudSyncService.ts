@@ -42,6 +42,7 @@ class CloudSyncService {
   private pingResolvers: Set<(val: boolean) => void> = new Set();
   private pendingAuditsPayload: AuditsSyncMessage | null = null;
   private pendingAuthList: any[] | null = null;
+  private pendingMonThuState: MonThuCheckState | null = null;
   private currentRole: 'WORKER' | 'ADMIN' = 'WORKER';
 
   constructor() {
@@ -218,6 +219,16 @@ class CloudSyncService {
             if (!err) {
               console.log('[CloudSync] 대기 중이던 실사 데이터 자동 전송 완료!');
               this.pendingAuditsPayload = null;
+            }
+          });
+        }
+
+        if (this.pendingMonThuState) {
+          const monThuTopic = `albagom-v2/sync/store_${this.currentStoreId}/mon_thu_check`;
+          this.client?.publish(monThuTopic, JSON.stringify(this.pendingMonThuState), { qos: 1, retain: true }, (err) => {
+            if (!err) {
+              console.log('[CloudSync] 대기 중이던 월·목 정기체크 데이터 자동 전송 완료!');
+              this.pendingMonThuState = null;
             }
           });
         }
@@ -723,6 +734,7 @@ class CloudSyncService {
 
   public broadcastMonThuCheck(state: MonThuCheckState) {
     writeLocalMonThuState(state);
+    this.pendingMonThuState = state;
     try {
       fetch('http://localhost:3001/api/mon-thu-check', {
         method: 'POST',
@@ -730,9 +742,14 @@ class CloudSyncService {
         body: JSON.stringify(state),
       }).catch(() => {});
     } catch {}
-    if (!this.client || !this.client.connected) return;
+    if (!this.client || !this.client.connected) {
+      this.reconnect();
+      return;
+    }
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/mon_thu_check`;
-    this.client.publish(topic, JSON.stringify(state), { qos: 1, retain: true });
+    this.client.publish(topic, JSON.stringify(state), { qos: 1, retain: true }, (err) => {
+      if (!err) this.pendingMonThuState = null;
+    });
   }
 
 

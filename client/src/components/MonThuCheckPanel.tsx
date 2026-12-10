@@ -362,8 +362,8 @@ export const MonThuCheckPanel: React.FC<MonThuCheckPanelProps> = ({
           <Send className="w-4 h-4" />
           <span>
             {slot === 'monday'
-              ? `월요일 1차 기록 전송 (${checkedCount}/${totalCount})`
-              : `목요일 2차 교차검증 및 전송 (${checkedCount}/${totalCount})`}
+              ? `생수 발주 + 월요일 1차 전송 (${checkedCount}/${totalCount})`
+              : `생수 발주 + 목요일 2차 전송 (${checkedCount}/${totalCount})`}
           </span>
         </button>
       </div>

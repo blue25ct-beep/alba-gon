@@ -8,6 +8,7 @@ export interface MonThuCheckItem {
   fullName: string;     // 디스코드/관리자 표시명 (예: "남성 드로즈 팬티 95")
   group: MonThuGroupId;
   section: 'WATER' | 'UNDERWEAR' | 'SLIPPER';
+  requireCrossCheck: boolean; // false=체크 즉시 발주(생수), true=월·목 동일 시 발주(팬티·슬리퍼)
   targetCount: number;     // 체크 단위 목표 (생수=번들 수, 팬티/슬리퍼=낱개 수)
   unitMultiplier: number;  // 1체크단위당 발주 낱개수 (생수 2L=6, 생수 500ml=20, 팬티/슬리퍼=1)
   unitLabel: string;       // "번들" | "개"
@@ -15,52 +16,52 @@ export interface MonThuCheckItem {
 }
 
 export const MON_THU_GROUPS: { id: MonThuGroupId; section: 'WATER' | 'UNDERWEAR' | 'SLIPPER'; title: string; subtitle?: string }[] = [
-  { id: 'WATER', section: 'WATER', title: '💧 생수 (번들 단위)', subtitle: '보충 완료 후 남은 번들(묶음) 개수만 선택' },
-  { id: 'UNDERWEAR_BRIEF', section: 'UNDERWEAR', title: '🩲 남성 삼각 팬티', subtitle: '105 사이즈만 운영 (목표 1개)' },
-  { id: 'UNDERWEAR_DRAWERS', section: 'UNDERWEAR', title: '🩲 남성 드로즈 팬티', subtitle: '95·100 목표 2개 / 105 목표 1개' },
-  { id: 'UNDERWEAR_TRUNK', section: 'UNDERWEAR', title: '🩲 남성 트렁크 팬티', subtitle: '95·100 목표 2개 / 105 목표 1개' },
-  { id: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', title: '🩲 여성 팬티', subtitle: '85~105 목표 2개 / 110 목표 1개' },
-  { id: 'SLIPPER', section: 'SLIPPER', title: '🩴 삼선슬리퍼 (검정)', subtitle: '전 사이즈 목표 2개' },
+  { id: 'WATER', section: 'WATER', title: '💧 생수 (번들 단위 · 체크 즉시 발주)', subtitle: '보충 완료 후 남은 번들(묶음) 개수만 선택 → 부족 시 바로 발주 반영' },
+  { id: 'UNDERWEAR_BRIEF', section: 'UNDERWEAR', title: '🩲 남성 삼각 팬티 (월·목 일치 시 발주)', subtitle: '105 사이즈만 운영 (목표 1개)' },
+  { id: 'UNDERWEAR_DRAWERS', section: 'UNDERWEAR', title: '🩲 남성 드로즈 팬티 (월·목 일치 시 발주)', subtitle: '95·100 목표 2개 / 105 목표 1개' },
+  { id: 'UNDERWEAR_TRUNK', section: 'UNDERWEAR', title: '🩲 남성 트렁크 팬티 (월·목 일치 시 발주)', subtitle: '95·100 목표 2개 / 105 목표 1개' },
+  { id: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', title: '🩲 여성 팬티 (월·목 일치 시 발주)', subtitle: '85~105 목표 2개 / 110 목표 1개' },
+  { id: 'SLIPPER', section: 'SLIPPER', title: '🩴 삼선슬리퍼 (검정 · 월·목 일치 시 발주)', subtitle: '전 사이즈 목표 2개' },
 ];
 
-// 단일 소스(SSOT): 상온 월·목 정기 교차검증 대상 24종 (생수 5 + 팬티 13 + 삼선슬리퍼 6)
+// 단일 소스(SSOT): 상온 정기체크 대상 24종 (생수 5 즉시발주 + 팬티 13·삼선슬리퍼 6 월·목 교차검증)
 export const MON_THU_CHECK_ITEMS: MonThuCheckItem[] = [
-  // === 1. 생수 (5종 · 번들 기준 3/3/3/3/2) ===
-  { barcode: '8808244201045', label: '삼다수 2L', fullName: '광동 삼다수 2L', group: 'WATER', section: 'WATER', targetCount: 3, unitMultiplier: 6, unitLabel: '번들', buttonMax: 4 },
-  { barcode: '8808244201014', label: '삼다수 500ml', fullName: '광동 삼다수 500ml', group: 'WATER', section: 'WATER', targetCount: 3, unitMultiplier: 20, unitLabel: '번들', buttonMax: 4 },
-  { barcode: '8801056049904', label: '아이시스 2L', fullName: '칠성 아이시스 2L(무라벨)', group: 'WATER', section: 'WATER', targetCount: 3, unitMultiplier: 6, unitLabel: '번들', buttonMax: 4 },
-  { barcode: '8801056049881', label: '아이시스 500ml', fullName: '칠성 아이시스 500ml(무라벨)', group: 'WATER', section: 'WATER', targetCount: 3, unitMultiplier: 20, unitLabel: '번들', buttonMax: 4 },
-  { barcode: '8801117070007', label: '제주용암수 500ml', fullName: '닥터유 제주용암수 530ml', group: 'WATER', section: 'WATER', targetCount: 2, unitMultiplier: 20, unitLabel: '번들', buttonMax: 3 },
+  // === 1. 생수 (5종 · 번들 기준 3/3/3/3/2 · 체크 즉시 발주) ===
+  { barcode: '8808244201045', label: '삼다수 2L', fullName: '광동 삼다수 2L', group: 'WATER', section: 'WATER', requireCrossCheck: false, targetCount: 3, unitMultiplier: 6, unitLabel: '번들', buttonMax: 4 },
+  { barcode: '8808244201014', label: '삼다수 500ml', fullName: '광동 삼다수 500ml', group: 'WATER', section: 'WATER', requireCrossCheck: false, targetCount: 3, unitMultiplier: 20, unitLabel: '번들', buttonMax: 4 },
+  { barcode: '8801056049904', label: '아이시스 2L', fullName: '칠성 아이시스 2L(무라벨)', group: 'WATER', section: 'WATER', requireCrossCheck: false, targetCount: 3, unitMultiplier: 6, unitLabel: '번들', buttonMax: 4 },
+  { barcode: '8801056049881', label: '아이시스 500ml', fullName: '칠성 아이시스 500ml(무라벨)', group: 'WATER', section: 'WATER', requireCrossCheck: false, targetCount: 3, unitMultiplier: 20, unitLabel: '번들', buttonMax: 4 },
+  { barcode: '8801117070007', label: '제주용암수 500ml', fullName: '닥터유 제주용암수 530ml', group: 'WATER', section: 'WATER', requireCrossCheck: false, targetCount: 2, unitMultiplier: 20, unitLabel: '번들', buttonMax: 3 },
 
-  // === 2. 팬티류 (13종 · 사이즈별 2개, 제일 큰 사이즈 1개) ===
+  // === 2. 팬티류 (13종 · 사이즈별 2개, 제일 큰 사이즈 1개 · 월·목 일치 시 발주) ===
   // 남성 삼각 (105만 운영)
-  { barcode: '8809368801340', label: '105', fullName: '남성 삼각팬티 105', group: 'UNDERWEAR_BRIEF', section: 'UNDERWEAR', targetCount: 1, unitMultiplier: 1, unitLabel: '개', buttonMax: 2 },
+  { barcode: '8809368801340', label: '105', fullName: '남성 삼각팬티 105', group: 'UNDERWEAR_BRIEF', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 1, unitMultiplier: 1, unitLabel: '개', buttonMax: 2 },
 
   // 남성 드로즈
-  { barcode: '8809368801074', label: '95', fullName: '남성 드로즈팬티 95', group: 'UNDERWEAR_DRAWERS', section: 'UNDERWEAR', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8809368801081', label: '100', fullName: '남성 드로즈팬티 100', group: 'UNDERWEAR_DRAWERS', section: 'UNDERWEAR', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8809368801098', label: '105', fullName: '남성 드로즈팬티 105', group: 'UNDERWEAR_DRAWERS', section: 'UNDERWEAR', targetCount: 1, unitMultiplier: 1, unitLabel: '개', buttonMax: 2 },
+  { barcode: '8809368801074', label: '95', fullName: '남성 드로즈팬티 95', group: 'UNDERWEAR_DRAWERS', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8809368801081', label: '100', fullName: '남성 드로즈팬티 100', group: 'UNDERWEAR_DRAWERS', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8809368801098', label: '105', fullName: '남성 드로즈팬티 105', group: 'UNDERWEAR_DRAWERS', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 1, unitMultiplier: 1, unitLabel: '개', buttonMax: 2 },
 
   // 남성 트렁크
-  { barcode: '8809368801111', label: '95', fullName: '남성 트렁크팬티 95', group: 'UNDERWEAR_TRUNK', section: 'UNDERWEAR', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8809368801128', label: '100', fullName: '남성 트렁크팬티 100', group: 'UNDERWEAR_TRUNK', section: 'UNDERWEAR', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8809368801135', label: '105', fullName: '남성 트렁크팬티 105', group: 'UNDERWEAR_TRUNK', section: 'UNDERWEAR', targetCount: 1, unitMultiplier: 1, unitLabel: '개', buttonMax: 2 },
+  { barcode: '8809368801111', label: '95', fullName: '남성 트렁크팬티 95', group: 'UNDERWEAR_TRUNK', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8809368801128', label: '100', fullName: '남성 트렁크팬티 100', group: 'UNDERWEAR_TRUNK', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8809368801135', label: '105', fullName: '남성 트렁크팬티 105', group: 'UNDERWEAR_TRUNK', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 1, unitMultiplier: 1, unitLabel: '개', buttonMax: 2 },
 
   // 여성 팬티
-  { barcode: '8809368801142', label: '85', fullName: '여성 삼각팬티 85', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8809368801159', label: '90', fullName: '여성 삼각팬티 90', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8809368801166', label: '95', fullName: '여성 삼각팬티 95', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8809368801692', label: '100', fullName: '여성 삼각팬티 100', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8809368801708', label: '105', fullName: '여성 삼각팬티 105', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8809368801715', label: '110', fullName: '여성 삼각팬티 110', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', targetCount: 1, unitMultiplier: 1, unitLabel: '개', buttonMax: 2 },
+  { barcode: '8809368801142', label: '85', fullName: '여성 삼각팬티 85', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8809368801159', label: '90', fullName: '여성 삼각팬티 90', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8809368801166', label: '95', fullName: '여성 삼각팬티 95', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8809368801692', label: '100', fullName: '여성 삼각팬티 100', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8809368801708', label: '105', fullName: '여성 삼각팬티 105', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8809368801715', label: '110', fullName: '여성 삼각팬티 110', group: 'UNDERWEAR_WOMEN', section: 'UNDERWEAR', requireCrossCheck: true, targetCount: 1, unitMultiplier: 1, unitLabel: '개', buttonMax: 2 },
 
-  // === 3. 삼선슬리퍼 (6종 · 사이즈별 2개) ===
-  { barcode: '8806329332714', label: '230mm', fullName: '삼선슬리퍼 230mm', group: 'SLIPPER', section: 'SLIPPER', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8806329332752', label: '240mm', fullName: '삼선슬리퍼 240mm', group: 'SLIPPER', section: 'SLIPPER', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8806329332769', label: '250mm', fullName: '삼선슬리퍼 250mm', group: 'SLIPPER', section: 'SLIPPER', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8806329332776', label: '260mm', fullName: '삼선슬리퍼 260mm', group: 'SLIPPER', section: 'SLIPPER', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8806329332783', label: '270mm', fullName: '삼선슬리퍼 270mm', group: 'SLIPPER', section: 'SLIPPER', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
-  { barcode: '8806329332790', label: '280mm', fullName: '삼선슬리퍼 280mm', group: 'SLIPPER', section: 'SLIPPER', targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  // === 3. 삼선슬리퍼 (6종 · 사이즈별 2개 · 월·목 일치 시 발주) ===
+  { barcode: '8806329332714', label: '230mm', fullName: '삼선슬리퍼 230mm', group: 'SLIPPER', section: 'SLIPPER', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8806329332752', label: '240mm', fullName: '삼선슬리퍼 240mm', group: 'SLIPPER', section: 'SLIPPER', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8806329332769', label: '250mm', fullName: '삼선슬리퍼 250mm', group: 'SLIPPER', section: 'SLIPPER', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8806329332776', label: '260mm', fullName: '삼선슬리퍼 260mm', group: 'SLIPPER', section: 'SLIPPER', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8806329332783', label: '270mm', fullName: '삼선슬리퍼 270mm', group: 'SLIPPER', section: 'SLIPPER', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
+  { barcode: '8806329332790', label: '280mm', fullName: '삼선슬리퍼 280mm', group: 'SLIPPER', section: 'SLIPPER', requireCrossCheck: true, targetCount: 2, unitMultiplier: 1, unitLabel: '개', buttonMax: 3 },
 ];
 
 export const MON_THU_CHECK_MAP: Record<string, MonThuCheckItem> = Object.fromEntries(
@@ -147,9 +148,40 @@ export function writeLocalMonThuState(state: MonThuCheckState): void {
 }
 
 /**
- * 엄격 일치 교차검증 (A안 + 1안):
+ * 즉시 발주 대상(생수 5종, requireCrossCheck=false) 계산
+ * - 월·목 교차일치 대기 없이 체크 시점에 목표 번들 미만이면 즉시 발주 목록에 편성
+ */
+export interface ImmediateWaterOrderRow {
+  item: MonThuCheckItem;
+  currentCount: number;
+  shortageUnits: number;
+  orderQty: number;
+}
+
+export function evaluateImmediateWaterOrders(counts: Record<string, number>): ImmediateWaterOrderRow[] {
+  const orders: ImmediateWaterOrderRow[] = [];
+  for (const item of MON_THU_CHECK_ITEMS) {
+    if (item.requireCrossCheck) continue;
+    const raw = counts[item.barcode];
+    if (typeof raw !== 'number') continue;
+    if (raw < item.targetCount) {
+      const shortageUnits = item.targetCount - raw;
+      orders.push({
+        item,
+        currentCount: raw,
+        shortageUnits,
+        orderQty: shortageUnits * item.unitMultiplier,
+      });
+    }
+  }
+  return orders;
+}
+
+/**
+ * 엄격 일치 교차검증 (팬티 13종 + 삼선슬리퍼 6종, requireCrossCheck=true 전용):
  * - 직전 월요일(1차)과 목요일(2차) 수치가 **정확히 동일**하고 **목표 미만**일 때만 CONFIRMED_ORDER
  * - 월요일·목요일 수치가 다르면(예: 월 1 -> 목 0 또는 월 0 -> 목 1) 자동 발주에서 보류(MISMATCH_SHORTAGE)
+ * - 생수(requireCrossCheck=false)는 evaluateImmediateWaterOrders()로 체크 즉시 발주 처리
  */
 export function evaluateMonThuCrossCheck(state: MonThuCheckState | null): MonThuCrossCheckResult {
   const weekKey = state?.weekKey || getWeekMondayKey();
@@ -162,6 +194,7 @@ export function evaluateMonThuCrossCheck(state: MonThuCheckState | null): MonThu
   const incomplete: MonThuCrossCheckRow[] = [];
 
   for (const item of MON_THU_CHECK_ITEMS) {
+    if (!item.requireCrossCheck) continue;
     const monRaw = state?.monday?.counts?.[item.barcode];
     const thuRaw = state?.thursday?.counts?.[item.barcode];
     const monCount = typeof monRaw === 'number' ? monRaw : null;
