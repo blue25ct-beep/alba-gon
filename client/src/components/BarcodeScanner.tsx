@@ -297,9 +297,9 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
                             setManualBarcode('');
                             setMatchedProducts([]);
                           }}
-                          className="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold shrink-0 transition-colors"
+                          className="px-3 py-1.5 rounded-xl bg-brick-soft hover:bg-brick/15 text-brick text-xs font-bold shrink-0 transition-colors"
                         >
-                          🔴 0개
+                          품절
                         </button>
                       ) : (
                         <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />

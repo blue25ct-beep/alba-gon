@@ -19,47 +19,75 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
   onSave,
   onClose,
 }) => {
-  const [quantity, setQuantity] = useState<number>(initialQuantity);
+  const [inputText, setInputText] = useState<string>(String(initialQuantity));
   const [previewImg, setPreviewImg] = useState<{ url: string; name: string } | null>(null);
   const cleanName = product ? cleanWorkerProductName(product.name) : '미등록 상품';
+
+  const parsedQty = inputText.trim() === '' ? null : Math.max(0, parseInt(inputText, 10));
+  const isValid = parsedQty !== null && !Number.isNaN(parsedQty);
+  const quantity = isValid ? parsedQty : 0;
 
   const targetStock = product?.targetStock ?? 1;
   const shortage = Math.max(0, targetStock - quantity);
 
+  const setExactQty = (next: number) => {
+    setInputText(String(Math.max(0, next)));
+  };
+
   const handleAdjust = (delta: number) => {
-    setQuantity((prev) => Math.max(0, prev + delta));
+    setExactQty(quantity + delta);
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const cleaned = e.target.value.replace(/[^0-9]/g, '');
+    if (cleaned === '') {
+      setInputText('');
+      return;
+    }
+    setInputText(cleaned.replace(/^0+(?=\d)/, ''));
   };
 
   const handleSubmit = () => {
-    onSave(quantity);
+    if (!isValid) return;
+    onSave(parsedQty);
   };
+
+  const statusMeta = !isValid
+    ? { cls: 'bg-sunken text-ink-faint', text: '수량을 입력해 주세요' }
+    : parsedQty === 0
+      ? {
+          cls: 'bg-brick-soft text-brick',
+          text: shortage > 0 ? `품절 · ${shortage}개 발주` : '품절 (0개)',
+        }
+      : shortage > 0
+        ? { cls: 'bg-clay-soft text-clay', text: `${shortage}개 발주 예정` }
+        : { cls: 'bg-sage-50 text-sage-deep', text: '재고 충분 · 발주 안 함' };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/25 backdrop-blur-[2px] p-0 sm:p-4">
-      <div className="bg-surface rounded-t-3xl sm:rounded-3xl w-full max-w-sm shadow-xl animate-rise">
-        <div className="p-6 pb-0 flex justify-between items-start gap-3">
-          <div className="flex items-start gap-3 min-w-0">
+      <div className="bg-surface rounded-t-3xl sm:rounded-3xl w-full max-w-sm shadow-xl animate-rise overflow-hidden">
+        {/* 상단 상품 정보 (목표 재고 1회만 깔끔하게 표기) */}
+        <div className="px-6 pt-6 pb-4 flex justify-between items-start gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <ProductThumbnail
               barcode={product?.barcode || barcode}
               name={cleanName}
               vendor={product?.vendor}
               category={product?.category}
-              sizeClass="w-16 h-16"
+              sizeClass="w-14 h-14"
               onPreview={(url, name) => setPreviewImg({ url, name })}
             />
             <div className="min-w-0">
-              <p className="text-[12px] text-ink-faint tabular">{barcode}</p>
-              <h2 className="mt-0.5 text-lg font-bold text-ink leading-snug break-keep">
+              <h2 className="text-[17px] font-bold text-ink leading-snug break-keep">
                 {cleanName}
               </h2>
-              {product && (
-                <p className="mt-1 text-[12px] text-ink-faint">
-                  목표 재고 {targetStock}개
-                </p>
-              )}
+              <p className="mt-1 text-[13px] text-ink-faint tabular">
+                {product ? `목표 재고 ${targetStock}개` : barcode}
+              </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="닫기"
             className="w-9 h-9 -mr-2 -mt-1 rounded-full text-ink-faint hover:text-ink hover:bg-sunken flex items-center justify-center shrink-0 transition-colors"
@@ -68,98 +96,91 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
           </button>
         </div>
 
-        <div className="p-6 space-y-4">
-          {/* 현재 재고 상태 배너 */}
-          <div className={`p-3.5 rounded-2xl border text-sm transition-all ${
-            quantity === 0
-              ? 'bg-rose-50 border-rose-200 text-rose-800'
-              : shortage > 0
-              ? 'bg-amber-50 border-amber-200 text-amber-800'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-          }`}>
-            <div className="flex justify-between items-center font-bold">
-              <span>
-                {quantity === 0
-                  ? '🔴 품절 (재고 0개)'
-                  : shortage > 0
-                  ? `🟡 재고 부족 (${shortage}개 부족)`
-                  : '🟢 재고 충분'}
-              </span>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-white/80 border border-current font-semibold">
-                목표 {targetStock}개
-              </span>
-            </div>
-          </div>
+        <div className="h-px bg-line/70 mx-6" />
 
-          {/* 수량 조정 */}
-          <div className="flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => handleAdjust(-1)}
-              aria-label="수량 감소"
-              className="w-14 h-14 rounded-full bg-sunken hover:bg-line text-ink flex items-center justify-center shrink-0 transition-colors"
-            >
-              <Minus className="w-5 h-5" />
-            </button>
-
-            <div className="text-center min-w-0">
-              <input
-                type="number"
-                min="0"
-                value={quantity}
-                onChange={(e) => setQuantity(Math.max(0, parseInt(e.target.value) || 0))}
-                aria-label="재고 수량"
-                className="w-28 text-center text-5xl font-semibold text-ink bg-transparent focus:outline-none tabular"
-              />
-              <p className="mt-1 text-[13px] text-ink-faint">현재 재고 (낱개)</p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleAdjust(1)}
-              aria-label="수량 증가"
-              className="w-14 h-14 rounded-full bg-sage-50 hover:bg-sage-100 text-sage flex items-center justify-center shrink-0 transition-colors"
-            >
-              <Plus className="w-5 h-5" />
-            </button>
-          </div>
-
-          {/* 자주 쓰는 값 */}
-          <div className="grid grid-cols-4 gap-2">
-            {[
-              { label: '품절(0)', val: 0, setExact: true },
-              { label: '+1', val: 1 },
-              { label: '+5', val: 5 },
-              { label: '+10', val: 10 },
-            ].map((btn) => (
+        <div className="px-6 pt-5 pb-6 space-y-5">
+          {/* 수량 조절 + 인라인 상태 배지 */}
+          <div>
+            <div className="flex items-center justify-between gap-4">
               <button
-                key={btn.label}
                 type="button"
-                onClick={() => (btn.setExact ? setQuantity(0) : handleAdjust(btn.val))}
-                className="h-11 rounded-xl bg-sunken hover:bg-line text-sm font-medium text-ink-soft transition-colors tabular"
+                onClick={() => handleAdjust(-1)}
+                aria-label="수량 감소"
+                className="w-14 h-14 rounded-full bg-sunken hover:bg-line text-ink flex items-center justify-center shrink-0 transition-colors active:scale-95"
               >
-                {btn.label}
+                <Minus className="w-5 h-5" />
               </button>
-            ))}
+
+              <div className="text-center min-w-0">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={inputText}
+                  onChange={handleInputChange}
+                  placeholder="0"
+                  aria-label="현재 재고 수량"
+                  className="w-28 text-center text-[52px] leading-none font-bold text-ink bg-transparent focus:outline-none tabular placeholder:text-line-strong"
+                />
+                <p className="mt-1.5 text-[12px] text-ink-faint">현재 재고</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleAdjust(1)}
+                aria-label="수량 증가"
+                className="w-14 h-14 rounded-full bg-sage-50 hover:bg-sage-100 text-sage flex items-center justify-center shrink-0 transition-colors active:scale-95"
+              >
+                <Plus className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="mt-3 flex justify-center">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-colors ${statusMeta.cls}`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                {statusMeta.text}
+              </span>
+            </div>
           </div>
 
-          {/* 원터치 품절 바로 저장 + 수량 저장 */}
-          <div className="space-y-2.5">
-            <button
-              type="button"
-              onClick={() => onSave(0)}
-              className="w-full py-3.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm transition-colors shadow-xs active:scale-[0.99]"
-            >
-              🔴 품절 (0개) 바로 저장
-            </button>
-            <button
-              type="button"
-              onClick={handleSubmit}
-              className="w-full py-4 rounded-full bg-sage hover:bg-sage-deep text-white font-bold text-base transition-colors shadow-sm"
-            >
-              {quantity}개 저장하고 다음 스캔
-            </button>
+          {/* 0~4 빠른 선택 칩 (실사용 99.4% 커버) */}
+          <div className="grid grid-cols-5 gap-2">
+            {[0, 1, 2, 3, 4].map((num) => {
+              const isSelected = isValid && parsedQty === num;
+              return (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => setExactQty(num)}
+                  className={`h-11 rounded-xl text-sm font-bold transition-all tabular active:scale-95 ${
+                    isSelected
+                      ? 'bg-ink text-white shadow-xs'
+                      : num === 0
+                        ? 'bg-brick-soft hover:bg-brick/15 text-brick'
+                        : 'bg-sunken hover:bg-line text-ink-soft'
+                  }`}
+                >
+                  {num}
+                </button>
+              );
+            })}
           </div>
+
+          {/* 하단 단일 저장 버튼 (오터치 원천 차단) */}
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={!isValid}
+            className="w-full py-4 rounded-2xl bg-sage hover:bg-sage-deep disabled:bg-line disabled:text-ink-faint text-white font-bold text-base transition-colors shadow-sm active:scale-[0.99]"
+          >
+            {!isValid
+              ? '수량을 입력해 주세요'
+              : parsedQty === 0
+                ? '품절 (0개) 저장'
+                : `${parsedQty}개 저장`}
+          </button>
         </div>
       </div>
 

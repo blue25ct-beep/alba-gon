@@ -257,13 +257,13 @@ export const AmbientQuickSearch: React.FC<AmbientQuickSearchProps> = ({
                   <button
                     type="button"
                     onClick={() => onQuickZeroSave(p)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all active:scale-95 ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 ${
                       isZeroChecked
-                        ? 'bg-rose-600 text-white shadow-xs'
-                        : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'
+                        ? 'bg-brick text-white shadow-xs'
+                        : 'bg-brick-soft hover:bg-brick/15 text-brick'
                     }`}
                   >
-                    🔴 0개
+                    품절
                   </button>
                   <button
                     type="button"
