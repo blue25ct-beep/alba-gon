@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Search, X, Check } from 'lucide-react';
+import { Search, X, Check, ChevronRight } from 'lucide-react';
 import { Product, AuditItem } from '../types';
 import { cleanWorkerProductName } from '../utils/productNameFormat';
 import { ProductThumbnail } from './ProductThumbnail';
@@ -66,7 +66,6 @@ function matchesQuickFilter(p: Product, filter: QuickFilterId): boolean {
 interface AmbientQuickSearchProps {
   products: Product[];
   existingAudits: AuditItem[];
-  onQuickZeroSave: (product: Product) => void;
   onSelectForQuantity: (barcode: string) => void;
   onPreviewImage: (url: string, name: string) => void;
 }
@@ -74,7 +73,6 @@ interface AmbientQuickSearchProps {
 export const AmbientQuickSearch: React.FC<AmbientQuickSearchProps> = ({
   products,
   existingAudits,
-  onQuickZeroSave,
   onSelectForQuantity,
   onPreviewImage,
 }) => {
@@ -202,11 +200,11 @@ export const AmbientQuickSearch: React.FC<AmbientQuickSearchProps> = ({
           {displayed.map((p) => {
             const cleanName = cleanWorkerProductName(p.name);
             const audited = auditMap.get(p.barcode);
-            const isZeroChecked = audited && audited.stockCount === 0;
             return (
               <div
                 key={p.barcode}
-                className={`p-2.5 rounded-2xl border flex items-center gap-3 transition-colors ${
+                onClick={() => onSelectForQuantity(p.barcode)}
+                className={`p-2.5 rounded-2xl border flex items-center gap-3 cursor-pointer hover:bg-sunken/60 transition-colors ${
                   audited
                     ? audited.stockCount === 0
                       ? 'bg-rose-50/70 border-rose-200'
@@ -216,19 +214,18 @@ export const AmbientQuickSearch: React.FC<AmbientQuickSearchProps> = ({
                     : 'bg-surface border-line'
                 }`}
               >
-                <ProductThumbnail
-                  barcode={p.barcode}
-                  name={cleanName}
-                  vendor={p.vendor}
-                  category={p.category}
-                  sizeClass="w-14 h-14"
-                  onPreview={onPreviewImage}
-                />
+                <div onClick={(e) => e.stopPropagation()}>
+                  <ProductThumbnail
+                    barcode={p.barcode}
+                    name={cleanName}
+                    vendor={p.vendor}
+                    category={p.category}
+                    sizeClass="w-14 h-14"
+                    onPreview={onPreviewImage}
+                  />
+                </div>
 
-                <div
-                  className="min-w-0 flex-1 cursor-pointer"
-                  onClick={() => onSelectForQuantity(p.barcode)}
-                >
+                <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-ink leading-snug break-keep">
                     {cleanName}
                   </p>
@@ -253,26 +250,7 @@ export const AmbientQuickSearch: React.FC<AmbientQuickSearchProps> = ({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onQuickZeroSave(p)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 ${
-                      isZeroChecked
-                        ? 'bg-brick text-white shadow-xs'
-                        : 'bg-brick-soft hover:bg-brick/15 text-brick'
-                    }`}
-                  >
-                    품절
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectForQuantity(p.barcode)}
-                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-sunken hover:bg-line text-ink-soft transition-colors"
-                  >
-                    수량
-                  </button>
-                </div>
+                <ChevronRight className="w-4 h-4 text-ink-faint shrink-0 mr-1" />
               </div>
             );
           })}

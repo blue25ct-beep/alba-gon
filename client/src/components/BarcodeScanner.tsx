@@ -10,14 +10,12 @@ import { ProductThumbnail } from './ProductThumbnail';
 
 interface BarcodeScannerProps {
   onDetected: (barcode: string) => void;
-  onQuickZeroSave?: (product: Product) => void;
   categoryMode?: 'YOUNME' | 'CHILLED' | 'SPCHAIN';
   isPaused: boolean;
 }
 
 export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
   onDetected,
-  onQuickZeroSave,
   categoryMode,
   isPaused,
 }) => {
@@ -287,23 +285,7 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
                           </span>
                         </span>
                       </button>
-                      {onQuickZeroSave ? (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            soundManager.playScanSuccess();
-                            onQuickZeroSave(p);
-                            setManualBarcode('');
-                            setMatchedProducts([]);
-                          }}
-                          className="px-3 py-1.5 rounded-xl bg-brick-soft hover:bg-brick/15 text-brick text-xs font-bold shrink-0 transition-colors"
-                        >
-                          품절
-                        </button>
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />
-                      )}
+                      <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />
                     </li>
                   );
                 })}

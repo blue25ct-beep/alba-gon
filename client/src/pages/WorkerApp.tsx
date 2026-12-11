@@ -369,57 +369,6 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     }
   };
 
-  // 상온 빈칸(완전 품절) 상품 원터치 0개 즉시 저장
-  const handleQuickZeroSave = (product: Product) => {
-    try {
-      const target = Math.max(1, product.targetStock || 1);
-      const minQty = Math.max(1, product.minOrderQty || 1);
-      const orderQty = Math.ceil(target / minQty) * minQty;
-
-      storageService.saveAudit({
-        barcode: product.barcode,
-        productName: product.name,
-        stockCount: 0,
-        targetStock: target,
-        minOrderQty: minQty,
-        photoUrls: [],
-        isUnmapped: false,
-        workerName,
-        vendor: selectedCategory === 'SPCHAIN' ? 'spchain' : selectedCategory === 'CHILLED' ? 'chilled' : 'younme',
-        category: product.category || '상온',
-      });
-
-      const isFirstScan = audits.length === 0 || lastScanTime === null;
-      const updated = storageService.getAudits();
-      setAudits(updated);
-      cloudSyncService.broadcastAudits(updated, 'WORKER');
-      setLastScanTime(Date.now());
-      setIsCheckFinished(false);
-      soundManager.playSaveSuccess();
-
-      setToastMessage({
-        text: `🔴 ${cleanWorkerProductName(product.name)} (품절 0개 저장)`,
-        sub: `👉 발주 예정 ${orderQty}개 (목표 ${target}개)`,
-      });
-      setTimeout(() => setToastMessage(null), 3000);
-
-      if (orderQty > 0) {
-        sendDiscordNotification(`📦 ${formatSearchableProductName(product.name)} (0, ${target} : **${orderQty}**)`);
-      }
-
-      if (isFirstScan) {
-        const vendorLabel = selectedCategory === 'SPCHAIN' ? '생필체인(주류)' : '유앤미24(상온)';
-        sendDiscordNotification(`🚀 **[발주 시작]** 근무자(${workerName})가 **${vendorLabel}** 발주 스캔을 시작했습니다. (${formatKstDateTime()})`);
-      } else if (isCheckFinished) {
-        const vendorLabel = selectedCategory === 'SPCHAIN' ? '생필체인(주류)' : '유앤미24(상온)';
-        sendDiscordNotification(`⚠️ **[발주 추가 진행]** 완료 보고가 끝난 후, 근무자(${workerName})가 ${vendorLabel} 상품을 추가로 스캔하기 시작했습니다! 점장님, 발주 넣기 전 추가된 내역을 꼭 확인해 주세요.`);
-      }
-    } catch (err) {
-      console.error(err);
-      alert('저장 중 오류가 발생했습니다.');
-    }
-  };
-
   // 상온 월·목 정기체크 (생수·팬티·삼선슬리퍼 24종) 제출 및 교차검증 처리
   const handleSubmitMonThuCheck = (payload: {
     counts: Record<string, number>;
@@ -1613,7 +1562,6 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
             {ambientSubMode === 'SCAN' ? (
               <BarcodeScanner
                 onDetected={handleBarcodeDetected}
-                onQuickZeroSave={handleQuickZeroSave}
                 categoryMode="YOUNME"
                 isPaused={step !== 'IDLE'}
               />
@@ -1621,7 +1569,6 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
               <AmbientQuickSearch
                 products={products}
                 existingAudits={audits}
-                onQuickZeroSave={handleQuickZeroSave}
                 onSelectForQuantity={handleBarcodeDetected}
                 onPreviewImage={(url, name) => setAmbientPreviewImg({ url, name })}
               />
