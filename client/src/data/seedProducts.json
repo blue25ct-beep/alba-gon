@@ -12340,11 +12340,11 @@
     "price": 2200,
     "cost": 1320,
     "category": "상온",
-    "targetStock": 1,
+    "targetStock": 2,
     "minOrderQty": 1,
-    "reviewStatus": "APPROPRIATE",
+    "reviewStatus": "MODIFIED",
     "reviewedAt": "12. 10. 오후 09:32",
-    "updatedAt": "12. 10. 오후 09:32",
+    "updatedAt": "12. 11. 오후 09:21",
     "lastOrderDate": "12. 10. 오후 09:34"
   },
   {
