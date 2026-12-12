@@ -42,9 +42,11 @@ export const ProductThumbnail: React.FC<ProductThumbnailProps> = ({
             : ['ambient', 'chilled', 'liquor'];
 
   const urls = folderOrder.map((folder) =>
-    folder === 'liquor' || folder === 'chilled'
-      ? `./images/${folder}/${barcode}.jpg?v=2`
-      : `./images/${folder}/${barcode}.jpg`
+    folder === 'chilled'
+      ? `./images/chilled/${barcode}.jpg?v=3`
+      : folder === 'liquor'
+        ? `./images/liquor/${barcode}.jpg?v=2`
+        : `./images/${folder}/${barcode}.jpg`
   );
 
   const [stage, setStage] = useState<number>(0);
