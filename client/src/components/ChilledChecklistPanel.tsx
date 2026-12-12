@@ -91,6 +91,7 @@ export interface ChilledChecklistEntry {
   /** 얼음컵 등 박스/상태 단위 2버튼 전용 (일반 품목은 목표재고 기준 자동 생성) */
   boxButtons?: { label: string; value: number }[];
   activeDays?: number[]; // 특정 요일만 노출 (0=일, 1=월, 2=화, 3=수, 4=목, 5=금, 6=토)
+  excludeInWinter?: boolean; // 겨울 비수기(12~2월) 자동 숨김 · 3~11월 자동 노출
   workerNote?: string; // 근무자 참고 안내 문구 (예: '창고 재고 확인')
   displayName?: string; // 근무자 체크리스트 화면 전용 표시명 (마스터 상품명은 유지)
 }
@@ -201,6 +202,7 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801068938173', { zone: '🍞 빵 진열대', subLabel: '상단', vendor: 'chilled' }], // 삼립]시그니처흑당카스테라125g(D+1)
   ['4973484034617', { zone: '🍞 빵 진열대', subLabel: '상단', vendor: 'younme' }], // 수입]바나나밀크카스테라90g
   ['4973484034600', { zone: '🍞 빵 진열대', subLabel: '상단', vendor: 'younme' }], // 수입]소프트카스테라90g
+  ['4973484034624', { zone: '🍞 빵 진열대', subLabel: '상단', vendor: 'younme', excludeInWinter: true }], // 수입]훈와리밀크카스테라90g (겨울 12~2월 제외 · 3월부터 자동 노출)
   ['8934760210053', { zone: '🍞 빵 진열대', subLabel: '상단', vendor: 'younme' }], // 수입]티포롤케이크80g
   ['8934760210060', { zone: '🍞 빵 진열대', subLabel: '상단', vendor: 'younme' }], // 수입]티포롤케이크딸기맛80g
   ['8809531970033', { zone: '🍞 빵 진열대', subLabel: '하단', vendor: 'chilled' }], // 대심]신바나나향케익130g
@@ -550,6 +552,7 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
     const todayDay = seasonCtx.dayOfWeek;
     DEFAULT_CHILLED_CHECKLIST_ENTRIES.forEach(([barcode, cfg]) => {
       if (!ACTIVE_CHILLED_ZONES.has(cfg.zone)) return;
+      if (cfg.excludeInWinter && seasonCtx.isWinter) return;
       if (cfg.activeDays && !cfg.activeDays.includes(todayDay)) return;
       const p = prodMap.get(barcode);
       const target = resolveUnifiedChilledTargetStock(barcode, p, seasonCtx);

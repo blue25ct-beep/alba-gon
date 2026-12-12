@@ -221,7 +221,8 @@ export function getSeasonTransitionAlerts(nowMs: number = Date.now()): SeasonTra
           `📣 **[발주 패턴 변경 예고 · 겨울 비수기 자동 감량]**\n` +
           `내일(${tomorrowCtx.todayKst})부터 **12~2월 겨울 비수기 자동 감량** 모드로 전환됩니다.\n` +
           `• **삼각김밥**: 평일 3종 → **2종**, 목요일 6종 → **4종**\n` +
-          `• **저온 핵심 15종**(각얼음 제외): 겨울 목표재고로 자동 하향`,
+          `• **저온 핵심 15종**(각얼음 제외): 겨울 목표재고로 자동 하향\n` +
+          `• **동절기 제외 품목**: 훈와리밀크카스테라90g 체크리스트 자동 숨김`,
       });
     } else if (tomorrowCtx.mode === 'NORMAL' && todayCtx.mode === 'WINTER') {
       alerts.push({
@@ -232,7 +233,8 @@ export function getSeasonTransitionAlerts(nowMs: number = Date.now()): SeasonTra
           `📣 **[발주 패턴 변경 예고 · 평상시(3~11월) 복귀]**\n` +
           `내일(${tomorrowCtx.todayKst})부터 겨울 비수기가 종료되어 **평상시 발주 기준**으로 자동 복귀합니다.\n` +
           `• **삼각김밥**: 평일 **3종**, 목요일 **6종**\n` +
-          `• **저온 핵심 15종**: 기본 목표재고로 자동 복원`,
+          `• **저온 핵심 15종**: 기본 목표재고로 자동 복원\n` +
+          `• **3월 자동 재개**: 훈와리밀크카스테라90g 빵 진열대 자동 노출`,
       });
     } else if (todayCtx.mode === 'HOLIDAY_BOOST' && todayCtx.holidayInfo) {
       const nextLabel = tomorrowCtx.mode === 'WINTER' ? '❄️ 겨울 비수기(12~2월)' : '📦 평상시(3~11월)';
@@ -270,7 +272,7 @@ export function getSeasonTransitionAlerts(nowMs: number = Date.now()): SeasonTra
         title: '겨울 비수기 감량 시작',
         message:
           `❄️ **[발주 패턴 전환 완료 · 겨울 비수기(12~2월)]**\n` +
-          `오늘(${todayCtx.todayKst})부터 삼각김밥(평일 2종/목요일 4종) 및 저온 핵심 15종 겨울 감량 기준이 자동 적용됩니다.`,
+          `오늘(${todayCtx.todayKst})부터 삼각김밥(평일 2종/목요일 4종) · 저온 핵심 15종 겨울 감량 및 훈와리밀크카스테라 겨울 제외가 자동 적용됩니다.`,
       });
     } else if (todayCtx.mode === 'NORMAL' && yesterdayCtx.mode === 'WINTER') {
       alerts.push({
@@ -279,7 +281,7 @@ export function getSeasonTransitionAlerts(nowMs: number = Date.now()): SeasonTra
         title: '평상시 발주 모드 복귀',
         message:
           `🌸 **[발주 패턴 전환 완료 · 평상시(3~11월) 복귀]**\n` +
-          `오늘(${todayCtx.todayKst})부터 삼각김밥(평일 3종/목요일 6종) 및 저온 기본 목표재고로 자동 복귀되었습니다.`,
+          `오늘(${todayCtx.todayKst})부터 삼각김밥(평일 3종/목요일 6종) · 저온 기본 목표재고 복귀 및 훈와리밀크카스테라90g 자동 발주가 재개되었습니다.`,
       });
     } else if (yesterdayCtx.mode === 'HOLIDAY_BOOST' && yesterdayCtx.holidayInfo) {
       const curLabel = todayCtx.mode === 'WINTER' ? '❄️ 겨울 비수기(12~2월)' : '📦 평상시(3~11월)';
