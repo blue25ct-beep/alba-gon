@@ -1583,7 +1583,8 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
         );
       })()}
 
-      {/* 스캔 목록 */}
+      {/* 스캔 목록 (저온은 위 체크표에서 통합 관리하므로 숨김) */}
+      {selectedCategory !== 'CHILLED' && (
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-medium text-ink-soft">스캔한 재고</h2>
@@ -1624,9 +1625,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
 
         {filteredAudits.length === 0 ? (
           <p className="py-12 text-center text-sm text-ink-faint leading-relaxed text-balance break-keep">
-            {selectedCategory === 'CHILLED'
-              ? '위 구역별 체크표에서 재고를 선택한 뒤 최종 확인을 눌러주세요'
-              : '상품 바코드를 비추면 자동으로 인식합니다'}
+            상품 바코드를 비추면 자동으로 인식합니다
           </p>
         ) : (
           <ul className="divide-y divide-line">
@@ -1696,6 +1695,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
           <p className="pt-1 text-[13px] text-ink-faint">마지막 전송 {lastSyncTime}</p>
         )}
       </section>
+      )}
 
       {step === 'PHOTO' && activeBarcode && (
         <PhotoCaptureModal
