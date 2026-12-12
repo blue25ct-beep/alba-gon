@@ -1278,11 +1278,11 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
               sendUncheckedDiscordAlert(groupLabel, uncheckedItems, CHILLED_ZONE_FLOW);
 
               setToastMessage({
-                text: `✅ [${groupLabel}] 완료 및 전송!`,
+                text: `✅ [${groupLabel}] 전송 완료!`,
                 sub:
                   uncheckedItems.length > 0
-                    ? `발주 ${itemsToOrder.length}종 · 충분 ${items.length - itemsToOrder.length}종 · 미체크 ${uncheckedItems.length}종 알림 전송`
-                    : `발주 요청 ${itemsToOrder.length}종 · 충분 ${items.length - itemsToOrder.length}종`,
+                    ? `총 ${items.length}종 확인 완료 (미체크 ${uncheckedItems.length}종 포함)`
+                    : `총 ${items.length}종 확인 완료`,
               });
               setTimeout(() => setToastMessage(null), 4000);
             }}

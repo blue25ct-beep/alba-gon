@@ -16,7 +16,23 @@ const KEYS = {
   WORKER_SAFETY_BACKUP: 'albagom_worker_safety_backup_v1',
   CUSTOMIZED_PRODUCT_SETTINGS: 'albagom_customized_product_settings_v1',
   ARCHIVED_AUDITS: 'albagom_archived_audits_by_date_v1',
+  SEED_SYNC_SIGNATURE: 'albagom_seed_sync_sig_v1',
 };
+
+// seedProducts.json 목표재고/발주단위 변경 자동 감지용 경량 시그니처
+const SEED_PRODUCTS_SIGNATURE = (() => {
+  const list = seedProducts as Product[];
+  let hash = 2166136261;
+  for (let i = 0; i < list.length; i++) {
+    const item = list[i];
+    const key = `${item.barcode}:${item.targetStock}:${item.minOrderQty}:${item.reviewStatus || ''}`;
+    for (let j = 0; j < key.length; j++) {
+      hash ^= key.charCodeAt(j);
+      hash = Math.imul(hash, 16777619);
+    }
+  }
+  return `${list.length}_${(hash >>> 0).toString(16)}`;
+})();
 
 // 공통 단일 영업일 유틸(businessDay.ts) 사용 — 오전 6시 KST 경계
 function getBusinessDayKey(ms: number): string {
@@ -364,9 +380,53 @@ getProducts(): Product[] {
       const data = localStorage.getItem(KEYS.PRODUCTS);
       if (data) {
         list = JSON.parse(data);
+        // 최신 seedProducts.json 배포 시 구형 브라우저 캐시의 목표재고/검토상태 자동 동기화
+        // (현재 기기에서 점장님이 직접 수정한 customized 항목은 그대로 보존)
+        const syncedSig = localStorage.getItem(KEYS.SEED_SYNC_SIGNATURE);
+        if (syncedSig !== SEED_PRODUCTS_SIGNATURE) {
+          const seedMap = new Map<string, Product>();
+          (seedProducts as Product[]).forEach((sp) => {
+            if (sp?.barcode) seedMap.set(sp.barcode, sp);
+          });
+          const existingBarcodes = new Set<string>();
+          let mergedChanged = false;
+          list = list.map((p) => {
+            existingBarcodes.add(p.barcode);
+            const sp = seedMap.get(p.barcode);
+            const c = customized[p.barcode];
+            if (!sp || c) return p;
+            if (
+              p.targetStock !== sp.targetStock ||
+              p.minOrderQty !== sp.minOrderQty ||
+              p.reviewStatus !== sp.reviewStatus ||
+              (!p.updatedAt && sp.updatedAt)
+            ) {
+              mergedChanged = true;
+              return {
+                ...p,
+                targetStock: sp.targetStock,
+                minOrderQty: sp.minOrderQty ?? p.minOrderQty,
+                reviewStatus: sp.reviewStatus ?? p.reviewStatus,
+                updatedAt: sp.updatedAt ?? p.updatedAt,
+              };
+            }
+            return p;
+          });
+          (seedProducts as Product[]).forEach((sp) => {
+            if (sp?.barcode && !existingBarcodes.has(sp.barcode)) {
+              list.push(sp);
+              mergedChanged = true;
+            }
+          });
+          if (mergedChanged) {
+            localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(list));
+          }
+          localStorage.setItem(KEYS.SEED_SYNC_SIGNATURE, SEED_PRODUCTS_SIGNATURE);
+        }
       } else {
         list = seedProducts as Product[];
         localStorage.setItem(KEYS.PRODUCTS, JSON.stringify(list));
+        localStorage.setItem(KEYS.SEED_SYNC_SIGNATURE, SEED_PRODUCTS_SIGNATURE);
       }
       // 점장님이 직접 수정한 목표재고/발주단위 영구 보존 및 최우선 적용
       if (Object.keys(customized).length > 0) {

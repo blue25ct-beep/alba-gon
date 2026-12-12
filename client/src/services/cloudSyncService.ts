@@ -255,7 +255,9 @@ class CloudSyncService {
                 const exIsCp = ex?.name && (ex.name.startsWith('CP]') || ex.name.includes('쿠팡]'));
                 const pIsCp = p.name && (p.name.startsWith('CP]') || p.name.includes('쿠팡]'));
                 const baseName = (exIsCp && !pIsCp) ? ex.name : (p.name || ex?.name);
-                const base = ex ? { ...p, ...ex, name: baseName } : p;
+                // 수신된 최신 마스터(p)의 목표재고/검토상태가 구형 로컬 캐시(ex)를 갱신하도록 병합
+                // (현재 기기에서 직접 수정한 항목은 아래 customized 분기에서 보호)
+                const base = ex ? { ...ex, ...p, name: baseName } : p;
                 if (c) {
                   map.set(p.barcode, {
                     ...base,

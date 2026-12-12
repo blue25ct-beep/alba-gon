@@ -30,8 +30,8 @@ import {
   TRIANGLE_KIMBAP_THU_EXTRA,
   DEFAULT_CHILLED_CHECKLIST_BARCODES,
   getAutoTriangleKimbapPlan,
-  resolveChilledTargetStock,
 } from '../components/ChilledChecklistPanel';
+import { resolveUnifiedChilledTargetStock } from '../data/targetStockMaster';
 import { DEFAULT_LIQUOR_CHECKLIST_BARCODES } from '../components/LiquorChecklistPanel';
 import { getSeasonOrderContext } from '../utils/seasonCalendar';
 import { checkAndNotifySeasonAlerts } from '../services/seasonAlertService';
@@ -452,7 +452,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
     const monThuCfg = MON_THU_CHECK_MAP[audit.barcode];
     const targetStock =
       chilledCfg && !sessionEdited.has(audit.barcode)
-        ? resolveChilledTargetStock(chilledCfg, product, seasonCtx)
+        ? resolveUnifiedChilledTargetStock(audit.barcode, product, seasonCtx)
         : (monThuCfg && !sessionEdited.has(audit.barcode) && audit.targetStock !== undefined
             ? audit.targetStock
             : (liquorCfg && !sessionEdited.has(audit.barcode) && audit.targetStock !== undefined
