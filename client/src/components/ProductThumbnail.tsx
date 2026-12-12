@@ -43,7 +43,7 @@ export const ProductThumbnail: React.FC<ProductThumbnailProps> = ({
 
   const urls = folderOrder.map((folder) =>
     folder === 'chilled'
-      ? `./images/chilled/${barcode}.jpg?v=3`
+      ? `./images/chilled/${barcode}.jpg?v=4`
       : folder === 'liquor'
         ? `./images/liquor/${barcode}.jpg?v=2`
         : `./images/${folder}/${barcode}.jpg`
