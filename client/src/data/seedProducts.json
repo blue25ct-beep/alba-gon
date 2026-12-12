@@ -18030,7 +18030,7 @@
   },
   {
     "barcode": "8806011416142",
-    "name": "CP] 동아제약 얼박 음료, 20개, 210ml",
+    "name": "CP] 박카스 얼박 복숭아 210mL",
     "category": "과자/간식",
     "price": 0,
     "cost": 1400,
@@ -18038,6 +18038,18 @@
     "minOrderQty": 20,
     "isNewProduct": false,
     "updatedAt": "11. 25. 오후 11:49",
+    "reviewStatus": "MODIFIED"
+  },
+  {
+    "barcode": "CP_EULBAK_230",
+    "name": "CP] 박카스 얼박 230mL",
+    "category": "과자/간식",
+    "price": 0,
+    "cost": 1400,
+    "targetStock": 3,
+    "minOrderQty": 20,
+    "isNewProduct": false,
+    "updatedAt": "12. 13. 오전 02:55",
     "reviewStatus": "MODIFIED"
   },
   {

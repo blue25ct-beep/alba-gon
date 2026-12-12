@@ -6,6 +6,7 @@ import { getSeasonOrderContext, SeasonOrderContext } from '../utils/seasonCalend
 import { cleanWorkerProductName } from '../utils/productNameFormat';
 import { getBusinessDateKey } from '../utils/businessDay';
 import { resolveUnifiedChilledTargetStock } from '../data/targetStockMaster';
+import { ProductThumbnail } from './ProductThumbnail';
 
 export interface TriangleKimbapDef {
   barcode: string;
@@ -108,7 +109,7 @@ export function resolveChilledTargetStock(
 
 /**
  * 목표재고(target) 기준 원터치 버튼 자동 생성 (숫자 증감 스텝퍼 없음)
- * - 근무자에게 발주/충분 용어 없이 순수 재고 수량 선택만 제공
+ * - 근무자에게 발주/충분/'개' 등 불필요한 문구 없이 순수 재고 숫자(0, 1, 2, ..., N+)만 제공
  */
 function buildButtonsForTarget(
   target: number,
@@ -121,9 +122,9 @@ function buildButtonsForTarget(
   if (safeTarget <= 9) {
     const btns: { label: string; value: number }[] = [];
     for (let i = 0; i < safeTarget; i++) {
-      btns.push({ label: `${i}개`, value: i });
+      btns.push({ label: `${i}`, value: i });
     }
-    btns.push({ label: `${safeTarget}개+`, value: safeTarget });
+    btns.push({ label: `${safeTarget}+`, value: safeTarget });
     return btns;
   }
   // 10개 이상 특수 품목(비박스) 폴백
@@ -131,11 +132,11 @@ function buildButtonsForTarget(
   const q2 = Math.max(q1 + 1, Math.round(safeTarget * 0.5));
   const q3 = Math.max(q2 + 1, Math.round(safeTarget * 0.75));
   return [
-    { label: '0개', value: 0 },
-    { label: `${q1}개`, value: q1 },
-    { label: `${q2}개`, value: q2 },
-    { label: `${q3}개`, value: q3 },
-    { label: `${safeTarget}개+`, value: safeTarget },
+    { label: '0', value: 0 },
+    { label: `${q1}`, value: q1 },
+    { label: `${q2}`, value: q2 },
+    { label: `${q3}`, value: q3 },
+    { label: `${safeTarget}+`, value: safeTarget },
   ];
 }
 
@@ -144,7 +145,7 @@ function getButtonGridClass(count: number): string {
   if (count === 3) return 'grid-cols-3';
   if (count === 4) return 'grid-cols-4';
   if (count === 5) return 'grid-cols-5';
-  if (count === 6) return 'grid-cols-3';
+  if (count === 6) return 'grid-cols-6';
   return 'grid-cols-5';
 }
 
@@ -312,7 +313,8 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
 
   // === 6. 쇼케이스 B (오른쪽 냉장) ===
   // 1단
-  ['8806011416142', { zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme' }], // CP] 동아제약 얼박 음료
+  ['8806011416142', { zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme', displayName: '박카스 얼박 복숭아 210mL' }], // CP] 박카스 얼박 복숭아 210mL
+  ['CP_EULBAK_230', { zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme', displayName: '박카스 얼박 230mL' }], // CP] 박카스 얼박 230mL (바코드 추후 반영)
   ['8801056623012', { zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'chilled' }], // 칠성]델몬트콜드오렌지250ml
   ['8801056624019', { zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'chilled' }], // 칠성]델몬트콜드포도250ml
   ['8809422046045', { zone: '🥛 쇼케이스 B', subLabel: '1단', vendor: 'younme' }], // *이노엔]컨디션스파클링제로자몽병100ml
@@ -515,6 +517,8 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
 
   // 최종 확인 팝업 표시 여부
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  // 썸네일 터치 시 크게 보기 모달
+  const [previewImg, setPreviewImg] = useState<{ url: string; name: string } | null>(null);
 
   // 초저리소스 저장용 ref (디바운스 & 10건마다 / 구역·카테고리 이탈 시 변경분만 1회 전송)
   const isDirtyRef = useRef(false);
@@ -1039,73 +1043,85 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
                   const chosen = selectedStocks[it.barcode];
                   const isChecked = chosen !== undefined && chosen !== null;
                   const displayName = cleanWorkerDisplayName(it.name);
-                  const chosenLabel = isChecked ? formatChosenLabel(it, chosen!) : '';
                   const gridClass = getButtonGridClass(it.buttons.length);
                   const lastBtnIdx = it.buttons.length - 1;
 
                   return (
                     <div
                       key={it.barcode}
-                      className={`p-3.5 space-y-2.5 transition-colors ${
-                        isChecked ? 'bg-slate-50/75' : 'bg-surface'
+                      className={`px-2.5 py-2 flex items-center gap-2.5 transition-colors ${
+                        isChecked ? 'bg-slate-50/85' : 'bg-surface'
                       }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          {it.subLabel && (
-                            <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-soft font-semibold mb-1">
-                              {it.subLabel}
-                            </span>
-                          )}
-                          <p className="font-semibold text-sm text-ink leading-snug break-keep">{displayName}</p>
-                          {it.workerNote && (
-                            <p className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">
-                              📦 {it.workerNote}
+                      <ProductThumbnail
+                        barcode={it.barcode}
+                        name={displayName}
+                        vendor={it.vendor}
+                        category={it.category}
+                        preferFolder="chilled"
+                        sizeClass="w-12 h-12"
+                        onPreview={(url, name) => setPreviewImg({ url, name })}
+                      />
+
+                      <div className="flex-1 min-w-0 space-y-1.5">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            {it.subLabel && (
+                              <span className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-sunken text-ink-soft font-semibold shrink-0">
+                                {it.subLabel}
+                              </span>
+                            )}
+                            <p className="font-semibold text-[13px] text-ink leading-tight truncate">
+                              {displayName}
                             </p>
+                          </div>
+
+                          {isChecked && (
+                            <button
+                              type="button"
+                              onClick={() => handleClearItem(it.barcode)}
+                              aria-label="선택 해제"
+                              title="선택 해제"
+                              className="w-5 h-5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center shrink-0 transition-colors"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
                           )}
                         </div>
 
-                        {/* 현재 선택된 수량 배지 (차분한 중립 톤, 누르면 개별 해제) */}
-                        {isChecked ? (
-                          <button
-                            type="button"
-                            onClick={() => handleClearItem(it.barcode)}
-                            className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 tabular border bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200/70 transition-colors"
-                            title="누르면 선택 해제"
-                          >
-                            <Check className="w-3 h-3 text-slate-600" />
-                            <span>{chosenLabel}</span>
-                            <X className="w-3 h-3 text-slate-400" />
-                          </button>
-                        ) : (
-                          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sunken text-ink-faint shrink-0">
-                            미선택
-                          </span>
+                        {it.workerNote && (
+                          <p className="text-[10px] text-slate-500 font-semibold leading-none">
+                            📦 {it.workerNote}
+                          </p>
                         )}
-                      </div>
 
-                      {/* 목표재고 기준 원터치 수량 버튼 (스텝퍼 없음 · 차분한 단색 선택 표시) */}
-                      <div className={`grid ${gridClass} gap-1.5`}>
-                        {it.buttons.map((btn, idx) => {
-                          const isMaxBtn = idx === lastBtnIdx;
-                          const isSelected =
-                            isChecked &&
-                            (isMaxBtn ? chosen! >= btn.value : chosen === btn.value);
-                          return (
-                            <button
-                              key={btn.label}
-                              type="button"
-                              onClick={() => handleSelectStock(it.barcode, btn.value, isMaxBtn)}
-                              className={`h-10 px-2 rounded-xl text-xs font-bold border transition-all tabular whitespace-nowrap ${
-                                isSelected
-                                  ? 'bg-slate-700 text-white border-slate-700 shadow-xs'
-                                  : 'bg-canvas hover:bg-sunken text-ink border-line'
-                              }`}
-                            >
-                              {btn.label}
-                            </button>
-                          );
-                        })}
+                        {/* 순수 숫자 원터치 수량 버튼 (차분한 슬레이트 단색 · 재터치 시 해제) */}
+                        <div className={`grid ${gridClass} ${it.buttons.length >= 5 ? 'gap-1' : 'gap-1.5'}`}>
+                          {it.buttons.map((btn, idx) => {
+                            const isMaxBtn = idx === lastBtnIdx;
+                            const isSelected =
+                              isChecked &&
+                              (isMaxBtn ? chosen! >= btn.value : chosen === btn.value);
+                            return (
+                              <button
+                                key={btn.label}
+                                type="button"
+                                onClick={() =>
+                                  isSelected
+                                    ? handleClearItem(it.barcode)
+                                    : handleSelectStock(it.barcode, btn.value, isMaxBtn)
+                                }
+                                className={`h-8 px-1 rounded-lg text-xs font-bold border transition-all tabular whitespace-nowrap ${
+                                  isSelected
+                                    ? 'bg-slate-700 text-white border-slate-700 shadow-xs'
+                                    : 'bg-canvas hover:bg-sunken text-ink border-line'
+                                }`}
+                              >
+                                {btn.label}
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
                   );
@@ -1259,6 +1275,34 @@ export const ChilledChecklistPanel: React.FC<ChilledChecklistPanelProps> = ({
                 <Send className="w-4 h-4" />
                 <span>전송하기</span>
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 6. 썸네일 터치 시 사진 크게 보기 모달 */}
+      {previewImg && (
+        <div
+          className="fixed inset-0 z-60 bg-black/75 flex items-center justify-center p-4"
+          onClick={() => setPreviewImg(null)}
+        >
+          <div
+            className="bg-white rounded-3xl p-4 max-w-xs w-full space-y-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-bold text-ink truncate">{previewImg.name}</p>
+              <button
+                type="button"
+                onClick={() => setPreviewImg(null)}
+                aria-label="닫기"
+                className="w-8 h-8 rounded-full bg-sunken flex items-center justify-center text-ink-soft shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="aspect-square bg-white rounded-2xl overflow-hidden flex items-center justify-center">
+              <img src={previewImg.url} alt={previewImg.name} className="w-full h-full object-contain" />
             </div>
           </div>
         </div>

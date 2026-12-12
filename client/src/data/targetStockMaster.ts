@@ -34,7 +34,8 @@ export const CHILLED_SEASONAL_OVERRIDES: Record<string, SeasonalTargetOverride> 
   '8809396600014': { targetStockByDay: { 3: 5 }, winterTargetStock: 2, winterTargetStockByDay: { 3: 4 }, holidayTargetStock: 5 }, // 진주)마루카네감동란(삶은계란)2구
   '8801392194078': { targetStockByDay: { 3: 5 }, winterTargetStock: 2, winterTargetStockByDay: { 3: 3 }, holidayTargetStock: 4 }, // CJ]훈제대란100g(2입)
   // 쇼케이스 B
-  '8806011416142': { winterTargetStock: 1, holidayTargetStock: 2 },                                          // CP] 동아제약 얼박 음료
+  '8806011416142': { winterTargetStock: 1, holidayTargetStock: 2 },                                          // CP] 박카스 얼박 복숭아 210mL
+  'CP_EULBAK_230': { winterTargetStock: 1, holidayTargetStock: 2 },                                          // CP] 박카스 얼박 230mL
   '8801056104641': { winterTargetStock: 1, holidayTargetStock: 2 },                                          // 칠성]깨수깡캔160ml
   '8801155742393': { winterTargetStock: 1, holidayTargetStock: 2 },                                          // (행사)DM]소화가잘되는우유190ml
   '8801121025710': { winterTargetStock: 2, holidayTargetStock: 2 },                                          // CP] 매일]매일두유검은콩190ml
