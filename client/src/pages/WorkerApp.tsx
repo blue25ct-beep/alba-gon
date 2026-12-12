@@ -1583,8 +1583,8 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
         );
       })()}
 
-      {/* 스캔 목록 (저온은 위 체크표에서 통합 관리하므로 숨김) */}
-      {selectedCategory !== 'CHILLED' && (
+      {/* 스캔 목록 (상온 전용 — 저온·주류는 위 체크표에서 통합 관리하므로 숨김) */}
+      {selectedCategory === 'YOUNME' && (
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-medium text-ink-soft">스캔한 재고</h2>
