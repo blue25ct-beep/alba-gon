@@ -6,7 +6,9 @@ import {
   MonThuCheckItem,
   getMonThuSlotForDay,
   getWeekMondayKey,
+  resolveMonThuTargetCount,
 } from '../data/monThuCheckConfig';
+import { Product } from '../types';
 import { getBusinessDateKey, getBusinessDateParts } from '../utils/businessDay';
 import { soundManager } from '../services/sound';
 import { ProductThumbnail } from './ProductThumbnail';
@@ -50,6 +52,7 @@ export function clearMonThuDraft(): void {
 }
 
 interface MonThuCheckPanelProps {
+  products?: Product[];
   onSubmitMonThuCheck: (payload: {
     counts: Record<string, number>;
     waterRestockedConfirmed: boolean;
@@ -68,6 +71,7 @@ interface MonThuCheckPanelProps {
  * - 생수 체크 전 "워크인 쿨러(낱개) 및 상온 진열대(낱개) 보충 완료" 체크박스 필수 확인
  */
 export const MonThuCheckPanel: React.FC<MonThuCheckPanelProps> = ({
+  products,
   onSubmitMonThuCheck,
   onPreviewImage,
   alreadySubmittedToday = false,
@@ -102,11 +106,16 @@ export const MonThuCheckPanel: React.FC<MonThuCheckPanelProps> = ({
   const groupedItems = useMemo(() => {
     const map: Record<string, MonThuCheckItem[]> = {};
     for (const g of MON_THU_GROUPS) map[g.id] = [];
-    for (const item of MON_THU_CHECK_ITEMS) {
-      map[item.group].push(item);
+    for (const baseItem of MON_THU_CHECK_ITEMS) {
+      const targetCount = resolveMonThuTargetCount(baseItem, products);
+      map[baseItem.group].push({
+        ...baseItem,
+        targetCount,
+        buttonMax: targetCount + 1,
+      });
     }
     return map;
-  }, []);
+  }, [products]);
 
   const handleSelectCount = (barcode: string, val: number) => {
     soundManager.playScanSuccess();

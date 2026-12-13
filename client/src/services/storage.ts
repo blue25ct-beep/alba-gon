@@ -307,7 +307,7 @@ export const storageService = {
 
   // 주류 목표재고/발주단위 및 오분류 상품 1회성 마이그레이션 — 과거 브라우저 캐시 자동 정리
   migrateLiquorTargetStocksOnce(liquorMap: Record<string, { targetStock: number; minOrderQty?: number; displayName?: string }>): boolean {
-    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v9';
+    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v10';
     const RICE_NOODLE_BARCODES = new Set(['8803060080805', '8803060080942']);
     const ALIASED_DUPLICATE_BARCODES = new Set(['8888017220046', '4066600601920']);
     const DISCONTINUED_BARCODES = new Set(['8801117650605']); // 오리온]와우블랙레몬껌(까망풍선)21g(500)
@@ -324,6 +324,26 @@ export const storageService = {
       '8801097150010': { targetStock: 3 }, // 동아]포카리스웨트캔245ml (30 -> 3)
       '8801056048150': { targetStock: 4 }, // (2***1)칠성]칸타타스윗아메리카노캔200ml-33%할인 (30 -> 4)
       '9908024017367': { name: '*컵앤팩]아이스커피컵(16온스)(카페)', targetStock: 50, minOrderQty: 50 },
+      // 월·목체크 19종 마스터 단일화 동기화 (생수 4종 + 팬티 9종 + 삼선슬리퍼 6종)
+      '8808244201045': { targetStock: 18, minOrderQty: 6 },  // 광동]삼다수2L (3번들)
+      '8808244201014': { targetStock: 60, minOrderQty: 20 }, // 광동]삼다수500ml (3번들)
+      '8808244101109': { targetStock: 60, minOrderQty: 20 }, // 광동]삼다수무라벨500ml (3번들)
+      '8801117070007': { targetStock: 40, minOrderQty: 20 }, // 닥터유 제주용암수 530ml (2번들)
+      '8809368801074': { targetStock: 2 },
+      '8809368801081': { targetStock: 2 },
+      '8809368801111': { targetStock: 2 },
+      '8809368801128': { targetStock: 2 },
+      '8809368801142': { targetStock: 2 },
+      '8809368801159': { targetStock: 2 },
+      '8809368801166': { targetStock: 2 },
+      '8809368801692': { targetStock: 2 },
+      '8809368801708': { targetStock: 2 },
+      '8806329332714': { targetStock: 2 },
+      '8806329332752': { targetStock: 2 },
+      '8806329332769': { targetStock: 2 },
+      '8806329332776': { targetStock: 2 },
+      '8806329332783': { targetStock: 2 },
+      '8806329332790': { targetStock: 2 },
     };
     try {
       if (localStorage.getItem(MIGRATION_KEY) === 'done') return false;

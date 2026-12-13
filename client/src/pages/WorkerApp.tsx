@@ -13,6 +13,7 @@ import {
   evaluateMonThuCrossCheck,
   getWeekMondayKey,
   readLocalMonThuState,
+  resolveMonThuTargetCount,
 } from '../data/monThuCheckConfig';
 import { ChilledChecklistPanel, clearChilledDraftStorage, DEFAULT_CHILLED_CHECKLIST_BARCODES, DEFAULT_CHILLED_CHECKLIST_ENTRIES, CHILLED_ZONE_FLOW } from '../components/ChilledChecklistPanel';
 import { LiquorChecklistPanel, clearLiquorDraftStorage, DEFAULT_LIQUOR_CHECKLIST_BARCODES, DEFAULT_LIQUOR_CHECKLIST_ENTRIES } from '../components/LiquorChecklistPanel';
@@ -426,7 +427,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     soundManager.playSaveSuccess();
 
     // 1) 생수 5종(requireCrossCheck=false): 월·목 구분 없이 체크 즉시 목표 미만이면 발주표에 바로 반영
-    const waterOrders = evaluateImmediateWaterOrders(payload.counts);
+    const waterOrders = evaluateImmediateWaterOrders(payload.counts, products);
     const existingAuditsMap = new Map(storageService.getAudits().map((a) => [a.barcode, a]));
     let auditsDirty = false;
 
@@ -434,12 +435,13 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       const cnt = payload.counts[item.barcode];
       if (typeof cnt !== 'number') return;
       const master = products.find((p) => p.barcode === item.barcode);
-      if (cnt < item.targetCount || existingAuditsMap.has(item.barcode)) {
+      const liveTargetCount = resolveMonThuTargetCount(item, products);
+      if (cnt < liveTargetCount || existingAuditsMap.has(item.barcode)) {
         storageService.saveAudit({
           barcode: item.barcode,
           productName: master?.name || item.fullName,
           stockCount: cnt * item.unitMultiplier,
-          targetStock: item.targetCount * item.unitMultiplier,
+          targetStock: liveTargetCount * item.unitMultiplier,
           minOrderQty: item.unitMultiplier,
           photoUrls: [],
           isUnmapped: false,
@@ -500,7 +502,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     }
 
     // 목요일(2차): 생수는 위에서 이미 즉시 반영 완료 + 팬티·슬리퍼 19종만 직전 월요일과 엄격 일치 교차검증
-    const result = evaluateMonThuCrossCheck(nextState);
+    const result = evaluateMonThuCrossCheck(nextState, products);
 
     if (result.hasMonday) {
       if (result.confirmedOrders.length > 0) {
@@ -1598,6 +1600,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
               />
             ) : (
               <MonThuCheckPanel
+                products={products}
                 onSubmitMonThuCheck={handleSubmitMonThuCheck}
                 onPreviewImage={(url, name) => setAmbientPreviewImg({ url, name })}
                 alreadySubmittedToday={alreadySubmittedToday}

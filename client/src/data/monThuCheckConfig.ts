@@ -1,4 +1,5 @@
 import { getBusinessDateParts } from '../utils/businessDay';
+import { Product } from '../types';
 
 export type MonThuGroupId = 'WATER' | 'UNDERWEAR_BRIEF' | 'UNDERWEAR_DRAWERS' | 'UNDERWEAR_TRUNK' | 'UNDERWEAR_WOMEN' | 'SLIPPER';
 
@@ -158,16 +159,37 @@ export interface ImmediateWaterOrderRow {
   orderQty: number;
 }
 
-export function evaluateImmediateWaterOrders(counts: Record<string, number>): ImmediateWaterOrderRow[] {
+/**
+ * 통합 마스터(products) 기준 목표 체크 단위(생수=번들, 팬티/슬리퍼=개) 조회
+ * - 점장님이 관리자 화면에서 목표 재고를 수정하면 월·목체크에도 즉시 동일 반영
+ */
+export function resolveMonThuTargetCount(
+  item: MonThuCheckItem,
+  products?: Product[]
+): number {
+  if (products && products.length > 0) {
+    const master = products.find((p) => p.barcode === item.barcode);
+    if (master && typeof master.targetStock === 'number' && master.targetStock > 0) {
+      return Math.max(1, Math.round(master.targetStock / Math.max(1, item.unitMultiplier)));
+    }
+  }
+  return item.targetCount;
+}
+
+export function evaluateImmediateWaterOrders(
+  counts: Record<string, number>,
+  products?: Product[]
+): ImmediateWaterOrderRow[] {
   const orders: ImmediateWaterOrderRow[] = [];
   for (const item of MON_THU_CHECK_ITEMS) {
     if (item.requireCrossCheck) continue;
     const raw = counts[item.barcode];
     if (typeof raw !== 'number') continue;
-    if (raw < item.targetCount) {
-      const shortageUnits = item.targetCount - raw;
+    const targetCount = resolveMonThuTargetCount(item, products);
+    if (raw < targetCount) {
+      const shortageUnits = targetCount - raw;
       orders.push({
-        item,
+        item: { ...item, targetCount, buttonMax: targetCount + 1 },
         currentCount: raw,
         shortageUnits,
         orderQty: shortageUnits * item.unitMultiplier,
@@ -183,7 +205,10 @@ export function evaluateImmediateWaterOrders(counts: Record<string, number>): Im
  * - 월요일·목요일 수치가 다르면(예: 월 1 -> 목 0 또는 월 0 -> 목 1) 자동 발주에서 보류(MISMATCH_SHORTAGE)
  * - 생수(requireCrossCheck=false)는 evaluateImmediateWaterOrders()로 체크 즉시 발주 처리
  */
-export function evaluateMonThuCrossCheck(state: MonThuCheckState | null): MonThuCrossCheckResult {
+export function evaluateMonThuCrossCheck(
+  state: MonThuCheckState | null,
+  products?: Product[]
+): MonThuCrossCheckResult {
   const weekKey = state?.weekKey || getWeekMondayKey();
   const hasMonday = Boolean(state?.monday);
   const hasThursday = Boolean(state?.thursday);
@@ -193,8 +218,10 @@ export function evaluateMonThuCrossCheck(state: MonThuCheckState | null): MonThu
   const sufficient: MonThuCrossCheckRow[] = [];
   const incomplete: MonThuCrossCheckRow[] = [];
 
-  for (const item of MON_THU_CHECK_ITEMS) {
-    if (!item.requireCrossCheck) continue;
+  for (const baseItem of MON_THU_CHECK_ITEMS) {
+    if (!baseItem.requireCrossCheck) continue;
+    const targetCount = resolveMonThuTargetCount(baseItem, products);
+    const item: MonThuCheckItem = { ...baseItem, targetCount, buttonMax: targetCount + 1 };
     const monRaw = state?.monday?.counts?.[item.barcode];
     const thuRaw = state?.thursday?.counts?.[item.barcode];
     const monCount = typeof monRaw === 'number' ? monRaw : null;

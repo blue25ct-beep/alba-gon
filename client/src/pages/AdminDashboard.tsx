@@ -448,18 +448,13 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
     const { product, alias } = storageService.findProduct(audit.barcode);
 
     const chilledCfg = DEFAULT_CHILLED_CHECKLIST_BARCODES[audit.barcode];
-    const liquorCfg = DEFAULT_LIQUOR_CHECKLIST_BARCODES[audit.barcode];
-    const monThuCfg = MON_THU_CHECK_MAP[audit.barcode];
+    // 통합 단일 소스(SSOT): 저온 계절 증감 외 모든 품목은 마스터(product.targetStock)를 단일 기준으로 사용
     const targetStock =
       chilledCfg && !sessionEdited.has(audit.barcode)
         ? resolveUnifiedChilledTargetStock(audit.barcode, product, seasonCtx)
-        : (monThuCfg && !sessionEdited.has(audit.barcode) && audit.targetStock !== undefined
-            ? audit.targetStock
-            : (liquorCfg && !sessionEdited.has(audit.barcode) && audit.targetStock !== undefined
-                ? audit.targetStock
-                : (product && product.targetStock !== undefined
-                    ? product.targetStock
-                    : (audit.targetStock !== undefined ? audit.targetStock : 1))));
+        : (product && product.targetStock !== undefined
+            ? product.targetStock
+            : (audit.targetStock !== undefined ? audit.targetStock : 1));
 
     const minOrderQty =
       product && product.minOrderQty !== undefined
@@ -601,7 +596,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
 
   const currentWeekMonThu =
     monThuState && monThuState.weekKey === getWeekMondayKey() ? monThuState : null;
-  const monThuCrossResult = currentWeekMonThu ? evaluateMonThuCrossCheck(currentWeekMonThu) : null;
+  const monThuCrossResult = currentWeekMonThu ? evaluateMonThuCrossCheck(currentWeekMonThu, products) : null;
 
   const combinedOrderItems: OrderItem[] = [...orderItems, ...autoKimbapOrderItems];
 
