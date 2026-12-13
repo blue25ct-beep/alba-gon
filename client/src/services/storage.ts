@@ -288,9 +288,14 @@ export const storageService = {
 
   // 주류 목표재고/발주단위 및 오분류 상품 1회성 마이그레이션 — 과거 브라우저 캐시 자동 정리
   migrateLiquorTargetStocksOnce(liquorMap: Record<string, { targetStock: number; minOrderQty?: number; displayName?: string }>): boolean {
-    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v7';
+    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v8';
     const RICE_NOODLE_BARCODES = new Set(['8803060080805', '8803060080942']);
     const ALIASED_DUPLICATE_BARCODES = new Set(['8888017220046', '4066600601920']);
+    const MASTER_TARGET_UPDATES: Record<string, { targetStock?: number; name?: string }> = {
+      '8801115114031': { targetStock: 1 }, // 서울)서울우유200ml (2 -> 1)
+      '8801066066069': { targetStock: 2 }, // (1+1)대림]크라비아데일리80g(D+1) (3 -> 2)
+      '8806011416142': { name: 'CP] 박카스 얼박 복숭아 210mL' },
+    };
     try {
       if (localStorage.getItem(MIGRATION_KEY) === 'done') return false;
       const customized = this.getCustomizedSettings();
@@ -309,6 +314,24 @@ export const storageService = {
           }
           if (bc === '8801022023181' && (!next.name || next.name === 'Unknown')) {
             next.name = cfg.displayName || '클라크러시패트-1.6L';
+            dirty = true;
+          }
+          if (dirty) {
+            customized[bc] = next;
+            customChanged = true;
+          }
+        }
+      });
+      Object.entries(MASTER_TARGET_UPDATES).forEach(([bc, patch]) => {
+        if (customized[bc]) {
+          const next = { ...customized[bc] };
+          let dirty = false;
+          if (patch.targetStock !== undefined && next.targetStock !== patch.targetStock) {
+            next.targetStock = patch.targetStock;
+            dirty = true;
+          }
+          if (patch.name !== undefined && next.name !== patch.name) {
+            next.name = patch.name;
             dirty = true;
           }
           if (dirty) {
@@ -358,6 +381,23 @@ export const storageService = {
             if (p.barcode === '8801118034909' && (!p.targetStock || p.targetStock <= 0)) {
               prodChanged = true;
               return { ...p, targetStock: 2 };
+            }
+            const masterPatch = MASTER_TARGET_UPDATES[p.barcode];
+            if (masterPatch) {
+              const updated = { ...p };
+              let dirty = false;
+              if (masterPatch.targetStock !== undefined && updated.targetStock !== masterPatch.targetStock) {
+                updated.targetStock = masterPatch.targetStock;
+                dirty = true;
+              }
+              if (masterPatch.name !== undefined && updated.name !== masterPatch.name) {
+                updated.name = masterPatch.name;
+                dirty = true;
+              }
+              if (dirty) {
+                prodChanged = true;
+                return updated;
+              }
             }
             return p;
           });
