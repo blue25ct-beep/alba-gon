@@ -29,6 +29,7 @@ import {
 } from '../utils/discordFormat';
 import { cleanWorkerProductName } from '../utils/productNameFormat';
 import { getBusinessDateKey, getBusinessDayOfWeek } from '../utils/businessDay';
+import { isBundleWaterBarcode } from '../utils/stockBuckets';
 
 const CHILLED_START_MIN = 22 * 60;      // 오후 10:00 (KST)
 const CHILLED_END_MIN = 1 * 60;         // 오전 01:00 (KST)
@@ -285,6 +286,17 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
           barcode = fallbackMatch[1];
         }
       }
+    }
+
+    if (selectedCategory === 'YOUNME' && isBundleWaterBarcode(barcode)) {
+      soundManager.playScanSuccess();
+      setAmbientSubMode('MON_THU');
+      setToastMessage({
+        text: '💧 생수는 「월·목체크」에서 번들로 입력해 주세요',
+        sub: '낱개 보충 완료 후 남은 번들 개수만 선택',
+      });
+      setTimeout(() => setToastMessage(null), 3500);
+      return;
     }
 
     setActiveBarcode(barcode);

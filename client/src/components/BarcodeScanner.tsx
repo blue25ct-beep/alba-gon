@@ -7,6 +7,7 @@ import { storageService } from '../services/storage';
 import { Product } from '../types';
 import { cleanWorkerProductName } from '../utils/productNameFormat';
 import { ProductThumbnail } from './ProductThumbnail';
+import { isBundleWaterBarcode } from '../utils/stockBuckets';
 
 interface BarcodeScannerProps {
   onDetected: (barcode: string) => void;
@@ -261,6 +262,7 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
               <ul className="max-h-80 overflow-y-auto divide-y divide-line">
                 {matchedProducts.map((p) => {
                   const cleanName = cleanWorkerProductName(p.name);
+                  const isWaterBundle = categoryMode === 'YOUNME' && isBundleWaterBarcode(p.barcode);
                   return (
                     <li key={p.barcode} className="flex items-center gap-2 pr-2.5 hover:bg-sunken transition-colors">
                       <button
@@ -280,8 +282,16 @@ export const BarcodeScanner: React.FC<BarcodeScannerProps> = ({
                             {cleanName}
                           </span>
                           <span className="block mt-0.5 text-[12px]">
-                            {renderHighlightedBarcode(p.barcode, manualBarcode)}
-                            <span className="text-ink-faint"> · 목표 {p.targetStock}개</span>
+                            {isWaterBundle ? (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-bold">
+                                💧 월·목체크 번들 전용 · 이동 ›
+                              </span>
+                            ) : (
+                              <>
+                                {renderHighlightedBarcode(p.barcode, manualBarcode)}
+                                <span className="text-ink-faint"> · 목표 {p.targetStock}개</span>
+                              </>
+                            )}
                           </span>
                         </span>
                       </button>

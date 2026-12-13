@@ -1,3 +1,15 @@
+import { MON_THU_CHECK_ITEMS } from '../data/monThuCheckConfig';
+
+// 월·목체크 번들 전용 생수 바코드 (스캔·사진검색에서 낱개 입력 차단 및 월·목체크 탭 이동)
+export const BUNDLE_WATER_BARCODES = new Set<string>([
+  ...MON_THU_CHECK_ITEMS.filter((it) => it.section === 'WATER').map((it) => it.barcode),
+  '8808244101109', // 광동]삼다수무라벨500ml
+]);
+
+export function isBundleWaterBarcode(barcode: string): boolean {
+  return BUNDLE_WATER_BARCODES.has(barcode);
+}
+
 export interface StockButtonBucket {
   label: string;
   minStock: number;

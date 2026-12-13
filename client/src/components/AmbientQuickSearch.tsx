@@ -5,13 +5,7 @@ import { cleanWorkerProductName } from '../utils/productNameFormat';
 import { ProductThumbnail } from './ProductThumbnail';
 import { DEFAULT_CHILLED_CHECKLIST_BARCODES } from './ChilledChecklistPanel';
 import { DEFAULT_LIQUOR_CHECKLIST_BARCODES } from './LiquorChecklistPanel';
-import { MON_THU_CHECK_ITEMS } from '../data/monThuCheckConfig';
-
-// 월·목체크 번들 전용 생수 바코드 (사진검색에서 낱개 오입력 방지)
-const BUNDLE_WATER_BARCODES = new Set<string>([
-  ...MON_THU_CHECK_ITEMS.filter((it) => it.section === 'WATER').map((it) => it.barcode),
-  '8808244101109', // 광동]삼다수무라벨500ml
-]);
+import { isBundleWaterBarcode } from '../utils/stockBuckets';
 
 type QuickFilterId = 'POPULAR' | 'DRINK' | 'RAMEN' | 'SNACK' | 'DAILY' | 'ALL';
 
@@ -100,7 +94,7 @@ export const AmbientQuickSearch: React.FC<AmbientQuickSearchProps> = ({
     return products
       .filter((p) => {
         if (!p.barcode || !p.name) return false;
-        if (BUNDLE_WATER_BARCODES.has(p.barcode)) return false;
+        if (isBundleWaterBarcode(p.barcode)) return false;
         if (DEFAULT_LIQUOR_CHECKLIST_BARCODES[p.barcode]) return false;
         if (DEFAULT_CHILLED_CHECKLIST_BARCODES[p.barcode]) return false;
         if (p.vendor === 'spchain' || p.category === '주류') return false;
