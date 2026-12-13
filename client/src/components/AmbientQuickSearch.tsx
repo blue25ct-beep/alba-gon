@@ -1,10 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { Search, X, Check, ChevronRight } from 'lucide-react';
+import { Search, X, Check, ChevronRight, Droplets } from 'lucide-react';
 import { Product, AuditItem } from '../types';
 import { cleanWorkerProductName } from '../utils/productNameFormat';
 import { ProductThumbnail } from './ProductThumbnail';
 import { DEFAULT_CHILLED_CHECKLIST_BARCODES } from './ChilledChecklistPanel';
 import { DEFAULT_LIQUOR_CHECKLIST_BARCODES } from './LiquorChecklistPanel';
+import { MON_THU_CHECK_ITEMS } from '../data/monThuCheckConfig';
+
+// 월·목체크 번들 전용 생수 바코드 (사진검색에서 낱개 오입력 방지)
+const BUNDLE_WATER_BARCODES = new Set<string>([
+  ...MON_THU_CHECK_ITEMS.filter((it) => it.section === 'WATER').map((it) => it.barcode),
+  '8808244101109', // 광동]삼다수무라벨500ml
+]);
 
 type QuickFilterId = 'POPULAR' | 'DRINK' | 'RAMEN' | 'SNACK' | 'DAILY' | 'ALL';
 
@@ -68,6 +75,7 @@ interface AmbientQuickSearchProps {
   existingAudits: AuditItem[];
   onSelectForQuantity: (barcode: string) => void;
   onPreviewImage: (url: string, name: string) => void;
+  onOpenMonThuCheck?: () => void;
 }
 
 export const AmbientQuickSearch: React.FC<AmbientQuickSearchProps> = ({
@@ -75,6 +83,7 @@ export const AmbientQuickSearch: React.FC<AmbientQuickSearchProps> = ({
   existingAudits,
   onSelectForQuantity,
   onPreviewImage,
+  onOpenMonThuCheck,
 }) => {
   const [query, setQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<QuickFilterId>('POPULAR');
@@ -86,11 +95,12 @@ export const AmbientQuickSearch: React.FC<AmbientQuickSearchProps> = ({
     return m;
   }, [existingAudits]);
 
-  // 순수 상온(YOUNME) 상품만 추출 (주류·저온 체크리스트 제외)
+  // 순수 상온(YOUNME) 상품만 추출 (주류·저온 체크리스트 및 번들 전용 생수 제외)
   const ambientProducts = useMemo(() => {
     return products
       .filter((p) => {
         if (!p.barcode || !p.name) return false;
+        if (BUNDLE_WATER_BARCODES.has(p.barcode)) return false;
         if (DEFAULT_LIQUOR_CHECKLIST_BARCODES[p.barcode]) return false;
         if (DEFAULT_CHILLED_CHECKLIST_BARCODES[p.barcode]) return false;
         if (p.vendor === 'spchain' || p.category === '주류') return false;
@@ -176,6 +186,26 @@ export const AmbientQuickSearch: React.FC<AmbientQuickSearchProps> = ({
           ))}
         </div>
       )}
+
+      {/* 생수 월·목체크 이동 안내 배너 (번들 전용 생수 낱개 오입력 방지) */}
+      {onOpenMonThuCheck &&
+        (!query.trim() || /삼다수|아이시스|용암수|생수/.test(query.trim())) && (
+          <div className="bg-sky-50 border border-sky-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <Droplets className="w-4 h-4 text-sky-600 shrink-0" />
+              <span className="text-xs font-bold text-sky-900 truncate">
+                생수는 월·목체크에서 번들로 확인
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenMonThuCheck}
+              className="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-extrabold shrink-0 transition-colors"
+            >
+              이동 ›
+            </button>
+          </div>
+        )}
 
       {/* 결과 개수 안내 */}
       <div className="flex items-center justify-between text-xs text-ink-faint px-1">

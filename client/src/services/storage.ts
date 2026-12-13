@@ -205,6 +205,25 @@ const DEFAULT_ORDER_HISTORY: OrderHistoryEntry[] = [
   }
 ];
 
+// 발주 시점 대체 발주 매핑 (근무자 재고 체크는 원본 상품·목표재고 유지, 부족 시 대체 상품으로 자동 발주)
+export interface OrderSubstituteRule {
+  orderBarcode: string;
+  orderProductName: string;
+  orderMinQty: number;
+  cost: number;
+  price: number;
+}
+
+export const ORDER_SUBSTITUTE_RULES: Record<string, OrderSubstituteRule> = {
+  '8807949110270': {
+    orderBarcode: '9908024017367',
+    orderProductName: '*컵앤팩]아이스커피컵(16온스)(카페)',
+    orderMinQty: 50,
+    cost: 107,
+    price: 0,
+  },
+};
+
 export const storageService = {
   // --- 발주 내역 (Order History) ---
 
@@ -288,18 +307,34 @@ export const storageService = {
 
   // 주류 목표재고/발주단위 및 오분류 상품 1회성 마이그레이션 — 과거 브라우저 캐시 자동 정리
   migrateLiquorTargetStocksOnce(liquorMap: Record<string, { targetStock: number; minOrderQty?: number; displayName?: string }>): boolean {
-    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v8';
+    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v9';
     const RICE_NOODLE_BARCODES = new Set(['8803060080805', '8803060080942']);
     const ALIASED_DUPLICATE_BARCODES = new Set(['8888017220046', '4066600601920']);
-    const MASTER_TARGET_UPDATES: Record<string, { targetStock?: number; name?: string }> = {
+    const DISCONTINUED_BARCODES = new Set(['8801117650605']); // 오리온]와우블랙레몬껌(까망풍선)21g(500)
+    const MASTER_TARGET_UPDATES: Record<string, { targetStock?: number; minOrderQty?: number; name?: string }> = {
       '8801115114031': { targetStock: 1 }, // 서울)서울우유200ml (2 -> 1)
       '8801066066069': { targetStock: 2 }, // (1+1)대림]크라비아데일리80g(D+1) (3 -> 2)
       '8806011416142': { name: 'CP] 박카스 얼박 복숭아 210mL' },
+      '8801073211469': { targetStock: 2 }, // 삼양]까르보불닭볶음면큰컵105g(1900) (16 -> 2)
+      '8801073211032': { targetStock: 2 }, // 삼양]불닭볶음탕면큰컵120g(1900) (16 -> 2)
+      '8801043016070': { targetStock: 4 }, // 농심]튀김우동큰사발(1600) (16 -> 4)
+      '8801043068178': { targetStock: 3 }, // 수입]멘토스사워파인애플맛37.5g(900) (24 -> 3)
+      '6921211104292': { targetStock: 3 }, // 수입]멘토스레인보우맛37.5g(900) (24 -> 3)
+      '8990800000053': { targetStock: 3 }, // 수입]멘토스과일맛37.5g(900) (24 -> 3)
+      '8801097150010': { targetStock: 3 }, // 동아]포카리스웨트캔245ml (30 -> 3)
+      '8801056048150': { targetStock: 4 }, // (2***1)칠성]칸타타스윗아메리카노캔200ml-33%할인 (30 -> 4)
+      '9908024017367': { name: '*컵앤팩]아이스커피컵(16온스)(카페)', targetStock: 50, minOrderQty: 50 },
     };
     try {
       if (localStorage.getItem(MIGRATION_KEY) === 'done') return false;
       const customized = this.getCustomizedSettings();
       let customChanged = false;
+      DISCONTINUED_BARCODES.forEach((bc) => {
+        if (customized[bc]) {
+          delete customized[bc];
+          customChanged = true;
+        }
+      });
       Object.entries(liquorMap).forEach(([bc, cfg]) => {
         if (customized[bc]) {
           const next = { ...customized[bc] };
@@ -330,6 +365,10 @@ export const storageService = {
             next.targetStock = patch.targetStock;
             dirty = true;
           }
+          if (patch.minOrderQty !== undefined && next.minOrderQty !== patch.minOrderQty) {
+            next.minOrderQty = patch.minOrderQty;
+            dirty = true;
+          }
           if (patch.name !== undefined && next.name !== patch.name) {
             next.name = patch.name;
             dirty = true;
@@ -349,7 +388,7 @@ export const storageService = {
         const list: Product[] = JSON.parse(raw);
         let prodChanged = false;
         const cleaned = list
-          .filter((p) => Boolean(p && p.barcode && p.name && p.name.trim() !== '' && !ALIASED_DUPLICATE_BARCODES.has(p.barcode)))
+          .filter((p) => Boolean(p && p.barcode && p.name && p.name.trim() !== '' && !ALIASED_DUPLICATE_BARCODES.has(p.barcode) && !DISCONTINUED_BARCODES.has(p.barcode)))
           .map((p) => {
             const cfg = liquorMap[p.barcode];
             if (cfg) {
@@ -388,6 +427,10 @@ export const storageService = {
               let dirty = false;
               if (masterPatch.targetStock !== undefined && updated.targetStock !== masterPatch.targetStock) {
                 updated.targetStock = masterPatch.targetStock;
+                dirty = true;
+              }
+              if (masterPatch.minOrderQty !== undefined && updated.minOrderQty !== masterPatch.minOrderQty) {
+                updated.minOrderQty = masterPatch.minOrderQty;
                 dirty = true;
               }
               if (masterPatch.name !== undefined && updated.name !== masterPatch.name) {

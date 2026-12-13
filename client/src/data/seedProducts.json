@@ -7478,7 +7478,7 @@
     "price": 1900,
     "cost": 1425,
     "category": "라면/면류",
-    "targetStock": 16,
+    "targetStock": 2,
     "minOrderQty": 16,
     "updatedAt": "10. 14. 오전 06:17",
     "lastOrderDate": "11. 23. 오후 09:07"
@@ -8211,7 +8211,7 @@
     "price": 1600,
     "cost": 1232,
     "category": "상온",
-    "targetStock": 16,
+    "targetStock": 4,
     "minOrderQty": 16,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 10. 오후 07:48",
@@ -9139,7 +9139,7 @@
     "price": 1900,
     "cost": 1425,
     "category": "라면/면류",
-    "targetStock": 16,
+    "targetStock": 2,
     "minOrderQty": 16,
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 10. 오후 07:48",
@@ -11226,7 +11226,7 @@
     "price": 900,
     "cost": 603,
     "category": "상온",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -11466,7 +11466,7 @@
   },
   {
     "barcode": "9908024017367",
-    "name": "컵앤팩]아이스커피컵(16온스)(카페)",
+    "name": "*컵앤팩]아이스커피컵(16온스)(카페)",
     "price": 0,
     "cost": 107,
     "category": "유제품/음료",
@@ -12710,18 +12710,6 @@
     "minOrderQty": 1
   },
   {
-    "barcode": "8801117650605",
-    "name": "오리온]와우블랙레몬껌(까망풍선)21g(500)",
-    "price": 500,
-    "cost": 325,
-    "category": "상온",
-    "targetStock": 15,
-    "minOrderQty": 15,
-    "updatedAt": "10. 15. 오후 07:11",
-    "lastOrderDate": "10. 26. 오후 08:54",
-    "reviewStatus": "MODIFIED"
-  },
-  {
     "barcode": "8801111188012",
     "name": "크라운]새콤달콤포도맛29g(500)",
     "price": 500,
@@ -13110,7 +13098,7 @@
     "price": 1500,
     "cost": 900,
     "category": "상온",
-    "targetStock": 30,
+    "targetStock": 4,
     "minOrderQty": 30
   },
   {
@@ -13423,7 +13411,7 @@
     "price": 1400,
     "cost": 840,
     "category": "상온",
-    "targetStock": 30,
+    "targetStock": 3,
     "minOrderQty": 30
   },
   {
@@ -13464,7 +13452,7 @@
     "price": 900,
     "cost": 603,
     "category": "상온",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {
@@ -13553,7 +13541,7 @@
     "price": 900,
     "cost": 603,
     "category": "상온",
-    "targetStock": 24,
+    "targetStock": 3,
     "minOrderQty": 24
   },
   {

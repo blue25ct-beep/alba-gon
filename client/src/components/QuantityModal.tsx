@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Plus, Minus, X } from 'lucide-react';
 import { Product } from '../types';
 import { cleanWorkerProductName } from '../utils/productNameFormat';
 import { ProductThumbnail } from './ProductThumbnail';
+import {
+  buildStockButtons,
+  getStockButtonGridClass,
+  isStockInBucket,
+} from '../utils/stockBuckets';
 
 interface QuantityModalProps {
   barcode: string;
@@ -28,7 +33,12 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
   const quantity = isValid ? parsedQty : 0;
 
   const targetStock = product?.targetStock ?? 1;
+  const minOrderQty = Math.max(1, product?.minOrderQty ?? 1);
   const shortage = Math.max(0, targetStock - quantity);
+  const stockButtons = useMemo(
+    () => buildStockButtons(targetStock, minOrderQty),
+    [targetStock, minOrderQty]
+  );
 
   const setExactQty = (next: number) => {
     setInputText(String(Math.max(0, next)));
@@ -55,13 +65,10 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
   const statusMeta = !isValid
     ? { cls: 'bg-sunken text-ink-faint', text: '수량을 입력해 주세요' }
     : parsedQty === 0
-      ? {
-          cls: 'bg-brick-soft text-brick',
-          text: shortage > 0 ? `품절 · ${shortage}개 발주` : '품절 (0개)',
-        }
+      ? { cls: 'bg-brick-soft text-brick', text: '품절' }
       : shortage > 0
-        ? { cls: 'bg-clay-soft text-clay', text: `${shortage}개 발주 예정` }
-        : { cls: 'bg-sage-50 text-sage-deep', text: '재고 충분 · 발주 안 함' };
+        ? { cls: 'bg-clay-soft text-clay', text: '재고 부족' }
+        : { cls: 'bg-sage-50 text-sage-deep', text: '재고 충분' };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/25 backdrop-blur-[2px] p-0 sm:p-4">
@@ -145,24 +152,25 @@ export const QuantityModal: React.FC<QuantityModalProps> = ({
             </div>
           </div>
 
-          {/* 0~4 빠른 선택 칩 (실사용 99.4% 커버) */}
-          <div className="grid grid-cols-5 gap-2">
-            {[0, 1, 2, 3, 4].map((num) => {
-              const isSelected = isValid && parsedQty === num;
+          {/* 목표 재고 · 발주 단위 기반 순수 숫자/범위 버튼 (목표+1 여유 재고 포함) */}
+          <div className={`grid gap-2 ${getStockButtonGridClass(stockButtons.length)}`}>
+            {stockButtons.map((btn) => {
+              const isSelected = isValid && isStockInBucket(parsedQty, btn);
+              const isZeroBucket = btn.minStock === 0;
               return (
                 <button
-                  key={num}
+                  key={btn.label}
                   type="button"
-                  onClick={() => setExactQty(num)}
+                  onClick={() => setExactQty(btn.value)}
                   className={`h-11 rounded-xl text-sm font-bold transition-all tabular active:scale-95 ${
                     isSelected
                       ? 'bg-ink text-white shadow-xs'
-                      : num === 0
+                      : isZeroBucket
                         ? 'bg-brick-soft hover:bg-brick/15 text-brick'
                         : 'bg-sunken hover:bg-line text-ink-soft'
                   }`}
                 >
-                  {num}
+                  {btn.label}
                 </button>
               );
             })}

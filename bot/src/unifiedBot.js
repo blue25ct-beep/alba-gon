@@ -621,10 +621,23 @@ client.on('message', async (topic, message) => {
           continue;
         }
 
+        const ORDER_SUBSTITUTE_RULES = {
+          '8807949110270': {
+            orderBarcode: '9908024017367',
+            orderProductName: '*컵앤팩]아이스커피컵(16온스)(카페)',
+            orderMinQty: 50,
+            cost: 107,
+            price: 0,
+          },
+        };
+
         const targetStock = (product && product.targetStock !== undefined) ? product.targetStock : (audit.targetStock !== undefined ? audit.targetStock : 1);
-        const minOrderQty = (product && product.minOrderQty !== undefined) ? Math.max(1, product.minOrderQty) : (audit.minOrderQty !== undefined ? Math.max(1, audit.minOrderQty) : 1);
+        const baseMinOrderQty = (product && product.minOrderQty !== undefined) ? Math.max(1, product.minOrderQty) : (audit.minOrderQty !== undefined ? Math.max(1, audit.minOrderQty) : 1);
         const currentStock = audit.stockCount || 0;
         const deficit = Math.max(0, targetStock - currentStock);
+
+        const sub = deficit > 0 ? ORDER_SUBSTITUTE_RULES[audit.barcode] : null;
+        const minOrderQty = sub ? sub.orderMinQty : baseMinOrderQty;
 
         const finalOrderQty = deficit === 0
           ? 0
@@ -634,12 +647,12 @@ client.on('message', async (topic, message) => {
 
         if (finalOrderQty > 0) {
           orderItems.push({
-            barcode: audit.barcode,
-            productName: product.name || audit.productName,
+            barcode: sub ? sub.orderBarcode : audit.barcode,
+            productName: sub ? sub.orderProductName : (product.name || audit.productName),
             finalOrderQty,
             minOrderQty,
-            cost: product.cost || 0,
-            price: product.price || 0,
+            cost: sub ? sub.cost : (product.cost || 0),
+            price: sub ? sub.price : (product.price || 0),
           });
         }
       }

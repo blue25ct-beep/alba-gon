@@ -17,7 +17,7 @@ import {
 import { ChilledChecklistPanel, clearChilledDraftStorage, DEFAULT_CHILLED_CHECKLIST_BARCODES, DEFAULT_CHILLED_CHECKLIST_ENTRIES, CHILLED_ZONE_FLOW } from '../components/ChilledChecklistPanel';
 import { LiquorChecklistPanel, clearLiquorDraftStorage, DEFAULT_LIQUOR_CHECKLIST_BARCODES, DEFAULT_LIQUOR_CHECKLIST_ENTRIES } from '../components/LiquorChecklistPanel';
 import { AuditItem, Product } from '../types';
-import { storageService } from '../services/storage';
+import { storageService, ORDER_SUBSTITUTE_RULES } from '../services/storage';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
 import { Trash2, Camera, RefreshCw, Check, Lock, Send, Clock, X, Search, ClipboardCheck } from 'lucide-react';
 import { soundManager } from '../services/sound';
@@ -191,6 +191,10 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
 
   useEffect(() => {
     setWorkerName(storageService.getSettings().workerName);
+    // 마스터 목표재고·단종 1회성 캐시 정리(v9) — 근무자 폰에서도 구형 캐시 자동 갱신
+    if (storageService.migrateLiquorTargetStocksOnce(DEFAULT_LIQUOR_CHECKLIST_BARCODES)) {
+      setProducts(storageService.getProducts());
+    }
     let lastClearedAt = 0;
     try { lastClearedAt = parseInt(localStorage.getItem('albagom_last_cleared_at') || '0', 10); } catch(e){}
     const initialAudits = storageService.getAudits().filter((a: any) => {
@@ -337,10 +341,14 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
 
       // 성공 사운드 및 즉각적인 토스트 피드백 제공
       soundManager.playSaveSuccess();
+      const savedBarcode = detectedProduct ? detectedProduct.barcode : activeBarcode;
       const target = detectedProduct ? detectedProduct.targetStock : 1;
-      const minQty = detectedProduct ? Math.max(1, detectedProduct.minOrderQty) : 1;
+      const baseMinQty = detectedProduct ? Math.max(1, detectedProduct.minOrderQty) : 1;
       const shortage = Math.max(0, target - quantity);
+      const subRule = shortage > 0 ? ORDER_SUBSTITUTE_RULES[savedBarcode] : undefined;
+      const minQty = subRule ? subRule.orderMinQty : baseMinQty;
       const orderQty = shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0;
+      const discordProductName = subRule ? subRule.orderProductName : productName;
       setToastMessage({
         text: `✅ ${cleanWorkerProductName(productName)} (재고 ${quantity}개 저장 완료)`,
         sub: shortage > 0 ? `👉 재고 부족 (목표 ${target}개)` : '👉 재고 충분',
@@ -349,7 +357,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
 
       // 점장님 실시간 확인 및 데이터 유실 방지를 위한 디스코드 실시간 전송
       if (orderQty > 0) {
-        sendDiscordNotification(`📦 ${formatSearchableProductName(productName)} (${quantity}, ${target} : **${orderQty}**)`);
+        sendDiscordNotification(`📦 ${formatSearchableProductName(discordProductName)} (${quantity}, ${target} : **${orderQty}**)`);
       }
 
       if (isFirstScan) {
@@ -612,10 +620,13 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     const orderItems = filteredAudits.map(a => {
       const p = storageService.findProduct(a.barcode).product;
       const target = a.targetStock ?? p?.targetStock ?? 1;
-      const minQty = a.minOrderQty ?? p?.minOrderQty ?? 1;
+      const baseMinQty = a.minOrderQty ?? p?.minOrderQty ?? 1;
       const shortage = Math.max(0, target - a.stockCount);
+      const subRule = shortage > 0 ? ORDER_SUBSTITUTE_RULES[a.barcode] : undefined;
+      const minQty = subRule ? subRule.orderMinQty : baseMinQty;
       const orderQty = shortage > 0 ? Math.ceil(shortage / minQty) * minQty : 0;
-      return { ...a, target, minQty, orderQty };
+      const productName = subRule ? subRule.orderProductName : a.productName;
+      return { ...a, productName, target, minQty, orderQty };
     });
 
     const itemsToOrder = orderItems.filter(it => it.orderQty > 0);
@@ -1571,6 +1582,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
                 existingAudits={audits}
                 onSelectForQuantity={handleBarcodeDetected}
                 onPreviewImage={(url, name) => setAmbientPreviewImg({ url, name })}
+                onOpenMonThuCheck={() => setAmbientSubMode('MON_THU')}
               />
             ) : (
               <MonThuCheckPanel

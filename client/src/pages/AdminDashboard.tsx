@@ -16,7 +16,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { AuditItem, Product, OrderItem, OrderFailure, BarcodeAlias, WorkerAuth, OrderHistoryEntry } from '../types';
-import { storageService } from '../services/storage';
+import { storageService, ORDER_SUBSTITUTE_RULES } from '../services/storage';
 import { unifiedOrderService, OrderProgressEvent } from '../services/unifiedOrderService';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
 import { formatSearchableProductName, sendDiscordChunked } from '../utils/discordFormat';
@@ -478,10 +478,15 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
       (yesterdayOrderedSet.has(audit.barcode) ||
         (alias?.newBarcode ? yesterdayOrderedSet.has(alias.newBarcode) : false));
 
+    const substituteRule = ORDER_SUBSTITUTE_RULES[audit.barcode];
+
     const shortage = Math.max(0, targetStock - audit.stockCount);
 
+    const effectiveMinOrderQty =
+      substituteRule && shortage > 0 ? substituteRule.orderMinQty : minOrderQty;
+
     const rawRecommendedQty =
-      shortage > 0 ? Math.ceil(shortage / minOrderQty) * minOrderQty : 0;
+      shortage > 0 ? Math.ceil(shortage / effectiveMinOrderQty) * effectiveMinOrderQty : 0;
 
     // ★ D+1(하루 뒤 배송) 상품이 전날 발주된 경우 오늘 발주에서 자동 제외 (추천 0개)
     const recommendedQty = isDPlus1OrderedYesterday ? 0 : rawRecommendedQty;
@@ -491,27 +496,36 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
         ? customQuantities[audit.barcode]
         : recommendedQty;
 
-    const isBelowMinQty = finalOrderQty > 0 && finalOrderQty < minOrderQty;
-    const isNotMultiple = finalOrderQty > 0 && finalOrderQty % minOrderQty !== 0;
+    const isBelowMinQty = finalOrderQty > 0 && finalOrderQty < effectiveMinOrderQty;
+    const isNotMultiple = finalOrderQty > 0 && finalOrderQty % effectiveMinOrderQty !== 0;
 
     const effectiveCategory = product ? product.category : (audit.category || '기타');
     const isChilledCat = Boolean(effectiveCategory?.includes('저온') || effectiveCategory?.includes('냉장') || effectiveCategory?.includes('냉동'));
     const effectiveVendor: 'younme' | 'chilled' | 'spchain' = product?.vendor === 'spchain' || effectiveCategory === '주류' ? 'spchain' : (audit.vendor === 'chilled' || product?.vendor === 'chilled' || isChilledCat ? 'chilled' : (audit.vendor || 'younme'));
 
+    const orderProductName =
+      substituteRule && shortage > 0 ? substituteRule.orderProductName : effectiveProductName;
+    const orderAliasBarcode =
+      substituteRule && shortage > 0 ? substituteRule.orderBarcode : alias?.newBarcode;
+    const orderCost =
+      substituteRule && shortage > 0 ? substituteRule.cost : (product ? product.cost : 0);
+    const orderPrice =
+      substituteRule && shortage > 0 ? substituteRule.price : (product ? product.price : 0);
+
     return {
       barcode: audit.barcode,
-      productName: effectiveProductName,
+      productName: orderProductName,
       currentStock: audit.stockCount,
       targetStock,
       recommendedQty,
       finalOrderQty,
-      minOrderQty,
+      minOrderQty: effectiveMinOrderQty,
       isBelowMinQty: isBelowMinQty || isNotMultiple,
-      usingAliasBarcode: alias?.newBarcode,
+      usingAliasBarcode: orderAliasBarcode,
       category: effectiveCategory,
       vendor: effectiveVendor,
-      cost: product ? product.cost : 0,
-      price: product ? product.price : 0,
+      cost: orderCost,
+      price: orderPrice,
       status: 'PENDING',
       workerName: audit.workerName,
       updatedAt: audit.updatedAt,
