@@ -267,7 +267,7 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801121027431', { zone: '🥗 쇼케이스 A', subLabel: '걸이대(치즈존)', vendor: 'younme' }], // CP] 매일]상하치즈아몬드고다48g
   ['8801155834616', { zone: '🥗 쇼케이스 A', subLabel: '걸이대(치즈존)', vendor: 'chilled' }], // (2+1)DM]인포켓치즈오리지널20g
   // 1단
-  ['8801104951302', { zone: '🥗 쇼케이스 A', subLabel: '1단', vendor: 'chilled', activeDays: [4] }], // (2+1)빙그레]닥터캡슐복숭아130ml (목요일만)
+  ['8801104951302', { zone: '🥗 쇼케이스 A', subLabel: '1단', vendor: 'chilled', activeDays: [4], excludeInWinter: true }], // (2+1)빙그레]닥터캡슐복숭아130ml (목요일만 · 겨울 12~2월 중지)
   ['8801104665421', { zone: '🥗 쇼케이스 A', subLabel: '1단', vendor: 'chilled' }], // (2+1)빙그레]닥터캡슐사과130ml
   ['8801104302739', { zone: '🥗 쇼케이스 A', subLabel: '1단', vendor: 'chilled' }], // (2+1)빙그레]닥터캡슐플레인130ml
   ['8801121767122', { zone: '🥗 쇼케이스 A', subLabel: '1단', vendor: 'chilled' }], // 매일)바이오드링킹플레인250ml
@@ -284,7 +284,7 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801155737580', { zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled' }], // DM]슈레드피자치즈(눈꽃)25g
   ['8801069176710', { zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled' }], // 남양]드빈치체다슬라이스치즈85g
   ['8801118400926', { zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled' }], // 롯데)햄치즈게맛살샌드위치173g
-  ['8801118400957', { zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled', activeDays: [4] }], // 롯데)NEW듬뿍햄샌드위치155g (목요일만)
+  ['8801118400957', { zone: '🥗 쇼케이스 A', subLabel: '2단', vendor: 'chilled', activeDays: [4], excludeInWinter: true }], // 롯데)NEW듬뿍햄샌드위치155g (목요일만 · 겨울 12~2월 중지)
   // 3단
   ['8801007635989', { zone: '🥗 쇼케이스 A', subLabel: '3단', vendor: 'chilled' }], // CJ]비비고김치볶음80g(D+1)
   ['8801024190201', { zone: '🥗 쇼케이스 A', subLabel: '3단', vendor: 'chilled' }], // 종가집]종가집맛김치컵130g(D+1)
