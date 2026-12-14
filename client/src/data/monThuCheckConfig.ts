@@ -28,7 +28,7 @@ export const MON_THU_GROUPS: { id: MonThuGroupId; section: 'WATER' | 'UNDERWEAR'
 // 단일 소스(SSOT): 상온 정기체크 대상 24종 (생수 5 즉시발주 + 팬티 13·삼선슬리퍼 6 월·목 교차검증)
 export const MON_THU_CHECK_ITEMS: MonThuCheckItem[] = [
   // === 1. 생수 (5종 · 번들 기준 3/3/3/3/2 · 체크 즉시 발주) ===
-  { barcode: '8808244201045', label: '삼다수 2L', fullName: '광동 삼다수 2L', group: 'WATER', section: 'WATER', requireCrossCheck: false, targetCount: 3, unitMultiplier: 6, unitLabel: '번들', buttonMax: 4 },
+  { barcode: '8808244101093', label: '삼다수 2L', fullName: '광동 삼다수 무라벨 2L', group: 'WATER', section: 'WATER', requireCrossCheck: false, targetCount: 3, unitMultiplier: 6, unitLabel: '번들', buttonMax: 4 },
   { barcode: '8808244201014', label: '삼다수 500ml', fullName: '광동 삼다수 500ml', group: 'WATER', section: 'WATER', requireCrossCheck: false, targetCount: 3, unitMultiplier: 20, unitLabel: '번들', buttonMax: 4 },
   { barcode: '8801056049904', label: '아이시스 2L', fullName: '칠성 아이시스 2L(무라벨)', group: 'WATER', section: 'WATER', requireCrossCheck: false, targetCount: 3, unitMultiplier: 6, unitLabel: '번들', buttonMax: 4 },
   { barcode: '8801056049881', label: '아이시스 500ml', fullName: '칠성 아이시스 500ml(무라벨)', group: 'WATER', section: 'WATER', requireCrossCheck: false, targetCount: 3, unitMultiplier: 20, unitLabel: '번들', buttonMax: 4 },

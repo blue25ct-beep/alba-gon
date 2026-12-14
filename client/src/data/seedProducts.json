@@ -4889,13 +4889,16 @@
     "minOrderQty": 20
   },
   {
-    "barcode": "8808244201045",
-    "name": "광동]삼다수2L",
+    "barcode": "8808244101093",
+    "name": "광동]삼다수무라벨2L",
     "price": 1800,
     "cost": 1176,
     "category": "상온",
     "targetStock": 18,
-    "minOrderQty": 6
+    "minOrderQty": 6,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "12. 14. 오후 09:07",
+    "updatedAt": "12. 14. 오후 09:07"
   },
   {
     "barcode": "8801069174020",
@@ -5810,8 +5813,10 @@
     "price": 1150,
     "cost": 1013,
     "category": "라면/면류",
-    "targetStock": 1,
-    "minOrderQty": 6
+    "targetStock": 3,
+    "minOrderQty": 6,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:05"
   },
   {
     "barcode": "8801117392109",
@@ -5948,7 +5953,10 @@
     "cost": 1088,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 2
+    "minOrderQty": 2,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "12. 14. 오후 09:05",
+    "updatedAt": "12. 14. 오후 09:05"
   },
   {
     "barcode": "8886467100024",
@@ -9518,8 +9526,10 @@
     "price": 1900,
     "cost": 861,
     "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 8
+    "targetStock": 2,
+    "minOrderQty": 8,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:06"
   },
   {
     "barcode": "8806011618249",
@@ -9908,8 +9918,10 @@
     "price": 2000,
     "cost": 1360,
     "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 5
+    "targetStock": 2,
+    "minOrderQty": 5,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:05"
   },
   {
     "barcode": "8801133001108",
@@ -10194,8 +10206,10 @@
     "price": 3400,
     "cost": 2312,
     "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 8
+    "targetStock": 2,
+    "minOrderQty": 8,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:06"
   },
   {
     "barcode": "8801062323159",
@@ -10416,8 +10430,10 @@
     "price": 1400,
     "cost": 1078,
     "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 4
+    "targetStock": 0,
+    "minOrderQty": 4,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:05"
   },
   {
     "barcode": "8809617945122",
@@ -11505,8 +11521,10 @@
     "price": 1500,
     "cost": 750,
     "category": "과자/간식",
-    "targetStock": 1,
-    "minOrderQty": 10
+    "targetStock": 2,
+    "minOrderQty": 10,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:05"
   },
   {
     "barcode": "8801056049201",
@@ -12458,8 +12476,10 @@
     "price": 2000,
     "cost": 1360,
     "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 5
+    "targetStock": 2,
+    "minOrderQty": 5,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:05"
   },
   {
     "barcode": "8801056177645",
@@ -12494,8 +12514,10 @@
     "price": 2100,
     "cost": 1365,
     "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 6
+    "targetStock": 4,
+    "minOrderQty": 6,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:07"
   },
   {
     "barcode": "8801037066777",
@@ -12504,7 +12526,10 @@
     "cost": 5758,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "12. 14. 오후 09:06",
+    "updatedAt": "12. 14. 오후 09:06"
   },
   {
     "barcode": "8809205414719",
@@ -13252,7 +13277,10 @@
     "cost": 1595,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "12. 14. 오후 09:06",
+    "updatedAt": "12. 14. 오후 09:06"
   },
   {
     "barcode": "8801047111849",
@@ -14371,7 +14399,10 @@
     "cost": 1980,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "12. 14. 오후 09:06",
+    "updatedAt": "12. 14. 오후 09:06"
   },
   {
     "barcode": "8809004770566",
@@ -14445,8 +14476,10 @@
     "price": 3900,
     "cost": 2925,
     "category": "상온",
-    "targetStock": 1,
-    "minOrderQty": 2
+    "targetStock": 0,
+    "minOrderQty": 2,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:06"
   },
   {
     "barcode": "8801047283447",
@@ -15361,7 +15394,10 @@
     "cost": 4340,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "12. 14. 오후 09:06",
+    "updatedAt": "12. 14. 오후 09:06"
   },
   {
     "barcode": "8801007745794",
@@ -15607,7 +15643,10 @@
     "cost": 4340,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "12. 14. 오후 09:06",
+    "updatedAt": "12. 14. 오후 09:06"
   },
   {
     "barcode": "8801007760278",
@@ -15885,8 +15924,10 @@
     "price": 1200,
     "cost": 780,
     "category": "상온",
-    "targetStock": 20,
-    "minOrderQty": 20
+    "targetStock": 3,
+    "minOrderQty": 20,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:05"
   },
   {
     "barcode": "8806380150371",
@@ -16314,7 +16355,10 @@
     "cost": 4340,
     "category": "상온",
     "targetStock": 1,
-    "minOrderQty": 1
+    "minOrderQty": 1,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "12. 14. 오후 09:06",
+    "updatedAt": "12. 14. 오후 09:06"
   },
   {
     "barcode": "4001686323366",
