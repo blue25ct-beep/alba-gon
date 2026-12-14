@@ -18798,5 +18798,17 @@
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 14. 오후 11:18"
+  },
+  {
+    "barcode": "8809932610286",
+    "name": "CP] 러베 고보습 크림 150ml",
+    "price": 20000,
+    "cost": 10000,
+    "category": "잡화",
+    "vendor": "younme",
+    "targetStock": 1,
+    "minOrderQty": 1,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 11:22"
   }
 ]
