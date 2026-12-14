@@ -18750,5 +18750,17 @@
     "minOrderQty": 10,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 14. 오후 11:06"
+  },
+  {
+    "barcode": "8801097135017",
+    "name": "동아]나랑드사이다캔180ml",
+    "price": 1000,
+    "cost": 600,
+    "category": "상온",
+    "vendor": "younme",
+    "targetStock": 3,
+    "minOrderQty": 30,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 11:09"
   }
 ]
