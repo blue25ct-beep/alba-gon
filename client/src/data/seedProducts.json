@@ -18774,5 +18774,17 @@
     "minOrderQty": 5,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 14. 오후 11:12"
+  },
+  {
+    "barcode": "8809932610576",
+    "name": "CP] 러베 5중 세라마이드 로션 200ml",
+    "price": 13000,
+    "cost": 6000,
+    "category": "잡화",
+    "vendor": "younme",
+    "targetStock": 1,
+    "minOrderQty": 1,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 11:15"
   }
 ]
