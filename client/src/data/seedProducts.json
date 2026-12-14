@@ -18762,5 +18762,17 @@
     "minOrderQty": 30,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 14. 오후 11:09"
+  },
+  {
+    "barcode": "8801045520117",
+    "name": "오뚜기]진라면순한맛120g(봉지)(1050)",
+    "price": 1050,
+    "cost": 788,
+    "category": "라면/면류",
+    "vendor": "younme",
+    "targetStock": 1,
+    "minOrderQty": 5,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 11:12"
   }
 ]
