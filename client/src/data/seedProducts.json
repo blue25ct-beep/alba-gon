@@ -18696,10 +18696,10 @@
     "cost": 1785,
     "category": "상온",
     "vendor": "younme",
-    "targetStock": 2,
+    "targetStock": 1,
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "12. 14. 오후 09:10"
+    "updatedAt": "12. 14. 오후 09:09"
   },
   {
     "barcode": "8801037049534",
@@ -18724,5 +18724,17 @@
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 14. 오후 09:20"
+  },
+  {
+    "barcode": "8801117653200",
+    "name": "오리온]과일꿀꺽왕꿈틀이75g(1500)",
+    "price": 1500,
+    "cost": 1035,
+    "category": "상온",
+    "vendor": "younme",
+    "targetStock": 1,
+    "minOrderQty": 9,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 11:02"
   }
 ]
