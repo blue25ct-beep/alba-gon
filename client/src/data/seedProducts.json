@@ -18712,5 +18712,17 @@
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 14. 오후 09:10"
+  },
+  {
+    "barcode": "8809774024128",
+    "name": "잡화]C타입커널형이어폰화이트(C1)",
+    "price": 9900,
+    "cost": 5940,
+    "category": "잡화",
+    "vendor": "younme",
+    "targetStock": 1,
+    "minOrderQty": 1,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 09:20"
   }
 ]
