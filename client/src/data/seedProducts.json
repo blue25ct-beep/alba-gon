@@ -18810,5 +18810,29 @@
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 14. 오후 11:22"
+  },
+  {
+    "barcode": "8809197840459",
+    "name": "CP] 아이스올리 순얼음 (냉동), 1kg",
+    "price": 2900,
+    "cost": 1900,
+    "category": "냉동/즉석",
+    "vendor": "chilled",
+    "targetStock": 2,
+    "minOrderQty": 1,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 11:45"
+  },
+  {
+    "barcode": "8809197848004",
+    "name": "CP] 아이스올리 순얼음 (냉동), 1kg",
+    "price": 2900,
+    "cost": 1900,
+    "category": "냉동/즉석",
+    "vendor": "chilled",
+    "targetStock": 2,
+    "minOrderQty": 1,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 11:45"
   }
 ]
