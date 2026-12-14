@@ -18786,5 +18786,17 @@
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 14. 오후 11:15"
+  },
+  {
+    "barcode": "8801236234748",
+    "name": "모나리자 키친타올 1롤",
+    "price": 1900,
+    "cost": 700,
+    "category": "생활/잡화",
+    "vendor": "younme",
+    "targetStock": 0,
+    "minOrderQty": 1,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 14. 오후 11:18"
   }
 ]
