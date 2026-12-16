@@ -97,6 +97,8 @@ const TOPIC_PROD_1060 = `albagom-v2/stores/store_1060/products_sync`;
 const PRODUCTS_BACKUP_FILE = path.join(__dirname, '..', 'products_backup.json');
 
 const TOPIC_SETTINGS_1060 = `albagom-v2/sync/store_1060/settings`;
+const TOPIC_WORKER_CONFIG_1060 = `albagom-v2/sync/store_1060/worker_config`;
+const TOPIC_DISCORD_RELAY_1060 = `albagom-v2/sync/store_1060/discord_relay`;
 const SETTINGS_BACKUP_FILE = path.join(__dirname, '..', 'settings_backup.json');
 
 const TOPIC_HISTORY_1060 = `albagom-v2/sync/store_1060/history`;
@@ -414,6 +416,7 @@ client.on('connect', () => {
     TOPIC_AUTO_ORDER_1060,
     TOPIC_HISTORY_1060,
     TOPIC_MON_THU_1060,
+    TOPIC_DISCORD_RELAY_1060,
   ]);
   
   // 봇 재시작 시, 혹은 클라우드 리셋 시 백업된 데이터로 강제 복구
@@ -444,7 +447,16 @@ client.on('connect', () => {
       client.publish(TOPIC_MON_THU_1060, fs.readFileSync(MON_THU_BACKUP_FILE, 'utf8'), { retain: true });
       restored = true;
     }
-    if (restored) console.log('[백업 시스템] 클라우드 데이터 복구 완료 (근무자/실사/상품/발주내역 유지)');
+    const webhookUrl = getDiscordWebhookUrl();
+    if (webhookUrl) {
+      client.publish(
+        TOPIC_WORKER_CONFIG_1060,
+        JSON.stringify({ discordWebhookUrl: webhookUrl, updatedAt: Date.now() }),
+        { qos: 1, retain: true }
+      );
+      restored = true;
+    }
+    if (restored) console.log('[백업 시스템] 클라우드 데이터 복구 완료 (근무자/실사/상품/발주내역/디스코드웹훅 유지)');
   } catch(e) {}
 });
 
@@ -566,8 +578,27 @@ client.on('message', async (topic, message) => {
         process.env.YOUNME_USER_ID = s.younmeId;
         updateEnvFile('YOUNME_USER_ID', s.younmeId);
       }
+      if (s.discordWebhookUrl && String(s.discordWebhookUrl).trim()) {
+        client.publish(
+          TOPIC_WORKER_CONFIG_1060,
+          JSON.stringify({ discordWebhookUrl: String(s.discordWebhookUrl).trim(), updatedAt: Date.now() }),
+          { qos: 1, retain: true }
+        );
+      }
       console.log('[설정 동기화] 점장님 설정(계정/디스코드)이 봇에 저장되었습니다.');
     } catch(e){}
+    return;
+  }
+
+  // 4-1. 근무자 폰 웹훅 미동기화 시 디스코드 대리 발송 릴레이
+  if (topic === TOPIC_DISCORD_RELAY_1060) {
+    try {
+      const msg = JSON.parse(message.toString());
+      if (msg && typeof msg.message === 'string' && msg.message.trim()) {
+        console.log(`[디스코드 릴레이] 근무자(${msg.senderName || '근무자'}) 알림 대리 발송`);
+        sendDiscord(msg.message);
+      }
+    } catch (e) {}
     return;
   }
 

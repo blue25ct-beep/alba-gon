@@ -192,6 +192,7 @@ class CloudSyncService {
         this.client?.subscribe(`albagom-v2/stores/store_${this.currentStoreId}/products_sync`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/history`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/mon_thu_check`, { qos: 1 });
+        this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/worker_config`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/auth`, { qos: 1 }, (err) => {
           if (err) {
             console.error('[CloudSync] 토픽 구독 실패:', err);
@@ -205,11 +206,20 @@ class CloudSyncService {
             if (!err) this.pendingAuthList = null;
           });
         } else if (role === 'ADMIN') {
-          // 공용 EMQX 브로커 재시작으로 retained auth가 증발했을 때 관리자 접속 시 자동 복구
-          const localWorkers = storageService.getSettings().workers;
+          // 공용 EMQX 브로커 재시작으로 retained auth / worker_config가 증발했을 때 관리자 접속 시 자동 복구
+          const localSettings = storageService.getSettings();
+          const localWorkers = localSettings.workers;
           if (Array.isArray(localWorkers) && localWorkers.length > 0) {
             const authTopic = `albagom-v2/sync/store_${this.currentStoreId}/auth`;
             this.client?.publish(authTopic, JSON.stringify(localWorkers), { qos: 1, retain: true });
+          }
+          if (localSettings.discordWebhookUrl && localSettings.discordWebhookUrl.trim()) {
+            const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
+            this.client?.publish(
+              workerCfgTopic,
+              JSON.stringify({ discordWebhookUrl: localSettings.discordWebhookUrl.trim(), updatedAt: Date.now() }),
+              { qos: 1, retain: true }
+            );
           }
         }
 
@@ -316,6 +326,24 @@ class CloudSyncService {
             }
           } catch (e) {
             console.error('MonThuCheck parse error:', e);
+          }
+          return;
+        }
+
+        const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
+        if (topic === workerCfgTopic) {
+          try {
+            const parsed = JSON.parse(payload.toString());
+            const incomingUrl = typeof parsed?.discordWebhookUrl === 'string' ? parsed.discordWebhookUrl.trim() : '';
+            if (incomingUrl.startsWith('https://discord.com/api/webhooks/')) {
+              const currentUrl = (storageService.getSettings().discordWebhookUrl || '').trim();
+              if (currentUrl !== incomingUrl) {
+                storageService.saveSettings({ discordWebhookUrl: incomingUrl });
+                console.log('[CloudSync] 디스코드 웹훅 주소 자동 동기화 완료');
+              }
+            }
+          } catch (e) {
+            console.error('WorkerConfig parse error:', e);
           }
           return;
         }
@@ -759,6 +787,24 @@ class CloudSyncService {
     if (!this.client || !this.client.connected) return;
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/settings`;
     this.client.publish(topic, JSON.stringify(settings), { retain: true });
+    if (typeof settings?.discordWebhookUrl === 'string' && settings.discordWebhookUrl.trim()) {
+      const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
+      this.client.publish(
+        workerCfgTopic,
+        JSON.stringify({ discordWebhookUrl: settings.discordWebhookUrl.trim(), updatedAt: Date.now() }),
+        { qos: 1, retain: true }
+      );
+    }
+  }
+
+  public relayDiscordNotification(message: string, senderName?: string) {
+    if (!message || !this.client || !this.client.connected) return;
+    const topic = `albagom-v2/sync/store_${this.currentStoreId}/discord_relay`;
+    this.client.publish(
+      topic,
+      JSON.stringify({ message, senderName: senderName || '근무자', timestamp: Date.now() }),
+      { qos: 1, retain: false }
+    );
   }
 
   public requestAutoOrderEvaluation(audits: any[], workerName: string, category: string) {

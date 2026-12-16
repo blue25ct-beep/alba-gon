@@ -30,6 +30,7 @@ import {
 } from '../utils/discordFormat';
 import { cleanWorkerProductName } from '../utils/productNameFormat';
 import { getBusinessDateKey, getBusinessDayOfWeek } from '../utils/businessDay';
+import { getSeasonOrderContext } from '../utils/seasonCalendar';
 import { isBundleWaterBarcode } from '../utils/stockBuckets';
 
 const CHILLED_START_MIN = 22 * 60;      // 오후 10:00 (KST)
@@ -115,9 +116,13 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
   };
   
   const sendDiscordNotification = (message: string) => {
-    const webhookUrl = storageService.getSettings().discordWebhookUrl;
-    if (webhookUrl && message) {
+    if (!message) return;
+    const webhookUrl = (storageService.getSettings().discordWebhookUrl || '').trim();
+    if (webhookUrl) {
       sendDiscordChunked(webhookUrl, message);
+    } else {
+      // 근무자 폰에 웹훅 주소가 아직 동기화되지 않은 경우 로컬 봇을 통해 안전하게 대리 발송
+      cloudSyncService.relayDiscordNotification(message, workerName);
     }
   };
 
@@ -752,7 +757,9 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       const todayDay = getBusinessDayOfWeek();
       const prodMap = new Map(products.map((p) => [p.barcode, p]));
       const uncheckedChilled: { zone: string; subLabel?: string; name: string }[] = [];
+      const seasonIsWinter = getSeasonOrderContext().isWinter;
       DEFAULT_CHILLED_CHECKLIST_ENTRIES.forEach(([bc, cfg]) => {
+        if (cfg.excludeInWinter && seasonIsWinter) return;
         if (cfg.activeDays && !cfg.activeDays.includes(todayDay)) return;
         if (!checkedBarcodes.has(bc)) {
           const p = prodMap.get(bc);
