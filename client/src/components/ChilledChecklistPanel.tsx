@@ -342,7 +342,7 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801104221467', { zone: '🥛 쇼케이스 B', subLabel: '2단(단지우유)', vendor: 'chilled' }], // 빙그레)딸기맛우유240ml
   ['8801104940870', { zone: '🥛 쇼케이스 B', subLabel: '2단(단지우유)', vendor: 'chilled' }], // 빙그레]메로나맛우유240ml
   ['8801104212205', { zone: '🥛 쇼케이스 B', subLabel: '2단(단지우유)', vendor: 'chilled' }], // 빙그레)바나나라이트우유240ml
-  ['8801104948272', { zone: '🥛 쇼케이스 B', subLabel: '2단(단지우유)', vendor: 'chilled' }], // 빙그레)바나나맛우유무가당240ml
+  ['8801104948272', { zone: '🥛 쇼케이스 B', subLabel: '2단(단지우유)', vendor: 'chilled', excludeInWinter: true }], // 빙그레)바나나맛우유무가당240ml (겨울 12~2월 중지)
   // 3단 (허쉬/에몽/말차/비요뜨/쿨피스)
   ['8801121759943', { zone: '🥛 쇼케이스 B', subLabel: '3단', vendor: 'chilled' }], // 매일]허쉬드링크쿠앤크235ml
   ['8801121032435', { zone: '🥛 쇼케이스 B', subLabel: '3단', vendor: 'chilled' }], // 매일]허쉬드링크프로틴235ml
