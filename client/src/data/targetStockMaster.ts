@@ -39,7 +39,7 @@ export const CHILLED_SEASONAL_OVERRIDES: Record<string, SeasonalTargetOverride> 
   '8801056104641': { winterTargetStock: 1, holidayTargetStock: 2 },                                          // 칠성]깨수깡캔160ml
   '8801155742393': { winterTargetStock: 1, holidayTargetStock: 2 },                                          // (행사)DM]소화가잘되는우유190ml
   '8801121025710': { winterTargetStock: 2, holidayTargetStock: 2 },                                          // CP] 매일]매일두유검은콩190ml
-  '88002798':      { winterTargetStock: 4, holidayTargetStock: 5 },                                          // 빙그레)바나나맛우유240ml
+  '88002798':      { winterTargetStock: 5, holidayTargetStock: 5 },                                          // 빙그레)바나나맛우유240ml (무가당 겨울 제외로 5개 유지)
   '8801104221467': { winterTargetStock: 2, holidayTargetStock: 3 },                                          // 빙그레)딸기맛우유240ml
   '8801121190197': { winterTargetStock: 2, holidayTargetStock: 3 },                                          // 매일]허쉬드링크(팩]235ml
   '8809447501659': { winterTargetStock: 1, holidayTargetStock: 3, holidayTargetStockWinter: 1 },             // CP]바로먹는 발효곤약 냉모밀, 350g
