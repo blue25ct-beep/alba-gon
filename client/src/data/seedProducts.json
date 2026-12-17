@@ -10826,15 +10826,16 @@
   },
   {
     "barcode": "8801105907605",
-    "name": "코카]미닛레몬에이드펫350ml",
+    "name": "CP] 미닛메이드 레몬에이드 350ml",
     "price": 2200,
     "cost": 1260,
     "category": "상온",
     "targetStock": 4,
     "minOrderQty": 6,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "10. 29. 오후 10:35",
-    "lastOrderDate": "12. 17. 오후 08:28"
+    "updatedAt": "12. 17. 오후 08:44",
+    "lastOrderDate": "12. 17. 오후 08:28",
+    "vendor": "younme"
   },
   {
     "barcode": "8806002005805",

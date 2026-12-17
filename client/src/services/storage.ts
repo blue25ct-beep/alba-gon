@@ -307,7 +307,7 @@ export const storageService = {
 
   // 주류 목표재고/발주단위 및 오분류 상품 1회성 마이그레이션 — 과거 브라우저 캐시 자동 정리
   migrateLiquorTargetStocksOnce(liquorMap: Record<string, { targetStock: number; minOrderQty?: number; displayName?: string }>): boolean {
-    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v12';
+    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v13';
     const RICE_NOODLE_BARCODES = new Set(['8803060080805', '8803060080942']);
     const ALIASED_DUPLICATE_BARCODES = new Set(['8888017220046', '4066600601920', '8808244201045']);
     const DISCONTINUED_BARCODES = new Set(['8801117650605']); // 오리온]와우블랙레몬껌(까망풍선)21g(500)
@@ -348,6 +348,7 @@ export const storageService = {
       '8806002009391': { name: 'CP] 광동 힘찬하루 헛개차 1.5L', price: 2500, cost: 1700 },
       '4005906404835': { name: 'CP] 농심 파워오투 오렌지레몬맛 500ml' },
       '4005906404811': { name: 'CP] 농심 파워오투 애플키위향 500ml' },
+      '8801105907605': { name: 'CP] 미닛메이드 레몬에이드 350ml' },
     };
     try {
       if (localStorage.getItem(MIGRATION_KEY) === 'done') return false;
