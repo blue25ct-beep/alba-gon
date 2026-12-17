@@ -65,6 +65,8 @@ function runBotSeasonAlertCheck() {
 }
 // 생필체인 주문 처리 엔진
 const { runSpchainOrder, fetchSpchainSiteSnapshot } = require('./spchainEngine');
+// 쿠팡 최저가 비교 & 장바구니 엔진
+const { checkAndCartCoupang, addCoupangToCart, openCoupangLoginSession } = require('./coupangEngine');
 // 발주 교차검증 및 디스코드 리포트
 const {
   reconcileOrders,
@@ -1225,8 +1227,147 @@ app.post('/api/season-alert-claim', (req, res) => {
   res.json({ claimed });
 });
 
+// ============================================================
+// 쿠팡 입고가 기준 자동 담기 & 결재 승인 API (PC 로컬 봇)
+// ============================================================
+app.post('/api/coupang/check-and-cart', async (req, res) => {
+  try {
+    const {
+      barcode,
+      productName,
+      targetCost = 0,
+      orderQty = 1,
+      minOrderQty = 1,
+      savedCoupangUrl = '',
+      tolerancePct = 0.03,
+      autoAddIfWithinBudget = true,
+    } = req.body || {};
+
+    if (!productName) {
+      return res.status(400).json({ ok: false, status: 'BAD_REQUEST', message: '상품명이 누락되었습니다.' });
+    }
+
+    console.log(
+      `[쿠팡 봇] 가격 조회 시작: ${productName} (입고가: ${targetCost}원, 발주수량: ${orderQty}, 허용: +${Math.round(
+        tolerancePct * 100
+      )}%)`
+    );
+
+    const result = await checkAndCartCoupang({
+      barcode,
+      productName,
+      targetCost: Number(targetCost) || 0,
+      orderQty: Number(orderQty) || 1,
+      minOrderQty: Number(minOrderQty) || 1,
+      savedCoupangUrl,
+      tolerancePct: Number(tolerancePct) >= 0 ? Number(tolerancePct) : 0.03,
+      autoAddIfWithinBudget: autoAddIfWithinBudget !== false,
+    });
+
+    if (result.status === 'AUTO_ADDED' && result.best) {
+      const b = result.best;
+      const shipLabel = b.isRocket
+        ? '로켓배송(무료)'
+        : b.shippingFee > 0
+        ? `일반(배송비 ${b.shippingFee.toLocaleString()}원 포함)`
+        : '일반(무료배송)';
+      sendDiscord(
+        `🛒 **[쿠팡 자동 담기 완료]** — ${formatKstDateTime()}\n` +
+          `• 상품: ${productName}\n` +
+          `• 선택 상품: ${b.title}\n` +
+          `• 실입고가(배송비 포함): **${b.effectiveUnitCost.toLocaleString()}원/개** (기존 입고가 ${Number(
+            targetCost
+          ).toLocaleString()}원 대비 ${b.diffPct >= 0 ? '+' : ''}${b.diffPct}%)\n` +
+          `• 배송/수량: ${shipLabel} · ${b.packSize}개입 × ${b.packQty}세트 (총 ${b.totalOrderCost.toLocaleString()}원)`
+      );
+    }
+
+    return res.json(result);
+  } catch (err) {
+    console.error('[쿠팡 봇] 가격 조회/담기 오류:', err);
+    return res.status(500).json({
+      ok: false,
+      status: 'ERROR',
+      message: `쿠팡 조회 중 오류가 발생했습니다: ${err.message}`,
+    });
+  }
+});
+
+app.post('/api/coupang/approve-cart', async (req, res) => {
+  try {
+    const {
+      barcode,
+      productName,
+      prevCost = 0,
+      newCost = 0,
+      updateCost = true,
+      candidate,
+      packQty,
+    } = req.body || {};
+
+    if (!candidate || !candidate.url) {
+      return res.status(400).json({ ok: false, status: 'BAD_REQUEST', message: '선택된 쿠팡 상품 정보가 없습니다.' });
+    }
+
+    const finalPackQty = Math.max(1, Math.round(Number(packQty || candidate.packQty || 1)));
+    const cartRes = await addCoupangToCart({
+      productUrl: candidate.url,
+      packQty: finalPackQty,
+    });
+
+    if (!cartRes.ok) {
+      return res.json(cartRes);
+    }
+
+    const shipLabel = candidate.isRocket
+      ? '로켓배송(무료)'
+      : candidate.shippingFee > 0
+      ? `일반(배송비 ${Number(candidate.shippingFee).toLocaleString()}원 포함)`
+      : '일반(무료배송)';
+
+    const costLine = updateCost
+      ? `• 입고가 수정: **${Number(prevCost).toLocaleString()}원 → ${Number(newCost).toLocaleString()}원/개** (사장님 결재 승인)`
+      : `• 입고가 유지: **${Number(prevCost).toLocaleString()}원/개** (이번만 담기 · 실입고가 ${Number(
+          candidate.effectiveUnitCost || newCost
+        ).toLocaleString()}원)`;
+
+    sendDiscord(
+      `✅ **[쿠팡 결재 승인 & 장바구니 담기]** — ${formatKstDateTime()}\n` +
+        `• 상품: ${productName || barcode}\n` +
+        `• 선택 상품: ${candidate.title}\n` +
+        `${costLine}\n` +
+        `• 배송/수량: ${shipLabel} · ${candidate.packSize || 1}개입 × ${finalPackQty}세트 (총 ${Number(
+          candidate.totalOrderCost || 0
+        ).toLocaleString()}원)`
+    );
+
+    return res.json({
+      ...cartRes,
+      status: 'APPROVED_ADDED',
+      updatedCost: updateCost ? Number(newCost) : Number(prevCost),
+      barcode,
+    });
+  } catch (err) {
+    console.error('[쿠팡 봇] 결재 승인 담기 오류:', err);
+    return res.status(500).json({
+      ok: false,
+      status: 'ERROR',
+      message: `쿠팡 장바구니 담기 오류: ${err.message}`,
+    });
+  }
+});
+
+app.post('/api/coupang/open-login', async (req, res) => {
+  try {
+    const result = await openCoupangLoginSession();
+    return res.json(result);
+  } catch (err) {
+    return res.status(500).json({ ok: false, message: err.message });
+  }
+});
+
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok', server: 'unifiedBot', botVersion: BOT_VERSION, historyCount: getOrderHistoryFromDisk().length });
+  res.json({ status: 'ok', server: 'unifiedBot', botVersion: BOT_VERSION, coupangEnabled: true, historyCount: getOrderHistoryFromDisk().length });
 });
 
 // 기동 10초 후 및 매 1시간마다 발주 패턴 변경 사전 예고 / 2028년 이후 달력 만료 알림 체크

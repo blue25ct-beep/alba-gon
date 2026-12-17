@@ -286,7 +286,7 @@ export const storageService = {
     this.saveOrderHistory([]);
   },
 
-    getCustomizedSettings(): Record<string, { name?: string; targetStock?: number; minOrderQty?: number; reviewStatus?: string; updatedAt?: string }> {
+    getCustomizedSettings(): Record<string, { name?: string; targetStock?: number; minOrderQty?: number; cost?: number; coupangUrl?: string; coupangPackSize?: number; reviewStatus?: string; updatedAt?: string }> {
     try {
       const data = localStorage.getItem(KEYS.CUSTOMIZED_PRODUCT_SETTINGS);
       return data ? JSON.parse(data) : {};
@@ -295,7 +295,7 @@ export const storageService = {
     }
   },
 
-  recordCustomizedSetting(barcode: string, setting: { name?: string; targetStock?: number; minOrderQty?: number; reviewStatus?: string; updatedAt?: string }): void {
+  recordCustomizedSetting(barcode: string, setting: { name?: string; targetStock?: number; minOrderQty?: number; cost?: number; coupangUrl?: string; coupangPackSize?: number; reviewStatus?: string; updatedAt?: string }): void {
     try {
       const all = this.getCustomizedSettings();
       all[barcode] = { ...all[barcode], ...setting };
@@ -554,6 +554,9 @@ getProducts(): Product[] {
             name: c.name || p.name,
             targetStock: c.targetStock !== undefined ? c.targetStock : p.targetStock,
               minOrderQty: c.minOrderQty !== undefined ? c.minOrderQty : p.minOrderQty,
+              cost: c.cost !== undefined ? c.cost : p.cost,
+              coupangUrl: c.coupangUrl || p.coupangUrl,
+              coupangPackSize: c.coupangPackSize !== undefined ? c.coupangPackSize : p.coupangPackSize,
               reviewStatus: (c.reviewStatus as any) || p.reviewStatus,
               updatedAt: c.updatedAt || p.updatedAt,
             };
@@ -577,6 +580,9 @@ getProducts(): Product[] {
             name: c.name || p.name,
             targetStock: c.targetStock !== undefined ? c.targetStock : p.targetStock,
           minOrderQty: c.minOrderQty !== undefined ? c.minOrderQty : p.minOrderQty,
+          cost: c.cost !== undefined ? c.cost : p.cost,
+          coupangUrl: c.coupangUrl || p.coupangUrl,
+          coupangPackSize: c.coupangPackSize !== undefined ? c.coupangPackSize : p.coupangPackSize,
           reviewStatus: (c.reviewStatus as any) || p.reviewStatus,
           updatedAt: c.updatedAt || p.updatedAt,
         };
@@ -755,6 +761,57 @@ getProducts(): Product[] {
     }
   },
 
+  updateProductCost(
+    barcode: string,
+    newCost: number,
+    meta?: { coupangUrl?: string; packSize?: number; note?: string; source?: 'COUPANG_APPROVAL' | 'MANUAL' }
+  ): Product | null {
+    const safeCost = Math.max(0, Math.round(Number(newCost) || 0));
+    const nowStr = new Date().toLocaleString('ko-KR', {
+      month: 'numeric',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    const list = this.getProducts();
+    const idx = list.findIndex((p) => p.barcode === barcode);
+    if (idx < 0) return null;
+
+    const prev = list[idx];
+    const prevCost = Number(prev.cost) || 0;
+    const historyEntry = {
+      prevCost,
+      newCost: safeCost,
+      changedAt: nowStr,
+      source: meta?.source || ('COUPANG_APPROVAL' as const),
+      productUrl: meta?.coupangUrl,
+      note: meta?.note,
+    };
+
+    const nextProduct: Product = {
+      ...prev,
+      cost: safeCost,
+      coupangUrl: meta?.coupangUrl || prev.coupangUrl,
+      coupangPackSize: meta?.packSize || prev.coupangPackSize,
+      costHistory: [...(prev.costHistory || []).slice(-19), historyEntry],
+      reviewStatus: 'MODIFIED',
+      updatedAt: nowStr,
+    };
+
+    this.recordCustomizedSetting(barcode, {
+      cost: safeCost,
+      coupangUrl: nextProduct.coupangUrl,
+      coupangPackSize: nextProduct.coupangPackSize,
+      reviewStatus: 'MODIFIED',
+      updatedAt: nowStr,
+    });
+
+    list[idx] = nextProduct;
+    this.saveProducts(list, true);
+    return nextProduct;
+  },
+
   findProduct(barcode: string): { product?: Product; alias?: BarcodeAlias } {
     const aliases = this.getAliases();
     const alias = aliases.find(a => a.oldBarcode === barcode);
@@ -770,6 +827,9 @@ getProducts(): Product[] {
           name: (customized.name && customized.name.trim()) ? customized.name : product.name,
           targetStock: customized.targetStock !== undefined ? customized.targetStock : product.targetStock,
           minOrderQty: customized.minOrderQty !== undefined ? customized.minOrderQty : product.minOrderQty,
+          cost: customized.cost !== undefined ? customized.cost : product.cost,
+          coupangUrl: customized.coupangUrl || product.coupangUrl,
+          coupangPackSize: customized.coupangPackSize !== undefined ? customized.coupangPackSize : product.coupangPackSize,
           reviewStatus: (customized.reviewStatus as any) || product.reviewStatus,
           updatedAt: customized.updatedAt || product.updatedAt,
         };

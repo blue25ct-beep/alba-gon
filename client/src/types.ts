@@ -3,6 +3,61 @@ export interface WorkerAuth {
   name: string;
 }
 
+export interface CostHistoryEntry {
+  prevCost: number;
+  newCost: number;
+  changedAt: string;
+  source: 'COUPANG_APPROVAL' | 'MANUAL';
+  productUrl?: string;
+  note?: string;
+}
+
+export interface CoupangCandidate {
+  title: string;
+  url: string;
+  imageUrl?: string;
+  isRocket: boolean;
+  packPrice: number;
+  shippingFee: number;
+  packSize: number;
+  packQty: number;
+  totalUnits: number;
+  productSubtotal: number;
+  totalOrderCost: number;
+  productUnitPrice: number;
+  shippingPerUnit: number;
+  effectiveUnitCost: number;
+  targetCost: number;
+  maxAllowedCost: number;
+  diffAmount: number;
+  diffPct: number | null;
+  withinBudget: boolean;
+}
+
+export interface CoupangCheckResponse {
+  ok: boolean;
+  status:
+    | 'AUTO_ADDED'
+    | 'APPROVAL_REQUIRED'
+    | 'LOGIN_REQUIRED'
+    | 'BLOCKED'
+    | 'NOT_FOUND'
+    | 'BOT_OFFLINE'
+    | 'ERROR'
+    | 'CART_BUTTON_NOT_FOUND';
+  reason?: string;
+  message: string;
+  searchUrl?: string;
+  cartUrl?: string;
+  barcode?: string;
+  productName?: string;
+  targetCost?: number;
+  tolerancePct?: number;
+  maxAllowedCost?: number;
+  best?: CoupangCandidate | null;
+  candidates?: CoupangCandidate[];
+}
+
 export interface Product {
   barcode: string;
   name: string;
@@ -23,6 +78,9 @@ export interface Product {
   isDPlus1?: boolean;
   autoOrderDays?: number[];
   autoOrderQty?: number;
+  coupangUrl?: string;
+  coupangPackSize?: number;
+  costHistory?: CostHistoryEntry[];
 }
 
 export interface AuditItem {

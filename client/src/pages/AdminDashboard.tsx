@@ -14,10 +14,14 @@ import {
   Share2,
   RotateCcw,
   MessageSquare,
+  ShoppingCart,
+  ExternalLink,
+  Loader2,
 } from 'lucide-react';
-import { AuditItem, Product, OrderItem, OrderFailure, BarcodeAlias, WorkerAuth, OrderHistoryEntry } from '../types';
+import { AuditItem, Product, OrderItem, OrderFailure, BarcodeAlias, WorkerAuth, OrderHistoryEntry, CoupangCandidate, CoupangCheckResponse } from '../types';
 import { storageService, ORDER_SUBSTITUTE_RULES } from '../services/storage';
 import { unifiedOrderService, OrderProgressEvent } from '../services/unifiedOrderService';
+import { coupangOrderService } from '../services/coupangOrderService';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
 import { formatSearchableProductName, sendDiscordChunked } from '../utils/discordFormat';
 import { UnmappedGallery } from '../components/UnmappedGallery';
@@ -25,6 +29,7 @@ import { BarcodeAliasModal } from '../components/BarcodeAliasModal';
 import { OrderFailureModal } from '../components/OrderFailureModal';
 import { ProductStockSetupModal } from '../components/ProductStockSetupModal';
 import { RestoreAuditModal } from '../components/RestoreAuditModal';
+import { CoupangApprovalModal } from '../components/CoupangApprovalModal';
 import {
   TRIANGLE_KIMBAP_BASIC,
   TRIANGLE_KIMBAP_THU_EXTRA,
@@ -90,6 +95,150 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
   const [botVersionInfo, setBotVersionInfo] = useState<{ connected: boolean; version?: string }>({ connected: false });
   const [monThuState, setMonThuState] = useState<MonThuCheckState | null>(() => readLocalMonThuState());
   const [showMonThuDetail, setShowMonThuDetail] = useState(false);
+
+  // 쿠팡 입고가 기준 자동 담기 & 사장님 결재 모달 상태
+  const [coupangCheckingBarcode, setCoupangCheckingBarcode] = useState<string | null>(null);
+  const [coupangCartDone, setCoupangCartDone] = useState<
+    Record<string, { unitCost: number; packQty: number; cartUrl?: string }>
+  >({});
+  const [coupangApprovalState, setCoupangApprovalState] = useState<{
+    data: CoupangCheckResponse;
+    item: OrderItem;
+  } | null>(null);
+  const [coupangApprovalSubmitting, setCoupangApprovalSubmitting] = useState(false);
+
+  const openDirectCoupangSearch = (urlOrName: string) => {
+    const url = urlOrName.startsWith('http')
+      ? urlOrName
+      : coupangOrderService.buildSearchUrl(urlOrName);
+    const w = window.open('', '_blank');
+    if (w) w.location.href = url;
+  };
+
+  const handleCoupangSmartLink = async (item: OrderItem) => {
+    if (coupangCheckingBarcode) return;
+    setCoupangCheckingBarcode(item.barcode);
+    try {
+      const master = products.find((p) => p.barcode === item.barcode);
+      const targetCost =
+        item.cost !== undefined && item.cost !== null ? item.cost : master?.cost || 0;
+      const orderQty = item.finalOrderQty || item.minOrderQty || 1;
+
+      const res = await coupangOrderService.checkAndCart({
+        barcode: item.barcode,
+        productName: item.productName,
+        targetCost,
+        orderQty,
+        minOrderQty: item.minOrderQty || 1,
+        savedCoupangUrl: master?.coupangUrl,
+        tolerancePct: 0.03,
+      });
+
+      if (res.status === 'AUTO_ADDED' && res.best) {
+        setCoupangCartDone((prev) => ({
+          ...prev,
+          [item.barcode]: {
+            unitCost: res.best!.effectiveUnitCost,
+            packQty: res.best!.packQty,
+            cartUrl: res.cartUrl,
+          },
+        }));
+        alert(`🛒 ${res.message}`);
+        return;
+      }
+
+      if (res.status === 'APPROVAL_REQUIRED') {
+        setCoupangApprovalState({ data: res, item });
+        return;
+      }
+
+      if (res.status === 'BOT_OFFLINE' || res.status === 'NOT_FOUND') {
+        const shouldOpen = window.confirm(
+          `${res.message}\n\n쿠팡 검색 페이지를 새 탭으로 직접 여시겠습니까?`
+        );
+        if (shouldOpen) {
+          openDirectCoupangSearch(res.searchUrl || item.productName);
+        }
+        return;
+      }
+
+      alert(`⚠️ ${res.message}`);
+    } catch (err: any) {
+      const shouldOpen = window.confirm(
+        `쿠팡 자동 조회 중 오류가 발생했습니다: ${err?.message || err}\n\n쿠팡 검색 페이지를 직접 여시겠습니까?`
+      );
+      if (shouldOpen) {
+        openDirectCoupangSearch(item.productName);
+      }
+    } finally {
+      setCoupangCheckingBarcode(null);
+    }
+  };
+
+  const handleCoupangApprovalConfirm = async ({
+    candidate,
+    newCost,
+    updateCost,
+    packQty,
+  }: {
+    candidate: CoupangCandidate;
+    newCost: number;
+    updateCost: boolean;
+    packQty: number;
+  }) => {
+    if (!coupangApprovalState) return;
+    const { item, data } = coupangApprovalState;
+    setCoupangApprovalSubmitting(true);
+    try {
+      const prevCost = data.targetCost || 0;
+      const res = await coupangOrderService.approveAndCart({
+        barcode: item.barcode,
+        productName: item.productName,
+        prevCost,
+        newCost,
+        updateCost,
+        candidate,
+        packQty,
+      });
+
+      if (!res.ok) {
+        alert(`⚠️ ${res.message}`);
+        return;
+      }
+
+      if (updateCost && newCost > 0) {
+        storageService.updateProductCost(item.barcode, newCost, {
+          coupangUrl: candidate.url,
+          packSize: candidate.packSize,
+          note:
+            candidate.shippingFee > 0
+              ? `쿠팡 결재 승인 (배송비 ${candidate.shippingFee.toLocaleString()}원 포함 실입고가)`
+              : '쿠팡 결재 승인 (무료배송)',
+        });
+        cloudSyncService.broadcastProductsUpdate('ADMIN');
+        loadData();
+      }
+
+      setCoupangCartDone((prev) => ({
+        ...prev,
+        [item.barcode]: {
+          unitCost: candidate.effectiveUnitCost,
+          packQty,
+          cartUrl: res.cartUrl,
+        },
+      }));
+      setCoupangApprovalState(null);
+      alert(
+        updateCost
+          ? `✅ 결재 승인 완료!\n입고가 ${prevCost.toLocaleString()}원 → ${newCost.toLocaleString()}원/개로 수정하고 쿠팡 장바구니에 ${packQty}세트 담았습니다.`
+          : `🛒 입고가는 유지한 채 쿠팡 장바구니에 ${packQty}세트 담았습니다.`
+      );
+    } catch (err: any) {
+      alert(`❌ 승인 처리 중 오류: ${err?.message || err}`);
+    } finally {
+      setCoupangApprovalSubmitting(false);
+    }
+  };
 
   // 관리자 화면에서 개별 삭제 / 목록 비우기 / 발주 완료한 자동 삼각김밥 추적 (오전 6시 KST 영업일 기준 영구 저장 → 새로고침 후 부활 방지)
   const [dismissedAutoKimbaps, setDismissedAutoKimbaps] = useState<Set<string>>(() => {
@@ -2140,18 +2289,64 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
                                     </span>
                                   );
                                 })()}
-                                {(item.productName.includes('쿠팡]') || item.productName.startsWith('CP]')) && (
-                                  <button
-                                    onClick={() => {
-                                      const url = `https://www.coupang.com/np/search?q=${encodeURIComponent(item.productName.replace('쿠팡]', '').replace('CP]', '').trim())}`;
-                                      const w = window.open('', '_blank');
-                                      if (w) w.location.href = url;
-                                    }}
-                                    className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-                                  >
-                                    쿠팡 구매 링크
-                                  </button>
-                                )}
+                                {(item.productName.includes('쿠팡]') || item.productName.startsWith('CP]')) && (() => {
+                                  const isChecking = coupangCheckingBarcode === item.barcode;
+                                  const cartResult = coupangCartDone[item.barcode];
+                                  const currentCost = item.cost || 0;
+                                  return (
+                                    <span className="inline-flex flex-wrap items-center gap-1.5 mt-1">
+                                      <button
+                                        type="button"
+                                        disabled={Boolean(coupangCheckingBarcode)}
+                                        onClick={() => handleCoupangSmartLink(item)}
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors disabled:opacity-50"
+                                        title="우리 입고가(+3% 허용, 배송비 포함 실입고가) 이하이면 자동 장바구니 담기, 초과 시 결재 요청"
+                                      >
+                                        {isChecking ? (
+                                          <>
+                                            <Loader2 className="w-3 h-3 animate-spin" />
+                                            쿠팡 가격 확인 중...
+                                          </>
+                                        ) : (
+                                          <>
+                                            <ShoppingCart className="w-3 h-3" />
+                                            쿠팡 구매 링크
+                                          </>
+                                        )}
+                                      </button>
+                                      <span
+                                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium tabular ${
+                                          currentCost > 0
+                                            ? 'bg-stone-100 text-stone-600'
+                                            : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                        }`}
+                                      >
+                                        {currentCost > 0
+                                          ? `입고가 ${currentCost.toLocaleString()}원`
+                                          : '입고가 미등록'}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => openDirectCoupangSearch(item.productName)}
+                                        title="자동 비교 없이 쿠팡 검색창만 새 탭 열기"
+                                        className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] text-ink-faint hover:text-ink hover:bg-sunken transition-colors"
+                                      >
+                                        <ExternalLink className="w-3 h-3" />
+                                        직접열기
+                                      </button>
+                                      {cartResult && (
+                                        <a
+                                          href={cartResult.cartUrl || 'https://cart.coupang.com/cartView.pang'}
+                                          target="_blank"
+                                          rel="noreferrer"
+                                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                                        >
+                                          ✅ 장바구니 담김 ({cartResult.unitCost.toLocaleString()}원/개 · {cartResult.packQty}세트)
+                                        </a>
+                                      )}
+                                    </span>
+                                  );
+                                })()}
                               </span>
 
                               <button
@@ -2471,6 +2666,21 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
           cloudSyncService.broadcastAudits(updated, 'ADMIN');
           loadData();
           alert(`🎉 총 ${count}건 (${sourceName})이 실사 목록으로 성공적으로 복구되었습니다!`);
+        }}
+      />
+
+      <CoupangApprovalModal
+        isOpen={Boolean(coupangApprovalState)}
+        data={coupangApprovalState?.data || null}
+        orderQty={coupangApprovalState?.item.finalOrderQty || coupangApprovalState?.item.minOrderQty || 1}
+        isSubmitting={coupangApprovalSubmitting}
+        onClose={() => {
+          if (!coupangApprovalSubmitting) setCoupangApprovalState(null);
+        }}
+        onApprove={handleCoupangApprovalConfirm}
+        onOpenDirectSearch={(url) => {
+          openDirectCoupangSearch(url);
+          setCoupangApprovalState(null);
         }}
       />
 
