@@ -5633,7 +5633,7 @@
     "targetStock": 4,
     "minOrderQty": 6,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "12. 17. 오후 08:40",
+    "updatedAt": "10. 22. 오후 10:20",
     "lastOrderDate": "12. 17. 오후 08:28",
     "vendor": "younme"
   },
@@ -7349,7 +7349,7 @@
     "targetStock": 4,
     "minOrderQty": 6,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "12. 17. 오후 08:40",
+    "updatedAt": "10. 22. 오후 10:21",
     "lastOrderDate": "10. 29. 오후 10:50",
     "vendor": "younme"
   },
@@ -10833,7 +10833,7 @@
     "targetStock": 4,
     "minOrderQty": 6,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "12. 17. 오후 08:44",
+    "updatedAt": "10. 29. 오후 10:35",
     "lastOrderDate": "12. 17. 오후 08:28",
     "vendor": "younme"
   },
@@ -17922,7 +17922,7 @@
     "price": 0,
     "cost": 0,
     "category": "주류",
-    "targetStock": 6,
+    "targetStock": 9,
     "minOrderQty": 24,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 15. 오후 11:17",
@@ -18041,7 +18041,7 @@
     "targetStock": 1,
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "12. 17. 오후 08:40",
+    "updatedAt": "10. 22. 오후 09:54",
     "lastOrderDate": "12. 17. 오후 08:28",
     "vendor": "younme"
   },
@@ -18884,5 +18884,18 @@
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 14. 오후 11:45"
+  },
+  {
+    "barcode": "8809102938882",
+    "name": "문구]네임펜(흑)",
+    "price": 1200,
+    "cost": 780,
+    "category": "상온",
+    "vendor": "younme",
+    "targetStock": 1,
+    "minOrderQty": 1,
+    "isNewProduct": true,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 17. 오후 09:01"
   }
 ]
