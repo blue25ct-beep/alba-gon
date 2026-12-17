@@ -62,6 +62,17 @@ async function getWorkingPage(ctx) {
   return ctx.newPage();
 }
 
+async function closeCoupangContext() {
+  if (!sharedContext) return;
+  const ctxToClose = sharedContext;
+  sharedContext = null;
+  try {
+    await ctxToClose.close();
+  } catch {
+    // 이미 닫힌 경우 무시
+  }
+}
+
 async function detectGateOrBlock(page) {
   const url = page.url();
   const title = await page.title().catch(() => '');
@@ -431,106 +442,121 @@ async function scrapeSearchCandidates(page, searchUrl) {
 /**
  * 쿠팡 장바구니 담기 (결제/바로구매 버튼은 절대 클릭하지 않음)
  */
-async function addCoupangToCart({ productUrl, packQty = 1 }) {
+async function addCoupangToCart({ productUrl, packQty = 1, closeAfter = true }) {
   const safeQty = Math.max(1, Math.round(Number(packQty) || 1));
   const ctx = await getCoupangContext();
   const page = await getWorkingPage(ctx);
   await page.bringToFront().catch(() => {});
 
-  await page.goto(productUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
-  await page
-    .waitForSelector('button:has-text("장바구니"), .prod-cart-btn, [class*="cart"]', {
-      timeout: 8000,
-    })
-    .catch(() => {});
-  await page.waitForTimeout(1200);
+  let keepOpen = false;
+  try {
+    // 이미 해당 상품 페이지가 열려 있으면 불필요한 재이동 생략
+    const currentClean = page.url().split('&sourceType=')[0];
+    const targetClean = String(productUrl || '').split('&sourceType=')[0];
+    if (!currentClean || currentClean !== targetClean) {
+      await page.goto(productUrl, { waitUntil: 'domcontentloaded', timeout: 25000 });
+    }
+    await page
+      .waitForSelector('button:has-text("장바구니"), .prod-cart-btn, [class*="cart"]', {
+        timeout: 8000,
+      })
+      .catch(() => {});
+    await page.waitForTimeout(1000);
 
-  const gate = await detectGateOrBlock(page);
-  if (gate.blocked) {
-    return { ok: false, status: gate.status, message: gate.message, productUrl };
-  }
+    const gate = await detectGateOrBlock(page);
+    if (gate.blocked) {
+      keepOpen = true;
+      return { ok: false, status: gate.status, message: gate.message, productUrl };
+    }
 
-  const detailShippingText = await page
-    .evaluate(() => {
-      const el =
-        document.querySelector('.prod-shipping-fee-message') ||
-        document.querySelector('.prod-shipping-fee-markup') ||
-        document.querySelector('[class*="shipping-fee"]');
-      return el ? el.textContent.trim() : '';
-    })
-    .catch(() => '');
+    const detailShippingText = await page
+      .evaluate(() => {
+        const el =
+          document.querySelector('.prod-shipping-fee-message') ||
+          document.querySelector('.prod-shipping-fee-markup') ||
+          document.querySelector('[class*="shipping-fee"]');
+        return el ? el.textContent.trim() : '';
+      })
+      .catch(() => '');
 
-  // 수량 입력 (1개 초과일 때)
-  if (safeQty > 1) {
-    const qtyInput = page
-      .locator('input.prod-quantity__input, input[title*="수량"], input[aria-label*="수량"]')
-      .first();
-    if ((await qtyInput.count()) > 0) {
-      await qtyInput.click();
-      await qtyInput.fill(String(safeQty));
-      await qtyInput.press('Enter').catch(() => {});
-      await page.waitForTimeout(400);
-    } else {
-      const plusBtn = page
-        .locator('button.prod-quantity__plus, button[aria-label*="수량 증가"], button[aria-label*="더하기"]')
+    // 수량 입력 (1개 초과일 때)
+    if (safeQty > 1) {
+      const qtyInput = page
+        .locator('input.prod-quantity__input, input[title*="수량"], input[aria-label*="수량"]')
         .first();
-      if ((await plusBtn.count()) > 0) {
-        for (let i = 1; i < safeQty; i++) {
-          await plusBtn.click();
-          await page.waitForTimeout(200);
+      if ((await qtyInput.count()) > 0) {
+        await qtyInput.click();
+        await qtyInput.fill(String(safeQty));
+        await qtyInput.press('Enter').catch(() => {});
+        await page.waitForTimeout(400);
+      } else {
+        const plusBtn = page
+          .locator('button.prod-quantity__plus, button[aria-label*="수량 증가"], button[aria-label*="더하기"]')
+          .first();
+        if ((await plusBtn.count()) > 0) {
+          for (let i = 1; i < safeQty; i++) {
+            await plusBtn.click();
+            await page.waitForTimeout(200);
+          }
         }
       }
     }
-  }
 
-  // 장바구니 담기 버튼 클릭 (바로구매 버튼 절대 클릭 금지)
-  const cartBtn = page
-    .locator(
-      'button.prod-cart-btn, button:has-text("장바구니 담기"), a:has-text("장바구니 담기"), [class*="prod-cart"] button'
-    )
-    .first();
+    // 장바구니 담기 버튼 클릭 (바로구매 버튼 절대 클릭 금지)
+    const cartBtn = page
+      .locator(
+        'button.prod-cart-btn, button:has-text("장바구니 담기"), a:has-text("장바구니 담기"), [class*="prod-cart"] button'
+      )
+      .first();
 
-  if ((await cartBtn.count()) === 0) {
+    if ((await cartBtn.count()) === 0) {
+      return {
+        ok: false,
+        status: 'CART_BUTTON_NOT_FOUND',
+        message: '쿠팡 상품 페이지에서 "장바구니 담기" 버튼을 찾지 못했습니다. (품절 또는 옵션 선택 필요)',
+        productUrl,
+      };
+    }
+
+    await cartBtn.scrollIntoViewIfNeeded().catch(() => {});
+    await cartBtn.click();
+    await page.waitForTimeout(1800);
+
+    const postGate = await detectGateOrBlock(page);
+    if (postGate.blocked) {
+      keepOpen = true;
+      return { ok: false, status: postGate.status, message: postGate.message, productUrl };
+    }
+
+    // 장바구니 담기 성공 안내(토스트/레이어) 감지 확인
+    const confirmInfo = await page
+      .evaluate(() => {
+        const text = document.body ? document.body.innerText : '';
+        const confirmed = /장바구니에\s*상품이\s*담겼습니다|장바구니\s*바로가기|장바구니에\s*담았습니다/.test(
+          text
+        );
+        return { confirmed };
+      })
+      .catch(() => ({ confirmed: false }));
+
+    const finalUrl = page.url();
     return {
-      ok: false,
-      status: 'CART_BUTTON_NOT_FOUND',
-      message: '쿠팡 상품 페이지에서 "장바구니 담기" 버튼을 찾지 못했습니다. (품절 또는 옵션 선택 필요)',
-      productUrl,
+      ok: true,
+      status: 'ADDED_TO_CART',
+      confirmedPopup: confirmInfo.confirmed,
+      productUrl: finalUrl,
+      packQty: safeQty,
+      cartUrl: 'https://cart.coupang.com/cartView.pang',
+      detailShippingText,
+      message: confirmInfo.confirmed
+        ? `쿠팡 장바구니에 ${safeQty}세트 담기 확인 완료! (최종 결제는 쿠팡 장바구니에서 직접 진행해 주세요)`
+        : `쿠팡 장바구니 담기 버튼을 클릭했습니다(${safeQty}세트). 쿠팡 장바구니에서 수량을 확인해 주세요.`,
     };
+  } finally {
+    if (closeAfter && !keepOpen) {
+      await closeCoupangContext();
+    }
   }
-
-  await cartBtn.scrollIntoViewIfNeeded().catch(() => {});
-  await cartBtn.click();
-  await page.waitForTimeout(2000);
-
-  const postGate = await detectGateOrBlock(page);
-  if (postGate.blocked) {
-    return { ok: false, status: postGate.status, message: postGate.message, productUrl };
-  }
-
-  // 장바구니 담기 성공 안내(토스트/레이어) 감지 확인
-  const confirmInfo = await page
-    .evaluate(() => {
-      const text = document.body ? document.body.innerText : '';
-      const confirmed = /장바구니에\s*상품이\s*담겼습니다|장바구니\s*바로가기|장바구니에\s*담았습니다/.test(
-        text
-      );
-      return { confirmed };
-    })
-    .catch(() => ({ confirmed: false }));
-
-  return {
-    ok: true,
-    status: 'ADDED_TO_CART',
-    confirmedPopup: confirmInfo.confirmed,
-    productUrl: page.url(),
-    packQty: safeQty,
-    cartUrl: 'https://cart.coupang.com/cartView.pang',
-    detailShippingText,
-    message: confirmInfo.confirmed
-      ? `쿠팡 장바구니에 ${safeQty}세트 담기 확인 완료! (최종 결제는 쿠팡 장바구니에서 직접 진행해 주세요)`
-      : `쿠팡 장바구니 담기 버튼을 클릭했습니다(${safeQty}세트). 열린 쿠팡 창에서 장바구니 수량을 한 번 확인해 주세요.`,
-  };
 }
 
 /**
@@ -553,153 +579,184 @@ async function checkAndCartCoupang({
   const page = await getWorkingPage(ctx);
   await page.bringToFront().catch(() => {});
 
-  const collected = [];
+  let keepOpen = false;
+  try {
+    const collected = [];
 
-  if (savedCoupangUrl && /coupang\.com\/vp\/products\//i.test(savedCoupangUrl)) {
-    try {
-      const direct = await extractDirectProductCandidate(page, savedCoupangUrl);
-      if (direct.gate?.blocked) {
-        return {
-          ok: false,
-          status: direct.gate.status,
-          message: direct.gate.message,
-          searchUrl,
-          barcode,
-          productName,
-        };
-      }
-      if (direct.candidate) collected.push(direct.candidate);
-    } catch (e) {
-      console.warn('[쿠팡 봇] 저장 링크 조회 스킵:', e.message);
-    }
-  }
-
-  const searchRes = await scrapeSearchCandidates(page, searchUrl);
-  if (searchRes.gate?.blocked) {
-    return {
-      ok: false,
-      status: searchRes.gate.status,
-      message: searchRes.gate.message,
-      searchUrl,
-      barcode,
-      productName,
-    };
-  }
-
-  const seenUrls = new Set(collected.map((c) => c.url.split('?')[0]));
-  for (const c of searchRes.candidates || []) {
-    const base = c.url.split('?')[0];
-    if (!seenUrls.has(base)) {
-      seenUrls.add(base);
-      collected.push(c);
-    }
-  }
-
-  const ranked = rankAndDecideCandidates(collected, {
-    productName,
-    orderQty,
-    targetCost,
-    tolerancePct,
-    fallbackPackSize: minOrderQty || 1,
-    maxTop: 5,
-  });
-
-  if (ranked.decision === 'NOT_FOUND') {
-    return {
-      ok: false,
-      status: 'NOT_FOUND',
-      message: `"${query}"와 일치하는 쿠팡 상품을 찾지 못했습니다. (감지된 링크: ${
-        searchRes.debug?.anchorCount ?? 0
-      }개) 직접 링크에서 확인해 주세요.`,
-      searchUrl,
-      barcode,
-      productName,
-      targetCost: ranked.targetCost,
-      maxAllowedCost: ranked.maxAllowedCost,
-      candidates: [],
-      debug: searchRes.debug,
-    };
-  }
-
-  if (ranked.decision === 'AUTO_READY' && autoAddIfWithinBudget) {
-    let best = ranked.best;
-
-    // 상세페이지에서 실제 가격·배송비를 최종 검증 (검색 카드에 배송비가 생략된 일반 판매자 대응)
-    try {
-      const verified = await extractDirectProductCandidate(page, best.url, {
-        fallbackShippingFee: best.shippingFee || 0,
-      });
-      if (verified.gate?.blocked) {
-        return {
-          ok: false,
-          status: verified.gate.status,
-          message: verified.gate.message,
-          searchUrl,
-          barcode,
-          productName,
-        };
-      }
-      if (verified.candidate) {
-        const rechecked = rankAndDecideCandidates([verified.candidate], {
-          productName,
-          orderQty,
-          targetCost,
-          tolerancePct,
-          fallbackPackSize: best.packSize || minOrderQty || 1,
-          maxTop: 1,
-        });
-        if (rechecked.best) {
-          best = rechecked.best;
-          ranked.candidates[0] = best;
-          if (!best.withinBudget) {
-            return {
-              ok: true,
-              status: 'APPROVAL_REQUIRED',
-              reason: 'PRICE_EXCEEDED',
-              message: `상세페이지 배송비(${best.shippingFee.toLocaleString()}원)를 반영한 실입고가(${best.effectiveUnitCost.toLocaleString()}원/개)가 우리 입고가(${ranked.targetCost.toLocaleString()}원, +3% 한도 ${ranked.maxAllowedCost.toLocaleString()}원)를 초과합니다. 결재 후 입고가를 수정할까요?`,
-              searchUrl,
-              barcode,
-              productName,
-              targetCost: ranked.targetCost,
-              tolerancePct: ranked.tolerancePct,
-              maxAllowedCost: ranked.maxAllowedCost,
-              best,
-              candidates: ranked.candidates,
-            };
-          }
+    if (savedCoupangUrl && /coupang\.com\/vp\/products\//i.test(savedCoupangUrl)) {
+      try {
+        const direct = await extractDirectProductCandidate(page, savedCoupangUrl);
+        if (direct.gate?.blocked) {
+          keepOpen = true;
+          return {
+            ok: false,
+            status: direct.gate.status,
+            message: direct.gate.message,
+            searchUrl,
+            barcode,
+            productName,
+          };
         }
+        if (direct.candidate) collected.push(direct.candidate);
+      } catch (e) {
+        console.warn('[쿠팡 봇] 저장 링크 조회 스킵:', e.message);
       }
-    } catch (e) {
-      console.warn('[쿠팡 봇] 상세페이지 가격 재검증 스킵:', e.message);
     }
 
-    const cartRes = await addCoupangToCart({
-      productUrl: best.url,
-      packQty: best.packQty,
-    });
-
-    if (!cartRes.ok) {
+    const searchRes = await scrapeSearchCandidates(page, searchUrl);
+    if (searchRes.gate?.blocked) {
+      keepOpen = true;
       return {
         ok: false,
-        status: cartRes.status,
-        message: cartRes.message,
+        status: searchRes.gate.status,
+        message: searchRes.gate.message,
         searchUrl,
         barcode,
         productName,
-        best,
-        candidates: ranked.candidates,
-        targetCost: ranked.targetCost,
-        maxAllowedCost: ranked.maxAllowedCost,
       };
     }
 
+    const seenUrls = new Set(collected.map((c) => c.url.split('?')[0]));
+    for (const c of searchRes.candidates || []) {
+      const base = c.url.split('?')[0];
+      if (!seenUrls.has(base)) {
+        seenUrls.add(base);
+        collected.push(c);
+      }
+    }
+
+    const ranked = rankAndDecideCandidates(collected, {
+      productName,
+      orderQty,
+      targetCost,
+      tolerancePct,
+      fallbackPackSize: minOrderQty || 1,
+      maxTop: 5,
+    });
+
+    if (ranked.decision === 'NOT_FOUND') {
+      return {
+        ok: false,
+        status: 'NOT_FOUND',
+        message: `"${query}"와 일치하는 쿠팡 상품을 찾지 못했습니다. (감지된 링크: ${
+          searchRes.debug?.anchorCount ?? 0
+        }개) 직접 링크에서 확인해 주세요.`,
+        searchUrl,
+        barcode,
+        productName,
+        targetCost: ranked.targetCost,
+        maxAllowedCost: ranked.maxAllowedCost,
+        candidates: [],
+        debug: searchRes.debug,
+      };
+    }
+
+    if (ranked.decision === 'AUTO_READY' && autoAddIfWithinBudget) {
+      let best = ranked.best;
+
+      // 상세페이지에서 실제 가격·배송비를 최종 검증 (검색 카드에 배송비가 생략된 일반 판매자 대응)
+      try {
+        const verified = await extractDirectProductCandidate(page, best.url, {
+          fallbackShippingFee: best.shippingFee || 0,
+        });
+        if (verified.gate?.blocked) {
+          keepOpen = true;
+          return {
+            ok: false,
+            status: verified.gate.status,
+            message: verified.gate.message,
+            searchUrl,
+            barcode,
+            productName,
+          };
+        }
+        if (verified.candidate) {
+          const rechecked = rankAndDecideCandidates([verified.candidate], {
+            productName,
+            orderQty,
+            targetCost,
+            tolerancePct,
+            fallbackPackSize: best.packSize || minOrderQty || 1,
+            maxTop: 1,
+          });
+          if (rechecked.best) {
+            best = rechecked.best;
+            ranked.candidates[0] = best;
+            if (!best.withinBudget) {
+              return {
+                ok: true,
+                status: 'APPROVAL_REQUIRED',
+                reason: 'PRICE_EXCEEDED',
+                message: `상세페이지 배송비(${best.shippingFee.toLocaleString()}원)를 반영한 실입고가(${best.effectiveUnitCost.toLocaleString()}원/개)가 우리 입고가(${ranked.targetCost.toLocaleString()}원, +3% 한도 ${ranked.maxAllowedCost.toLocaleString()}원)를 초과합니다. 결재 후 입고가를 수정할까요?`,
+                searchUrl,
+                barcode,
+                productName,
+                targetCost: ranked.targetCost,
+                tolerancePct: ranked.tolerancePct,
+                maxAllowedCost: ranked.maxAllowedCost,
+                best,
+                candidates: ranked.candidates,
+              };
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('[쿠팡 봇] 상세페이지 가격 재검증 스킵:', e.message);
+      }
+
+      const cartRes = await addCoupangToCart({
+        productUrl: best.url,
+        packQty: best.packQty,
+        closeAfter: true,
+      });
+
+      if (!cartRes.ok) {
+        if (cartRes.status === 'LOGIN_REQUIRED' || cartRes.status === 'BLOCKED') {
+          keepOpen = true;
+        }
+        return {
+          ok: false,
+          status: cartRes.status,
+          message: cartRes.message,
+          searchUrl,
+          barcode,
+          productName,
+          best,
+          candidates: ranked.candidates,
+          targetCost: ranked.targetCost,
+          maxAllowedCost: ranked.maxAllowedCost,
+        };
+      }
+
+      return {
+        ok: true,
+        status: 'AUTO_ADDED',
+        reason: ranked.reason,
+        message: `우리 입고가(${ranked.targetCost.toLocaleString()}원) 기준 통과! 실입고가 ${best.effectiveUnitCost.toLocaleString()}원/개(배송비 ${best.shippingFee.toLocaleString()}원 포함)로 ${best.packQty}세트 장바구니에 담았습니다.`,
+        searchUrl,
+        cartUrl: cartRes.cartUrl,
+        barcode,
+        productName,
+        targetCost: ranked.targetCost,
+        tolerancePct: ranked.tolerancePct,
+        maxAllowedCost: ranked.maxAllowedCost,
+        best,
+        candidates: ranked.candidates,
+      };
+    }
+
+    const best = ranked.best;
+    const reasonMsg =
+      ranked.reason === 'UNREGISTERED_COST'
+        ? `현재 입고가가 미등록/오류(${ranked.targetCost}원) 상태입니다. 쿠팡 최저 실입고가(${best.effectiveUnitCost.toLocaleString()}원/개)로 입고가를 등록하고 담으시겠습니까?`
+        : `쿠팡 최저 실입고가(${best.effectiveUnitCost.toLocaleString()}원/개, 배송비 포함)가 우리 입고가(${ranked.targetCost.toLocaleString()}원, +3% 한도 ${ranked.maxAllowedCost.toLocaleString()}원)보다 올랐습니다. 결재 후 입고가를 수정할까요?`;
+
     return {
       ok: true,
-      status: 'AUTO_ADDED',
+      status: 'APPROVAL_REQUIRED',
       reason: ranked.reason,
-      message: `우리 입고가(${ranked.targetCost.toLocaleString()}원) 기준 통과! 실입고가 ${best.effectiveUnitCost.toLocaleString()}원/개(배송비 ${best.shippingFee.toLocaleString()}원 포함)로 ${best.packQty}세트 장바구니에 담았습니다.`,
+      message: reasonMsg,
       searchUrl,
-      cartUrl: cartRes.cartUrl,
       barcode,
       productName,
       targetCost: ranked.targetCost,
@@ -708,28 +765,11 @@ async function checkAndCartCoupang({
       best,
       candidates: ranked.candidates,
     };
+  } finally {
+    if (!keepOpen) {
+      await closeCoupangContext();
+    }
   }
-
-  const best = ranked.best;
-  const reasonMsg =
-    ranked.reason === 'UNREGISTERED_COST'
-      ? `현재 입고가가 미등록/오류(${ranked.targetCost}원) 상태입니다. 쿠팡 최저 실입고가(${best.effectiveUnitCost.toLocaleString()}원/개)로 입고가를 등록하고 담으시겠습니까?`
-      : `쿠팡 최저 실입고가(${best.effectiveUnitCost.toLocaleString()}원/개, 배송비 포함)가 우리 입고가(${ranked.targetCost.toLocaleString()}원, +3% 한도 ${ranked.maxAllowedCost.toLocaleString()}원)보다 올랐습니다. 결재 후 입고가를 수정할까요?`;
-
-  return {
-    ok: true,
-    status: 'APPROVAL_REQUIRED',
-    reason: ranked.reason,
-    message: reasonMsg,
-    searchUrl,
-    barcode,
-    productName,
-    targetCost: ranked.targetCost,
-    tolerancePct: ranked.tolerancePct,
-    maxAllowedCost: ranked.maxAllowedCost,
-    best,
-    candidates: ranked.candidates,
-  };
 }
 
 async function openCoupangLoginSession() {
