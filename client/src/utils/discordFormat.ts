@@ -150,3 +150,50 @@ export function buildCoupangNotice(
   ];
   return lines.join('\n');
 }
+
+function dataUrlToBlob(dataUrl: string): Blob | null {
+  try {
+    const parts = dataUrl.split(',');
+    if (parts.length < 2) return null;
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const bstr = atob(parts[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    return new Blob([u8arr], { type: mime });
+  } catch {
+    return null;
+  }
+}
+
+export async function sendDiscordWithImages(
+  webhookUrl: string | undefined,
+  message: string,
+  imageDataUrls: string[],
+  filePrefix = 'warehouse'
+): Promise<boolean> {
+  const url = String(webhookUrl || '').trim();
+  if (!url) return false;
+  if (!imageDataUrls || imageDataUrls.length === 0) {
+    sendDiscordChunked(url, message);
+    return true;
+  }
+  try {
+    const form = new FormData();
+    form.append('payload_json', JSON.stringify({ content: message.slice(0, 1950) }));
+    imageDataUrls.slice(0, 6).forEach((dataUrl, idx) => {
+      const blob = dataUrlToBlob(dataUrl);
+      if (blob) {
+        form.append(`files[${idx}]`, blob, `${filePrefix}_${idx + 1}.jpg`);
+      }
+    });
+    const res = await fetch(url, { method: 'POST', body: form });
+    return res.ok;
+  } catch (err) {
+    console.error('Discord multipart webhook error', err);
+    return false;
+  }
+}

@@ -2,6 +2,12 @@ import mqtt, { MqttClient } from 'mqtt';
 import { AuditItem, OrderHistoryEntry } from '../types';
 import { storageService } from './storage';
 import { MonThuCheckState, writeLocalMonThuState } from '../data/monThuCheckConfig';
+import {
+  StoreOpsState,
+  mergeStoreOpsStates,
+  readStoreOpsState,
+  writeStoreOpsState,
+} from './storeOpsStorage';
 
 export interface AuditsSyncMessage {
   type: 'AUDITS_UPDATE' | 'AUDITS_CLEAR' | 'PRODUCTS_UPDATE' | 'PING' | 'PONG' | 'BACKUP_DATA' | 'REQUEST_RESTORE' | 'RESTORE_DATA';
@@ -25,6 +31,7 @@ type VoidListener = () => void;
 type AuthListener = (workers: any[]) => void;
 type HistoryListener = (history: OrderHistoryEntry[]) => void;
 type MonThuListener = (state: MonThuCheckState) => void;
+type StoreOpsListener = (state: StoreOpsState) => void;
 
 class CloudSyncService {
   private client: MqttClient | null = null;
@@ -37,12 +44,14 @@ class CloudSyncService {
   private productsUpdateListeners: Set<VoidListener> = new Set();
   private historyListeners: Set<HistoryListener> = new Set();
   private monThuListeners: Set<MonThuListener> = new Set();
+  private storeOpsListeners: Set<StoreOpsListener> = new Set();
   private connectionStatus: SyncStatus = 'DISCONNECTED';
   private lastSyncTime: string = '';
   private pingResolvers: Set<(val: boolean) => void> = new Set();
   private pendingAuditsPayload: AuditsSyncMessage | null = null;
   private pendingAuthList: any[] | null = null;
   private pendingMonThuState: MonThuCheckState | null = null;
+  private pendingStoreOpsState: StoreOpsState | null = null;
   private currentRole: 'WORKER' | 'ADMIN' = 'WORKER';
 
   constructor() {
@@ -135,6 +144,11 @@ class CloudSyncService {
     return () => this.monThuListeners.delete(listener);
   }
 
+  public onStoreOpsUpdate(listener: StoreOpsListener): () => void {
+    this.storeOpsListeners.add(listener);
+    return () => this.storeOpsListeners.delete(listener);
+  }
+
   public onStatusChange(listener: StatusListener): () => void {
     this.statusListeners.add(listener);
     listener(this.connectionStatus, this.lastSyncTime);
@@ -192,6 +206,7 @@ class CloudSyncService {
         this.client?.subscribe(`albagom-v2/stores/store_${this.currentStoreId}/products_sync`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/history`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/mon_thu_check`, { qos: 1 });
+        this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/store_ops`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/worker_config`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/auth`, { qos: 1 }, (err) => {
           if (err) {
@@ -239,6 +254,15 @@ class CloudSyncService {
             if (!err) {
               console.log('[CloudSync] 대기 중이던 월·목 정기체크 데이터 자동 전송 완료!');
               this.pendingMonThuState = null;
+            }
+          });
+        }
+
+        if (this.pendingStoreOpsState) {
+          const opsTopic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops`;
+          this.client?.publish(opsTopic, JSON.stringify(this.pendingStoreOpsState), { qos: 1, retain: true }, (err) => {
+            if (!err) {
+              this.pendingStoreOpsState = null;
             }
           });
         }
@@ -326,6 +350,21 @@ class CloudSyncService {
             }
           } catch (e) {
             console.error('MonThuCheck parse error:', e);
+          }
+          return;
+        }
+
+        const storeOpsTopic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops`;
+        if (topic === storeOpsTopic) {
+          try {
+            const parsed = JSON.parse(payload.toString()) as StoreOpsState;
+            if (parsed && typeof parsed === 'object') {
+              const merged = mergeStoreOpsStates(readStoreOpsState(), parsed);
+              writeStoreOpsState(merged);
+              this.storeOpsListeners.forEach((l) => l(merged));
+            }
+          } catch (e) {
+            console.error('StoreOps parse error:', e);
           }
           return;
         }
@@ -779,6 +818,21 @@ class CloudSyncService {
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/mon_thu_check`;
     this.client.publish(topic, JSON.stringify(state), { qos: 1, retain: true }, (err) => {
       if (!err) this.pendingMonThuState = null;
+    });
+  }
+
+  public broadcastStoreOps(state: StoreOpsState) {
+    const stamped: StoreOpsState = { ...state, updatedAt: Date.now() };
+    writeStoreOpsState(stamped);
+    this.storeOpsListeners.forEach((l) => l(stamped));
+    this.pendingStoreOpsState = stamped;
+    if (!this.client || !this.client.connected) {
+      this.reconnect();
+      return;
+    }
+    const topic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops`;
+    this.client.publish(topic, JSON.stringify(stamped), { qos: 1, retain: true }, (err) => {
+      if (!err) this.pendingStoreOpsState = null;
     });
   }
 

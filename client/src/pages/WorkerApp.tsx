@@ -20,7 +20,13 @@ import { LiquorChecklistPanel, clearLiquorDraftStorage, DEFAULT_LIQUOR_CHECKLIST
 import { AuditItem, Product } from '../types';
 import { storageService, ORDER_SUBSTITUTE_RULES } from '../services/storage';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
-import { Trash2, Camera, RefreshCw, Check, Lock, Send, Clock, X, Search, ClipboardCheck } from 'lucide-react';
+import { Trash2, Camera, RefreshCw, Check, Lock, Send, Clock, X, Search, ClipboardCheck, Thermometer, Package, BookOpen, Sun, Moon } from 'lucide-react';
+import { ShiftAttendancePanel } from '../components/ShiftAttendancePanel';
+import { TemperatureCheckPanel } from '../components/TemperatureCheckPanel';
+import { WarehouseMonitorPanel } from '../components/WarehouseMonitorPanel';
+import { ManualModal } from '../components/ManualModal';
+import { StoreOpsState, readStoreOpsState } from '../services/storeOpsStorage';
+import { getKstDateKey } from '../utils/discordFormat';
 import { soundManager } from '../services/sound';
 import {
   formatSearchableProductName,
@@ -86,6 +92,19 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
   const [ambientSubMode, setAmbientSubMode] = useState<'SCAN' | 'SEARCH' | 'MON_THU'>('SCAN');
   const [ambientPreviewImg, setAmbientPreviewImg] = useState<{ url: string; name: string } | null>(null);
   const [monThuState, setMonThuState] = useState<MonThuCheckState | null>(() => readLocalMonThuState());
+  const [opsView, setOpsView] = useState<null | 'SHIFT' | 'TEMP' | 'WAREHOUSE'>(null);
+  const [showManualModal, setShowManualModal] = useState<boolean>(false);
+  const [storeOps, setStoreOps] = useState<StoreOpsState>(() => readStoreOpsState());
+
+  const handleUpdateStoreOps = (next: StoreOpsState) => {
+    setStoreOps(next);
+    cloudSyncService.broadcastStoreOps(next);
+  };
+
+  const showQuickToast = (text: string, sub?: string) => {
+    setToastMessage({ text, sub });
+    setTimeout(() => setToastMessage(null), 4000);
+  };
 
   useEffect(() => {
     const refreshNow = () => setNowMs(Date.now());
@@ -265,6 +284,10 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       setMonThuState(st);
     });
 
+    const unsubStoreOps = cloudSyncService.onStoreOpsUpdate((st) => {
+      setStoreOps(st);
+    });
+
     return () => {
       document.removeEventListener('visibilitychange', handleWakeup);
       window.removeEventListener('pageshow', handleWakeup);
@@ -274,6 +297,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       if(typeof unsubAuth !== "undefined") unsubAuth();
       unsubProducts();
       unsubMonThu();
+      unsubStoreOps();
       cloudSyncService.disconnect();
     };
   }, []);
@@ -951,11 +975,85 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
     );
   }
 
-  if (selectedCategory === null) {
+  if (selectedCategory === null && opsView !== null) {
+    const opsTitle =
+      opsView === 'SHIFT'
+        ? '⏰ 출퇴근 기록'
+        : opsView === 'TEMP'
+        ? '🌡️ 설비 온도 체크'
+        : '📦 창고 모니터링';
     return (
-      <div className="max-w-md mx-auto px-5 py-12 space-y-8 flex flex-col min-h-[80vh] justify-center items-center">
-        <h2 className="text-2xl font-bold text-ink mb-4">어떤 작업을 시작할까요?</h2>
-        <div className="flex flex-col gap-4 w-full">
+      <div className="max-w-md mx-auto px-5 py-6 space-y-5 pb-24 relative">
+        {toastMessage && (
+          <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-ink/95 text-white px-5 py-3 rounded-2xl shadow-2xl flex flex-col items-center gap-0.5 border border-white/10 animate-rise pointer-events-none max-w-[90vw] text-center">
+            <span className="font-bold text-sm text-emerald-400">{toastMessage.text}</span>
+            {toastMessage.sub && <span className="text-xs text-white/90">{toastMessage.sub}</span>}
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setOpsView(null)}
+            className="text-sm font-medium text-ink-soft hover:text-ink flex items-center gap-1 bg-surface py-2 px-4 rounded-full border border-line shrink-0"
+          >
+            ← 홈으로
+          </button>
+          <span className="text-sm font-extrabold text-ink truncate">{opsTitle}</span>
+        </div>
+
+        {opsView === 'SHIFT' && (
+          <ShiftAttendancePanel
+            workerName={workerName}
+            storeOps={storeOps}
+            onUpdateStoreOps={handleUpdateStoreOps}
+            onSendDiscord={sendDiscordNotification}
+            onOpenTempCheck={() => setOpsView('TEMP')}
+            onToast={showQuickToast}
+          />
+        )}
+
+        {opsView === 'TEMP' && (
+          <TemperatureCheckPanel
+            workerName={workerName}
+            storeOps={storeOps}
+            onUpdateStoreOps={handleUpdateStoreOps}
+            onSendDiscord={sendDiscordNotification}
+            onToast={showQuickToast}
+          />
+        )}
+
+        {opsView === 'WAREHOUSE' && (
+          <WarehouseMonitorPanel
+            workerName={workerName}
+            products={products}
+            storeOps={storeOps}
+            onUpdateStoreOps={handleUpdateStoreOps}
+            onSendDiscord={sendDiscordNotification}
+            onToast={showQuickToast}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (selectedCategory === null) {
+    const todayKey = getKstDateKey();
+    const myActiveShift = storeOps.attendance.find((r) => r.workerName === workerName && !r.clockOutAt);
+    const isTodayTempDone = storeOps.tempLogs.some((t) => t.dateKey === todayKey);
+    const activeWarehouseAlertsCount = storeOps.warehouseAlerts.filter((a) => !a.resolvedAt).length;
+
+    return (
+      <div className="max-w-md mx-auto px-5 py-8 space-y-6 flex flex-col min-h-[80vh] justify-center">
+        <div className="text-center space-y-1">
+          <p className="text-xs font-bold text-ink-faint">{workerName} 님, 오늘도 화이팅!</p>
+          <h2 className="text-2xl font-bold text-ink">어떤 작업을 시작할까요?</h2>
+        </div>
+
+        {/* 섹션 1: 발주 체크 */}
+        <div className="space-y-2.5 w-full">
+          <p className="text-xs font-extrabold text-ink-faint px-1">📦 발주 체크</p>
+          <div className="flex flex-col gap-3 w-full">
           <button
             onClick={() => onCategoryChange?.('YOUNME')}
             className="w-full h-24 rounded-3xl bg-sage-50 hover:bg-sage-100 border border-sage-200 text-sage-deep font-bold text-xl transition-colors shadow-sm flex flex-col items-center justify-center gap-2"
@@ -1005,7 +1103,96 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
             <span>🍺 주류</span>
             <span className="text-sm font-medium text-blue-600 opacity-80">(생필체인 발주)</span>
           </button>
+          </div>
         </div>
+
+        {/* 섹션 2: 매장 관리 (출퇴근·오픈마감 / 설비 온도체크 / 창고 모니터링 / 교육 매뉴얼) */}
+        <div className="space-y-2.5 w-full pt-2 border-t border-line/80">
+          <p className="text-xs font-extrabold text-ink-faint px-1">📋 매장 관리</p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => setOpsView('SHIFT')}
+              className={`col-span-2 p-4 rounded-3xl border text-left transition-all shadow-sm flex items-center justify-between gap-3 ${
+                myActiveShift
+                  ? 'bg-indigo-50 hover:bg-indigo-100/80 border-indigo-200 text-indigo-950'
+                  : 'bg-amber-50 hover:bg-amber-100/80 border-amber-200 text-amber-950'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
+                    myActiveShift ? 'bg-indigo-600 text-white' : 'bg-amber-500 text-white'
+                  }`}
+                >
+                  {myActiveShift ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-extrabold">
+                    {myActiveShift ? '퇴근 기록하기' : '출근 기록하기'}
+                  </p>
+                  <p className="text-[11px] opacity-80 truncate">
+                    {myActiveShift ? '현재 근무 중 · 원터치 퇴근 기록' : '원터치 출근 시각 자동 기록'}
+                  </p>
+                </div>
+              </div>
+              <span
+                className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${
+                  myActiveShift ? 'bg-indigo-600 text-white' : 'bg-amber-500 text-white'
+                }`}
+              >
+                {myActiveShift ? '근무 중' : '출근 전'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOpsView('TEMP')}
+              className="p-4 rounded-3xl bg-surface hover:bg-cyan-50/60 border border-line text-left transition-all shadow-sm space-y-1.5"
+            >
+              <div className="flex items-center justify-between">
+                <Thermometer className="w-5 h-5 text-cyan-600" />
+                <span
+                  className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+                    isTodayTempDone ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                  }`}
+                >
+                  {isTodayTempDone ? '오늘 완료' : '미체크'}
+                </span>
+              </div>
+              <p className="text-sm font-extrabold text-ink">설비 온도 체크</p>
+              <p className="text-[11px] text-ink-faint leading-snug">냉장·냉동 5개 설비</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOpsView('WAREHOUSE')}
+              className="p-4 rounded-3xl bg-surface hover:bg-sage-50/60 border border-line text-left transition-all shadow-sm space-y-1.5"
+            >
+              <div className="flex items-center justify-between">
+                <Package className="w-5 h-5 text-sage-deep" />
+                {activeWarehouseAlertsCount > 0 && (
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                    주의 {activeWarehouseAlertsCount}
+                  </span>
+                )}
+              </div>
+              <p className="text-sm font-extrabold text-ink">창고 모니터링</p>
+              <p className="text-[11px] text-ink-faint leading-snug">ㄱ자 사진 · 주의 재고</p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowManualModal(true)}
+              className="col-span-2 py-3 px-4 rounded-2xl bg-canvas hover:bg-sunken border border-line text-xs font-extrabold text-ink-soft flex items-center justify-center gap-2 transition-colors"
+            >
+              <BookOpen className="w-4 h-4 text-sage-deep" />
+              <span>📖 근무자 1페이지 핵심 매뉴얼 보기</span>
+            </button>
+          </div>
+        </div>
+
+        {showManualModal && <ManualModal onClose={() => setShowManualModal(false)} />}
 
         {/* 저온 체크 시간 제한 안내 + 점장님 PIN 임시 해제 모달 */}
         {showChilledLockModal && (

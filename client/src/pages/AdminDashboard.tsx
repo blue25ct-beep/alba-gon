@@ -30,6 +30,8 @@ import { OrderFailureModal } from '../components/OrderFailureModal';
 import { ProductStockSetupModal } from '../components/ProductStockSetupModal';
 import { RestoreAuditModal } from '../components/RestoreAuditModal';
 import { CoupangApprovalModal } from '../components/CoupangApprovalModal';
+import { AdminStoreOpsPanel } from '../components/AdminStoreOpsPanel';
+import { StoreOpsState, readStoreOpsState } from '../services/storeOpsStorage';
 import {
   TRIANGLE_KIMBAP_BASIC,
   TRIANGLE_KIMBAP_THU_EXTRA,
@@ -62,7 +64,12 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
   const [aliases, setAliases] = useState<BarcodeAlias[]>([]);
   const [failures, setFailures] = useState<OrderFailure[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<'ORDER' | 'HISTORY'>('ORDER');
+  const [activeTab, setActiveTab] = useState<'ORDER' | 'HISTORY' | 'STORE_OPS'>('ORDER');
+  const [storeOps, setStoreOps] = useState<StoreOpsState>(() => readStoreOpsState());
+  const handleUpdateStoreOps = (next: StoreOpsState) => {
+    setStoreOps(next);
+    cloudSyncService.broadcastStoreOps(next);
+  };
   const [sortUnmodifiedFirst, setSortUnmodifiedFirst] = useState(false);
   const [sessionEdited, setSessionEdited] = useState<Set<string>>(new Set());
   type SortColumn = 'none' | 'targetStock' | 'minOrderQty' | 'recommendedQty' | 'finalOrderQty' | 'currentStock';
@@ -544,6 +551,10 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
       setMonThuState(st);
     });
 
+    const unsubStoreOps = cloudSyncService.onStoreOpsUpdate((st) => {
+      setStoreOps(st);
+    });
+
     fetch('http://localhost:3001/api/mon-thu-check')
       .then((res) => res.json())
       .then((data) => {
@@ -586,6 +597,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
       unsubHistory();
       unsubProducts();
       unsubMonThu();
+      unsubStoreOps();
     };
   }, []);
 
@@ -1251,10 +1263,22 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
     <div className="max-w-6xl mx-auto px-5 sm:px-6 py-8 space-y-8 pb-24">
       <div className="text-center text-ink-faint text-xs py-1">최종 업데이트: {__BUILD_TIME__}</div>
 
-      <div className="flex border-b border-line mb-6">
-        <button onClick={() => setActiveTab('ORDER')} className={`px-4 py-2 font-semibold ${activeTab === 'ORDER' ? 'border-b-2 border-sage-600 text-sage-600' : 'text-ink-faint hover:text-ink'}`}>현재 발주 관리</button>
-        <button onClick={() => setActiveTab('HISTORY')} className={`px-4 py-2 font-semibold ${activeTab === 'HISTORY' ? 'border-b-2 border-sage-600 text-sage-600' : 'text-ink-faint hover:text-ink'}`}>발주 내역 및 통계</button>
+      <div className="flex border-b border-line mb-6 overflow-x-auto">
+        <button onClick={() => setActiveTab('ORDER')} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === 'ORDER' ? 'border-b-2 border-sage-600 text-sage-600' : 'text-ink-faint hover:text-ink'}`}>현재 발주 관리</button>
+        <button onClick={() => setActiveTab('HISTORY')} className={`px-4 py-2 font-semibold whitespace-nowrap ${activeTab === 'HISTORY' ? 'border-b-2 border-sage-600 text-sage-600' : 'text-ink-faint hover:text-ink'}`}>발주 내역 및 통계</button>
+        <button onClick={() => setActiveTab('STORE_OPS')} className={`px-4 py-2 font-semibold whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'STORE_OPS' ? 'border-b-2 border-sage-600 text-sage-600' : 'text-ink-faint hover:text-ink'}`}>
+          <span>🏪 매장 관리 (창고·출퇴근·온도)</span>
+          {storeOps.warehouseAlerts.filter((a) => !a.resolvedAt).length > 0 && (
+            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+              {storeOps.warehouseAlerts.filter((a) => !a.resolvedAt).length}
+            </span>
+          )}
+        </button>
       </div>
+
+      {activeTab === 'STORE_OPS' && (
+        <AdminStoreOpsPanel storeOps={storeOps} onUpdateStoreOps={handleUpdateStoreOps} />
+      )}
       
       {activeTab === 'HISTORY' && (
         <section className="space-y-6">
@@ -1541,6 +1565,39 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
 
       {activeTab === 'ORDER' && (
         <>
+          {(() => {
+            const activeWhAlerts = storeOps.warehouseAlerts.filter((a) => !a.resolvedAt);
+            const matched = activeWhAlerts.filter((al) =>
+              allItemsToOrder.some(
+                (it) =>
+                  (al.barcode && it.barcode === al.barcode) ||
+                  it.productName.toLowerCase().includes(al.productName.toLowerCase())
+              )
+            );
+            if (matched.length === 0) return null;
+            return (
+              <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <div className="text-xs space-y-0.5">
+                    <p className="font-extrabold text-amber-950">
+                      ⚠️ 창고 주의 재고와 겹치는 발주 품목이 {matched.length}건 있습니다! (중복 발주 주의)
+                    </p>
+                    <p className="text-amber-800">
+                      {matched.map((m) => m.productName).join(', ')}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('STORE_OPS')}
+                  className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0"
+                >
+                  창고 현황판 보기
+                </button>
+              </div>
+            );
+          })()}
         {/* 오늘 실사 세션 & 근무자 안내 배너 */}
         <div className="w-full flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border border-emerald-200/80 px-4 py-3 rounded-2xl text-xs text-emerald-950 font-medium mb-6 shadow-xs">
           <div className="flex items-center gap-2">

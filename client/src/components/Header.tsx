@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Store, Shield, Settings, User } from 'lucide-react';
+import { Store, Shield, Settings, User, BookOpen } from 'lucide-react';
 import { PinModal } from './PinModal';
 import { SettingsModal } from './SettingsModal';
+import { ManualModal } from './ManualModal';
 
 interface HeaderProps {
   currentMode: 'WORKER' | 'ADMIN';
@@ -13,6 +14,7 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ currentMode, onSwitchMode, title, theme = 'neutral' }) => {
   const [showPinModal, setShowPinModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
+  const [showManualModal, setShowManualModal] = useState(false);
   const [pendingAction, setPendingAction] = useState<'SWITCH_ADMIN' | 'OPEN_SETTINGS' | null>(null);
 
   const handleAdminClick = () => {
@@ -49,11 +51,20 @@ export const Header: React.FC<HeaderProps> = ({ currentMode, onSwitchMode, title
             </div>
             <div className="min-w-0">
               <h1 className="font-bold text-[16px] text-white truncate">{title || "편의점 자동발주"}</h1>
-              
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              onClick={() => setShowManualModal(true)}
+              title="근무자 교육 매뉴얼"
+              aria-label="근무자 교육 매뉴얼"
+              className={`h-9 px-2.5 rounded-full hover:text-white flex items-center gap-1 text-xs font-bold transition-colors ${theme === "blue" ? "text-blue-100 hover:bg-blue-500" : theme === "sage" ? "text-sage-100 hover:bg-sage-deep" : "text-line hover:bg-ink-soft"}`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span className="hidden sm:inline">매뉴얼</span>
+            </button>
+
             <button
               onClick={handleSettingsClick}
               title="설정"
@@ -99,6 +110,10 @@ export const Header: React.FC<HeaderProps> = ({ currentMode, onSwitchMode, title
 
       {showSettingsModal && (
         <SettingsModal onClose={() => setShowSettingsModal(false)} />
+      )}
+
+      {showManualModal && (
+        <ManualModal onClose={() => setShowManualModal(false)} />
       )}
     </>
   );

@@ -1,0 +1,415 @@
+import React, { useMemo, useState } from 'react';
+import { Thermometer, AlertTriangle, Clock, CheckCircle2, Send } from 'lucide-react';
+import {
+  EQUIPMENT_LIST,
+  EquipmentKey,
+  StoreOpsState,
+  TempLogEntry,
+  evaluateTempAnomalies,
+  getLatestValidReading,
+} from '../services/storeOpsStorage';
+import { formatKstDateTime, getKstDateKey } from '../utils/discordFormat';
+import { soundManager } from '../services/sound';
+
+interface TemperatureCheckPanelProps {
+  workerName: string;
+  storeOps: StoreOpsState;
+  onUpdateStoreOps: (next: StoreOpsState) => void;
+  onSendDiscord: (message: string) => void;
+  onToast: (text: string, sub?: string) => void;
+}
+
+function formatTimeShort(iso: string): string {
+  const d = new Date(iso);
+  const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+  const hh = String(kst.getUTCHours()).padStart(2, '0');
+  const mm = String(kst.getUTCMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
+  workerName,
+  storeOps,
+  onUpdateStoreOps,
+  onSendDiscord,
+  onToast,
+}) => {
+  const [inputs, setInputs] = useState<Record<EquipmentKey, string>>({
+    openShowcase: '',
+    freezerA: '',
+    freezerB: '',
+    iceCream: '',
+    walkIn: '',
+  });
+  const [unreadable, setUnreadable] = useState<Record<EquipmentKey, boolean>>({
+    openShowcase: false,
+    freezerA: false,
+    freezerB: false,
+    iceCream: false,
+    walkIn: false,
+  });
+  const [note, setNote] = useState('');
+  const [lastSubmittedWarning, setLastSubmittedWarning] = useState<{
+    recheckTime: string;
+    reasons: string[];
+  } | null>(null);
+
+  const prevReadings = useMemo(() => {
+    const map: Partial<Record<EquipmentKey, number>> = {};
+    EQUIPMENT_LIST.forEach((eq) => {
+      const prev = getLatestValidReading(storeOps.tempLogs, eq.key);
+      if (prev !== undefined) map[eq.key] = prev;
+    });
+    return map;
+  }, [storeOps.tempLogs]);
+
+  const parsedReadings = useMemo(() => {
+    const out: Partial<Record<EquipmentKey, number | null>> = {};
+    EQUIPMENT_LIST.forEach((eq) => {
+      if (unreadable[eq.key]) {
+        out[eq.key] = null;
+        return;
+      }
+      const raw = inputs[eq.key].trim();
+      if (raw === '' || raw === '-') {
+        out[eq.key] = null;
+        return;
+      }
+      const num = Number(raw);
+      out[eq.key] = Number.isNaN(num) ? null : num;
+    });
+    return out;
+  }, [inputs, unreadable]);
+
+  const liveAnomalies = useMemo(() => {
+    return evaluateTempAnomalies(parsedReadings, storeOps.tempLogs);
+  }, [parsedReadings, storeOps.tempLogs]);
+
+  const unreadableList = useMemo(
+    () => EQUIPMENT_LIST.filter((eq) => unreadable[eq.key]).map((eq) => eq.key),
+    [unreadable]
+  );
+
+  const filledCount = useMemo(() => {
+    return EQUIPMENT_LIST.filter(
+      (eq) => unreadable[eq.key] || typeof parsedReadings[eq.key] === 'number'
+    ).length;
+  }, [parsedReadings, unreadable]);
+
+  const todayLogs = useMemo(() => {
+    const todayKey = getKstDateKey();
+    return storeOps.tempLogs.filter((l) => l.dateKey === todayKey);
+  }, [storeOps.tempLogs]);
+
+  const handleSubmit = () => {
+    if (filledCount === 0) return;
+
+    const now = new Date();
+    const nowIso = now.toISOString();
+    const needRecheck = liveAnomalies.length > 0 || unreadableList.length > 0;
+    const recheckDueIso = needRecheck
+      ? new Date(now.getTime() + 30 * 60 * 1000).toISOString()
+      : undefined;
+
+    const entry: TempLogEntry = {
+      id: `temp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      dateKey: getKstDateKey(now),
+      checkedAt: nowIso,
+      workerName: workerName || '근무자',
+      readings: parsedReadings,
+      unreadableKeys: unreadableList.length > 0 ? unreadableList : undefined,
+      anomalies: liveAnomalies.length > 0 ? liveAnomalies : undefined,
+      recheckDueAt: recheckDueIso,
+      note: note.trim() || undefined,
+    };
+
+    onUpdateStoreOps({
+      ...storeOps,
+      tempLogs: [entry, ...storeOps.tempLogs],
+      updatedAt: Date.now(),
+    });
+
+    const readingLines = EQUIPMENT_LIST.map((eq) => {
+      if (unreadable[eq.key]) {
+        return `- ${eq.label}: ⏳ **미표시 (30분 뒤 재체크 예정)**`;
+      }
+      const val = parsedReadings[eq.key];
+      if (typeof val !== 'number') return `- ${eq.label}: 미입력`;
+      const anom = liveAnomalies.find((a) => a.key === eq.key);
+      const prev = prevReadings[eq.key];
+      const prevTxt = prev !== undefined ? ` (직전 ${prev}℃)` : '';
+      return anom
+        ? `- 🚨 **${eq.label}: ${val}℃**${prevTxt} — *${anom.reason}*`
+        : `- ✅ ${eq.label}: **${val}℃**${prevTxt}`;
+    });
+
+    if (needRecheck) {
+      soundManager.playAlert();
+      const recheckTimeStr = formatTimeShort(recheckDueIso!);
+      const warnMsg = [
+        `🚨 **[설비 온도 이상 / 재체크 경고]** — ${formatKstDateTime(now)}`,
+        `• **근무자**: ${workerName}`,
+        `• **조치 안내**: 근무자에게 **30분 뒤(${recheckTimeStr}) 재체크** 요청됨`,
+        `────────────────────────`,
+        ...readingLines,
+        note.trim() ? `\n• **메모**: ${note.trim()}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+      onSendDiscord(warnMsg);
+
+      setLastSubmittedWarning({
+        recheckTime: recheckTimeStr,
+        reasons: [
+          ...liveAnomalies.map((a) => `${a.label} (${a.value}℃ · ${a.reason})`),
+          ...unreadableList.map(
+            (k) => `${EQUIPMENT_LIST.find((e) => e.key === k)?.label || k} (온도계 미표시)`
+          ),
+        ],
+      });
+      onToast('⚠️ 온도 이상/재체크 알림 전송됨', `30분 뒤(${recheckTimeStr}) 다시 체크해 주세요!`);
+    } else {
+      soundManager.playSaveSuccess();
+      const normalMsg = [
+        `🌡️ **[설비 온도 체크 완료 · 정상]** — ${formatKstDateTime(now)}`,
+        `• **근무자**: ${workerName}`,
+        `────────────────────────`,
+        ...readingLines,
+        note.trim() ? `\n• **메모**: ${note.trim()}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+      onSendDiscord(normalMsg);
+      setLastSubmittedWarning(null);
+      onToast('✅ 설비 온도 체크 완료!', '정상 범위 · 일지 및 디스코드 전송됨');
+    }
+
+    setInputs({
+      openShowcase: '',
+      freezerA: '',
+      freezerB: '',
+      iceCream: '',
+      walkIn: '',
+    });
+    setUnreadable({
+      openShowcase: false,
+      freezerA: false,
+      freezerB: false,
+      iceCream: false,
+      walkIn: false,
+    });
+    setNote('');
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* 기준 온도 안내 배너 */}
+      <div className="bg-cyan-50 border border-cyan-200 rounded-3xl p-4 flex items-center gap-3">
+        <div className="w-10 h-10 rounded-2xl bg-cyan-600 text-white flex items-center justify-center shrink-0">
+          <Thermometer className="w-5 h-5" />
+        </div>
+        <div className="text-xs leading-relaxed">
+          <p className="font-extrabold text-cyan-950">적정 온도 기준</p>
+          <p className="text-cyan-800 font-semibold">
+            냉장: <strong>0 ~ 10℃</strong> · 냉동: <strong>-30 ~ -20℃</strong>
+          </p>
+          <p className="text-[11px] text-cyan-700">
+            온도계가 안 뜨거나 기존과 차이가 크면 <strong>30분 뒤 재체크</strong>해 주세요.
+          </p>
+        </div>
+      </div>
+
+      {/* 방금 제출 시 이상/재체크 안내 배너 */}
+      {lastSubmittedWarning && (
+        <div className="bg-rose-50 border-2 border-rose-300 rounded-3xl p-4 space-y-2">
+          <div className="flex items-center gap-2 text-rose-800 font-extrabold text-sm">
+            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <span>기존 온도와 다르거나 미표시 설비가 있습니다!</span>
+          </div>
+          <ul className="text-xs text-rose-700 space-y-1 pl-1">
+            {lastSubmittedWarning.reasons.map((r, idx) => (
+              <li key={idx}>• {r}</li>
+            ))}
+          </ul>
+          <div className="bg-white rounded-2xl px-3.5 py-2.5 border border-rose-200 flex items-center justify-between text-xs">
+            <span className="font-bold text-rose-900">
+              <Clock className="w-3.5 h-3.5 inline mr-1 -mt-0.5" />
+              30분 뒤 다시 체크해서 입력해 주세요!
+            </span>
+            <span className="font-extrabold text-rose-700 tabular">
+              예정 {lastSubmittedWarning.recheckTime}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* 5개 설비 입력 카드 */}
+      <div className="bg-surface border border-line rounded-3xl p-4 sm:p-5 shadow-sm space-y-3.5">
+        {EQUIPMENT_LIST.map((eq) => {
+          const valStr = inputs[eq.key];
+          const isUnreadable = unreadable[eq.key];
+          const anom = liveAnomalies.find((a) => a.key === eq.key);
+          const prev = prevReadings[eq.key];
+
+          return (
+            <div
+              key={eq.key}
+              className={`p-3.5 rounded-2xl border transition-colors ${
+                anom
+                  ? 'bg-rose-50/70 border-rose-300'
+                  : isUnreadable
+                  ? 'bg-amber-50/70 border-amber-300'
+                  : 'bg-canvas border-line/80'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-sm font-extrabold text-ink">{eq.label}</span>
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        eq.type === 'FROZEN'
+                          ? 'bg-blue-100 text-blue-800'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }`}
+                    >
+                      {eq.minTemp}~{eq.maxTemp}℃
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-ink-faint mt-0.5">📍 {eq.locationHint}</p>
+                </div>
+
+                {prev !== undefined && (
+                  <span className="text-[11px] font-semibold text-ink-soft bg-white px-2 py-1 rounded-lg border border-line shrink-0 tabular">
+                    직전 {prev}℃
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    disabled={isUnreadable}
+                    placeholder={eq.type === 'FROZEN' ? '예: -24' : '예: 5.5'}
+                    value={isUnreadable ? '' : valStr}
+                    onChange={(e) => {
+                      const nextVal = e.target.value.replace(/[^0-9.\-]/g, '');
+                      setInputs((prevMap) => ({ ...prevMap, [eq.key]: nextVal }));
+                    }}
+                    className={`w-full h-11 pl-3.5 pr-9 rounded-xl border text-base font-extrabold tabular focus:outline-none focus:ring-2 ${
+                      isUnreadable
+                        ? 'bg-sunken border-line text-ink-faint'
+                        : anom
+                        ? 'bg-white border-rose-400 text-rose-700 focus:ring-rose-400'
+                        : 'bg-white border-line text-ink focus:ring-cyan-500'
+                    }`}
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-ink-faint">
+                    ℃
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundManager.playScanSuccess();
+                    setUnreadable((p) => ({ ...p, [eq.key]: !p[eq.key] }));
+                  }}
+                  className={`h-11 px-3 rounded-xl text-xs font-bold border transition-colors shrink-0 ${
+                    isUnreadable
+                      ? 'bg-amber-500 text-white border-amber-500'
+                      : 'bg-white text-ink-soft border-line hover:bg-sunken'
+                  }`}
+                >
+                  {isUnreadable ? '⏳ 안 뜸 체크됨' : '안 뜸'}
+                </button>
+              </div>
+
+              {anom && (
+                <p className="mt-2 text-[11px] font-bold text-rose-700 flex items-center gap-1">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{anom.reason} → 제출 시 30분 뒤 재체크 경고 발송</span>
+                </p>
+              )}
+            </div>
+          );
+        })}
+
+        <div>
+          <label className="block text-xs font-bold text-ink-soft mb-1">특이사항 메모 (선택)</label>
+          <input
+            type="text"
+            placeholder="예: 오픈쇼케이스 제상 중이라 30분 뒤 재확인 예정"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className="w-full h-10 px-3.5 rounded-xl bg-sunken text-xs text-ink focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:bg-white"
+          />
+        </div>
+
+        <button
+          type="button"
+          disabled={filledCount === 0}
+          onClick={handleSubmit}
+          className={`w-full h-13 rounded-2xl font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 transition-all ${
+            filledCount === 0
+              ? 'bg-sunken text-ink-faint cursor-not-allowed'
+              : liveAnomalies.length > 0 || unreadableList.length > 0
+              ? 'bg-rose-600 hover:bg-rose-700 text-white'
+              : 'bg-cyan-600 hover:bg-cyan-700 text-white'
+          }`}
+        >
+          <Send className="w-4 h-4" />
+          <span>
+            {liveAnomalies.length > 0 || unreadableList.length > 0
+              ? `⚠️ 이상/재체크 알림 포함 저장 (${filledCount}/5)`
+              : `🌡️ 설비 온도 기록 및 전송 (${filledCount}/5)`}
+          </span>
+        </button>
+      </div>
+
+      {/* 오늘 기록된 온도 내역 */}
+      {todayLogs.length > 0 && (
+        <div className="bg-surface border border-line rounded-3xl p-4 space-y-2.5">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>오늘 온도 체크 기록 ({todayLogs.length}회)</span>
+          </div>
+          {todayLogs.map((log) => (
+            <div
+              key={log.id}
+              className="p-3 rounded-2xl bg-canvas border border-line/70 text-xs space-y-1"
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-ink">
+                  {formatTimeShort(log.checkedAt)} · {log.workerName}
+                </span>
+                {log.anomalies && log.anomalies.length > 0 ? (
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                    경고 {log.anomalies.length}건
+                  </span>
+                ) : (
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                    정상
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-soft tabular">
+                {EQUIPMENT_LIST.map((eq) => {
+                  const v = log.readings[eq.key];
+                  return (
+                    <span key={eq.key}>
+                      {eq.label.replace(' 냉동고', '').replace(' 쿨러', '')}:{' '}
+                      <strong className="text-ink">{typeof v === 'number' ? `${v}℃` : '-'}</strong>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
