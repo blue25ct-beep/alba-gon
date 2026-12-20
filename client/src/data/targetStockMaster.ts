@@ -41,6 +41,7 @@ export const CHILLED_SEASONAL_OVERRIDES: Record<string, SeasonalTargetOverride> 
   '8801121025710': { winterTargetStock: 2, holidayTargetStock: 2 },                                          // CP] 매일]매일두유검은콩190ml
   '88002798':      { winterTargetStock: 5, holidayTargetStock: 5 },                                          // 빙그레)바나나맛우유240ml (무가당 겨울 제외로 5개 유지)
   '8801104221467': { winterTargetStock: 2, holidayTargetStock: 3 },                                          // 빙그레)딸기맛우유240ml
+  '8801104940870': { winterTargetStock: 1, holidayTargetStock: 2 },                                          // 빙그레]메로나맛우유240ml (겨울 2 -> 1개 감량)
   '8801121190197': { winterTargetStock: 2, holidayTargetStock: 3 },                                          // 매일]허쉬드링크(팩]235ml
   '8809447501659': { winterTargetStock: 1, holidayTargetStock: 3, holidayTargetStockWinter: 1 },             // CP]바로먹는 발효곤약 냉모밀, 350g
   '8805684011715': { winterTargetStock: 1, holidayTargetStock: 2 },                                          // 쉐프엠]젤리블리제로애플망고60g
