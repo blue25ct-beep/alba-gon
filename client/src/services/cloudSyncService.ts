@@ -1,7 +1,7 @@
 import mqtt, { MqttClient } from 'mqtt';
 import { AuditItem, OrderHistoryEntry } from '../types';
 import { storageService } from './storage';
-import { MonThuCheckState, writeLocalMonThuState } from '../data/monThuCheckConfig';
+import { MonThuCheckState, readLocalMonThuState, writeLocalMonThuState } from '../data/monThuCheckConfig';
 import {
   StoreOpsState,
   mergeStoreOpsStates,
@@ -345,8 +345,18 @@ class CloudSyncService {
           try {
             const parsed = JSON.parse(payload.toString()) as MonThuCheckState;
             if (parsed && typeof parsed.weekKey === 'string') {
-              writeLocalMonThuState(parsed);
-              this.monThuListeners.forEach((l) => l(parsed));
+              const local = readLocalMonThuState();
+              const isOlderWeek = Boolean(local?.weekKey && parsed.weekKey < local.weekKey);
+              const isOlderSameWeek = Boolean(
+                local?.weekKey === parsed.weekKey &&
+                  Number(local?.updatedAt || 0) > 0 &&
+                  Number(parsed.updatedAt || 0) > 0 &&
+                  Number(parsed.updatedAt) < Number(local?.updatedAt)
+              );
+              if (!isOlderWeek && !isOlderSameWeek) {
+                writeLocalMonThuState(parsed);
+                this.monThuListeners.forEach((l) => l(parsed));
+              }
             }
           } catch (e) {
             console.error('MonThuCheck parse error:', e);

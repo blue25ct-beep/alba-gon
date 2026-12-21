@@ -445,10 +445,7 @@ client.on('connect', () => {
       client.publish(TOPIC_HISTORY_1060, fs.readFileSync(HISTORY_BACKUP_FILE, 'utf8'), { retain: true });
       restored = true;
     }
-    if (fs.existsSync(MON_THU_BACKUP_FILE)) {
-      client.publish(TOPIC_MON_THU_1060, fs.readFileSync(MON_THU_BACKUP_FILE, 'utf8'), { retain: true });
-      restored = true;
-    }
+    // 주의: 봇이 꺼져있던 동안 근무자가 제출한 최신 월·목 정기체크를 구버전 로컬 백업으로 덮어쓰지 않도록 시작 시 MON_THU_BACKUP_FILE을 강제 publish하지 않음
     const webhookUrl = getDiscordWebhookUrl();
     if (webhookUrl) {
       client.publish(
@@ -516,13 +513,30 @@ client.on('message', async (topic, message) => {
     return;
   }
 
-  // 2-1. 월·목 정기체크(생수·팬티·슬리퍼) 교차검증 백업 동기화
+  // 2-1. 월·목 정기체크(생수·팬티·슬리퍼) 교차검증 백업 동기화 (최신 주차·타임스탬프 보호)
   if (topic === TOPIC_MON_THU_1060) {
     try {
       const parsed = JSON.parse(message.toString());
       if (parsed && parsed.weekKey) {
-        fs.writeFileSync(MON_THU_BACKUP_FILE, JSON.stringify(parsed, null, 2), 'utf8');
-        console.log(`[월·목 정기체크] 주차(${parsed.weekKey}) 데이터 백업 완료 (월:${Boolean(parsed.monday)}, 목:${Boolean(parsed.thursday)})`);
+        let shouldSave = true;
+        if (fs.existsSync(MON_THU_BACKUP_FILE)) {
+          try {
+            const prev = JSON.parse(fs.readFileSync(MON_THU_BACKUP_FILE, 'utf8'));
+            const prevTs = Number(prev?.updatedAt || 0);
+            const nextTs = Number(parsed.updatedAt || 0);
+            if (prev && prev.weekKey && parsed.weekKey < prev.weekKey) {
+              shouldSave = false;
+            } else if (prev && prev.weekKey === parsed.weekKey && prevTs > 0 && nextTs > 0 && nextTs < prevTs) {
+              shouldSave = false;
+            }
+          } catch (_) {}
+        }
+        if (shouldSave) {
+          fs.writeFileSync(MON_THU_BACKUP_FILE, JSON.stringify(parsed, null, 2), 'utf8');
+          console.log(`[월·목 정기체크] 주차(${parsed.weekKey}) 데이터 백업 완료 (월:${Boolean(parsed.monday)}, 목:${Boolean(parsed.thursday)})`);
+        } else {
+          console.log(`[월·목 정기체크] 구버전 메시지 무시됨 (수신:${parsed.weekKey}/${parsed.updatedAt})`);
+        }
       }
     } catch (e) {}
     return;
