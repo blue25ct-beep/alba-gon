@@ -18053,14 +18053,26 @@
     "barcode": "8806002009391",
     "name": "CP] 광동 힘찬하루 헛개차 1.5L",
     "price": 2500,
-    "cost": 1700,
+    "cost": 1371,
     "category": "음료",
-    "targetStock": 1,
-    "minOrderQty": 1,
+    "targetStock": 2,
+    "minOrderQty": 12,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "10. 22. 오후 09:54",
+    "updatedAt": "12. 21. 오후 09:07",
     "lastOrderDate": "12. 17. 오후 08:28",
-    "vendor": "younme"
+    "vendor": "younme",
+    "coupangUrl": "https://www.coupang.com/vp/products/8157384719?itemId=21307441093&vendorItemId=3002160541&pickType=COU_PICK&q=광동 힘찬하루 헛개차 1.5L&searchId=dd0fff532869231",
+    "coupangPackSize": 12,
+    "costHistory": [
+      {
+        "prevCost": 1700,
+        "newCost": 1371,
+        "changedAt": "12. 21. 오후 09:06",
+        "source": "COUPANG_APPROVAL",
+        "productUrl": "https://www.coupang.com/vp/products/8157384719?itemId=21307441093&vendorItemId=3002160541&pickType=COU_PICK&q=광동 힘찬하루 헛개차 1.5L&searchId=dd0fff532869231",
+        "note": "쿠팡 결재 승인 (무료배송)"
+      }
+    ]
   },
   {
     "barcode": "90000054",
@@ -18318,12 +18330,24 @@
     "name": "CP]밸류엠 Gan 20W PD3.0 고속 충전기 + C to C 25W 케이블",
     "category": "기타",
     "price": 0,
-    "cost": 1400,
+    "cost": 4290,
     "targetStock": 4,
     "minOrderQty": 10,
     "isNewProduct": false,
-    "updatedAt": "11. 12. 오후 10:43",
-    "reviewStatus": "MODIFIED"
+    "updatedAt": "12. 21. 오후 09:08",
+    "reviewStatus": "MODIFIED",
+    "coupangUrl": "https://www.coupang.com/vp/products/6773556563?itemId=28209908259&vendorItemId=95415575063&pickType=COU_PICK&q=밸류엠 Gan 20W PD3.0 고속 충전기 + C to C 25W 케이블&searchId=05a8f7e11876024",
+    "coupangPackSize": 10,
+    "costHistory": [
+      {
+        "prevCost": 1400,
+        "newCost": 4290,
+        "changedAt": "12. 21. 오후 09:08",
+        "source": "COUPANG_APPROVAL",
+        "productUrl": "https://www.coupang.com/vp/products/6773556563?itemId=28209908259&vendorItemId=95415575063&pickType=COU_PICK&q=밸류엠 Gan 20W PD3.0 고속 충전기 + C to C 25W 케이블&searchId=05a8f7e11876024",
+        "note": "쿠팡 결재 승인 (무료배송)"
+      }
+    ]
   },
   {
     "barcode": "8801118034909",
@@ -18914,5 +18938,16 @@
     "isNewProduct": true,
     "reviewStatus": "MODIFIED",
     "updatedAt": "12. 17. 오후 09:01"
+  },
+  {
+    "barcode": "90000060",
+    "name": "CP] 잠옷 9부바지",
+    "category": "미등록신상품",
+    "price": 0,
+    "cost": 0,
+    "targetStock": 1,
+    "minOrderQty": 1,
+    "reviewStatus": "MODIFIED",
+    "updatedAt": "12. 21. 오후 09:05"
   }
 ]

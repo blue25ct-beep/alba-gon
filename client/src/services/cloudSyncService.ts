@@ -52,6 +52,7 @@ class CloudSyncService {
   private pendingAuthList: any[] | null = null;
   private pendingMonThuState: MonThuCheckState | null = null;
   private pendingStoreOpsState: StoreOpsState | null = null;
+  private pendingStoreOpsPhotos: StoreOpsState['warehouseSnapshots'] | null = null;
   private currentRole: 'WORKER' | 'ADMIN' = 'WORKER';
 
   constructor() {
@@ -207,6 +208,7 @@ class CloudSyncService {
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/history`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/mon_thu_check`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/store_ops`, { qos: 1 });
+        this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/store_ops_photos`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/worker_config`, { qos: 1 });
         this.client?.subscribe(`albagom-v2/sync/store_${this.currentStoreId}/auth`, { qos: 1 }, (err) => {
           if (err) {
@@ -228,11 +230,18 @@ class CloudSyncService {
             const authTopic = `albagom-v2/sync/store_${this.currentStoreId}/auth`;
             this.client?.publish(authTopic, JSON.stringify(localWorkers), { qos: 1, retain: true });
           }
-          if (localSettings.discordWebhookUrl && localSettings.discordWebhookUrl.trim()) {
+          if (
+            (localSettings.discordWebhookUrl && localSettings.discordWebhookUrl.trim()) ||
+            (localSettings.warehouseDiscordWebhookUrl && localSettings.warehouseDiscordWebhookUrl.trim())
+          ) {
             const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
             this.client?.publish(
               workerCfgTopic,
-              JSON.stringify({ discordWebhookUrl: localSettings.discordWebhookUrl.trim(), updatedAt: Date.now() }),
+              JSON.stringify({
+                discordWebhookUrl: (localSettings.discordWebhookUrl || '').trim(),
+                warehouseDiscordWebhookUrl: (localSettings.warehouseDiscordWebhookUrl || '').trim(),
+                updatedAt: Date.now(),
+              }),
               { qos: 1, retain: true }
             );
           }
@@ -260,11 +269,26 @@ class CloudSyncService {
 
         if (this.pendingStoreOpsState) {
           const opsTopic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops`;
-          this.client?.publish(opsTopic, JSON.stringify(this.pendingStoreOpsState), { qos: 1, retain: true }, (err) => {
+          const litePayload = { ...this.pendingStoreOpsState, warehouseSnapshots: {} };
+          this.client?.publish(opsTopic, JSON.stringify(litePayload), { qos: 1, retain: true }, (err) => {
             if (!err) {
               this.pendingStoreOpsState = null;
             }
           });
+        }
+
+        if (this.pendingStoreOpsPhotos) {
+          const photosTopic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops_photos`;
+          this.client?.publish(
+            photosTopic,
+            JSON.stringify({ warehouseSnapshots: this.pendingStoreOpsPhotos, updatedAt: Date.now() }),
+            { qos: 1, retain: true },
+            (err) => {
+              if (!err) {
+                this.pendingStoreOpsPhotos = null;
+              }
+            }
+          );
         }
       });
 
@@ -379,17 +403,46 @@ class CloudSyncService {
           return;
         }
 
+        const storeOpsPhotosTopic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops_photos`;
+        if (topic === storeOpsPhotosTopic) {
+          try {
+            const parsed = JSON.parse(payload.toString());
+            const snaps = parsed?.warehouseSnapshots || parsed;
+            if (snaps && typeof snaps === 'object') {
+              const current = readStoreOpsState();
+              const merged = mergeStoreOpsStates(current, {
+                attendance: [],
+                tempLogs: [],
+                warehouseSnapshots: snaps,
+                warehouseAlerts: [],
+                updatedAt: parsed?.updatedAt || Date.now(),
+              });
+              writeStoreOpsState(merged);
+              this.storeOpsListeners.forEach((l) => l(merged));
+            }
+          } catch (e) {
+            console.error('StoreOpsPhotos parse error:', e);
+          }
+          return;
+        }
+
         const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
         if (topic === workerCfgTopic) {
           try {
             const parsed = JSON.parse(payload.toString());
+            const currentSettings = storageService.getSettings();
+            const patch: Record<string, string> = {};
             const incomingUrl = typeof parsed?.discordWebhookUrl === 'string' ? parsed.discordWebhookUrl.trim() : '';
-            if (incomingUrl.startsWith('https://discord.com/api/webhooks/')) {
-              const currentUrl = (storageService.getSettings().discordWebhookUrl || '').trim();
-              if (currentUrl !== incomingUrl) {
-                storageService.saveSettings({ discordWebhookUrl: incomingUrl });
-                console.log('[CloudSync] 디스코드 웹훅 주소 자동 동기화 완료');
-              }
+            if (incomingUrl.startsWith('https://discord.com/api/webhooks/') && (currentSettings.discordWebhookUrl || '').trim() !== incomingUrl) {
+              patch.discordWebhookUrl = incomingUrl;
+            }
+            const incomingWhUrl = typeof parsed?.warehouseDiscordWebhookUrl === 'string' ? parsed.warehouseDiscordWebhookUrl.trim() : '';
+            if (incomingWhUrl.startsWith('https://discord.com/api/webhooks/') && (currentSettings.warehouseDiscordWebhookUrl || '').trim() !== incomingWhUrl) {
+              patch.warehouseDiscordWebhookUrl = incomingWhUrl;
+            }
+            if (Object.keys(patch).length > 0) {
+              storageService.saveSettings(patch);
+              console.log('[CloudSync] 디스코드 웹훅 주소 자동 동기화 완료');
             }
           } catch (e) {
             console.error('WorkerConfig parse error:', e);
@@ -835,15 +888,42 @@ class CloudSyncService {
     const stamped: StoreOpsState = { ...state, updatedAt: Date.now() };
     writeStoreOpsState(stamped);
     this.storeOpsListeners.forEach((l) => l(stamped));
-    this.pendingStoreOpsState = stamped;
+    // 텍스트 기반 운영 데이터(출퇴근·온도·주의재고·NFC설정)만 초경량 토픽(store_ops)으로 발행
+    const litePayload: StoreOpsState = { ...stamped, warehouseSnapshots: {} };
+    this.pendingStoreOpsState = litePayload;
+    // PC 봇이 켜져 있으면 즉시 하드디스크(store_ops_backup.json)에 영구 저장
+    try {
+      fetch('http://localhost:3001/api/store-ops', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(stamped),
+      }).catch(() => {});
+    } catch {}
     if (!this.client || !this.client.connected) {
       this.reconnect();
       return;
     }
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops`;
-    this.client.publish(topic, JSON.stringify(stamped), { qos: 1, retain: true }, (err) => {
+    this.client.publish(topic, JSON.stringify(litePayload), { qos: 1, retain: true }, (err) => {
       if (!err) this.pendingStoreOpsState = null;
     });
+  }
+
+  public broadcastStoreOpsPhotos(snapshots: StoreOpsState['warehouseSnapshots']) {
+    this.pendingStoreOpsPhotos = snapshots;
+    if (!this.client || !this.client.connected) {
+      this.reconnect();
+      return;
+    }
+    const topic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops_photos`;
+    this.client.publish(
+      topic,
+      JSON.stringify({ warehouseSnapshots: snapshots, updatedAt: Date.now() }),
+      { qos: 1, retain: true },
+      (err) => {
+        if (!err) this.pendingStoreOpsPhotos = null;
+      }
+    );
   }
 
 
@@ -851,11 +931,17 @@ class CloudSyncService {
     if (!this.client || !this.client.connected) return;
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/settings`;
     this.client.publish(topic, JSON.stringify(settings), { retain: true });
-    if (typeof settings?.discordWebhookUrl === 'string' && settings.discordWebhookUrl.trim()) {
+    const mainUrl = typeof settings?.discordWebhookUrl === 'string' ? settings.discordWebhookUrl.trim() : '';
+    const whUrl = typeof settings?.warehouseDiscordWebhookUrl === 'string' ? settings.warehouseDiscordWebhookUrl.trim() : '';
+    if (mainUrl || whUrl) {
       const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
       this.client.publish(
         workerCfgTopic,
-        JSON.stringify({ discordWebhookUrl: settings.discordWebhookUrl.trim(), updatedAt: Date.now() }),
+        JSON.stringify({
+          discordWebhookUrl: mainUrl,
+          warehouseDiscordWebhookUrl: whUrl,
+          updatedAt: Date.now(),
+        }),
         { qos: 1, retain: true }
       );
     }

@@ -8,12 +8,18 @@ import {
   Check,
   AlertTriangle,
   X,
+  ShieldCheck,
+  Copy,
+  RefreshCw,
+  Smartphone,
 } from 'lucide-react';
 import {
   EQUIPMENT_LIST,
   StoreOpsState,
   WAREHOUSE_ZONES,
   WarehouseAlertTag,
+  buildNfcTagUrl,
+  generateNfcToken,
 } from '../services/storeOpsStorage';
 import { getKstDateKey } from '../utils/discordFormat';
 
@@ -44,6 +50,16 @@ function formatDuration(mins?: number): string {
   return h > 0 ? `${h}시간 ${m}분` : `${m}분`;
 }
 
+function getKoreanDayOfWeek(dateKey: string): string {
+  try {
+    const [y, m, d] = dateKey.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+    return ['일', '월', '화', '수', '목', '금', '토'][dt.getUTCDay()] || '';
+  } catch {
+    return '';
+  }
+}
+
 export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
   storeOps,
   onUpdateStoreOps,
@@ -51,6 +67,98 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
   const [subTab, setSubTab] = useState<'ATTENDANCE' | 'TEMP' | 'WAREHOUSE'>('WAREHOUSE');
   const [selectedMonth, setSelectedMonth] = useState(() => getKstDateKey().slice(0, 7));
   const [zoomPhoto, setZoomPhoto] = useState<{ src: string; title: string } | null>(null);
+  const [nfcNotice, setNfcNotice] = useState<string>('');
+  const [isWritingNfc, setIsWritingNfc] = useState<boolean>(false);
+
+  const supportsWebNfc = typeof window !== 'undefined' && 'NDEFReader' in window;
+  const nfcConfig = storeOps.nfcConfig || { enabled: false, token: '', updatedAt: 0 };
+  const nfcTagUrl = nfcConfig.token ? buildNfcTagUrl(nfcConfig.token) : '';
+
+  const handleToggleNfcEnabled = () => {
+    const nextEnabled = !nfcConfig.enabled;
+    const token = nfcConfig.token || generateNfcToken();
+    onUpdateStoreOps({
+      ...storeOps,
+      nfcConfig: {
+        enabled: nextEnabled,
+        token,
+        updatedAt: Date.now(),
+      },
+      updatedAt: Date.now(),
+    });
+    setNfcNotice(
+      nextEnabled
+        ? '✅ 매장 NFC 출퇴근 인증이 활성화되었습니다. (카운터 스티커 태그 필수)'
+        : '🔓 NFC 출퇴근 인증이 임시 해제되었습니다. (스티커 배송·교체 중)'
+    );
+  };
+
+  const handleReissueNfcToken = () => {
+    if (
+      nfcConfig.token &&
+      !window.confirm(
+        '새 인증 코드를 발급하면 기존 NFC 스티커는 즉시 무효화됩니다.\n새 코드를 발급할까요?'
+      )
+    ) {
+      return;
+    }
+    const nextToken = generateNfcToken();
+    onUpdateStoreOps({
+      ...storeOps,
+      nfcConfig: {
+        enabled: nfcConfig.enabled,
+        token: nextToken,
+        updatedAt: Date.now(),
+      },
+      updatedAt: Date.now(),
+    });
+    setNfcNotice('🔄 새 NFC 인증 코드가 발급되었습니다. 아래 URL을 스티커에 기록해 주세요.');
+  };
+
+  const handleCopyNfcUrl = async () => {
+    const token = nfcConfig.token || generateNfcToken();
+    if (!nfcConfig.token) {
+      onUpdateStoreOps({
+        ...storeOps,
+        nfcConfig: { enabled: nfcConfig.enabled, token, updatedAt: Date.now() },
+        updatedAt: Date.now(),
+      });
+    }
+    const url = buildNfcTagUrl(token);
+    try {
+      await navigator.clipboard.writeText(url);
+      setNfcNotice('📋 NFC 스티커 기록용 URL을 복사했습니다! (NFC Tools 앱 → 쓰기 → URL에 붙여넣기)');
+    } catch {
+      window.prompt('아래 URL을 복사해 NFC 스티커에 기록하세요:', url);
+    }
+  };
+
+  const handleWriteWebNfc = async () => {
+    if (!supportsWebNfc) return;
+    const token = nfcConfig.token || generateNfcToken();
+    if (!nfcConfig.token) {
+      onUpdateStoreOps({
+        ...storeOps,
+        nfcConfig: { enabled: nfcConfig.enabled, token, updatedAt: Date.now() },
+        updatedAt: Date.now(),
+      });
+    }
+    const url = buildNfcTagUrl(token);
+    try {
+      setIsWritingNfc(true);
+      setNfcNotice('📡 안드로이드 폰 뒷면을 새 NFC 스티커에 가까이 대주세요...');
+      const NDEFReaderCtor = (window as any).NDEFReader;
+      const ndef = new NDEFReaderCtor();
+      await ndef.write({
+        records: [{ recordType: 'url', data: url }],
+      });
+      setNfcNotice('✅ NFC 스티커 기록 완료! 이제 NFC Tools 앱에서 비밀번호 쓰기 잠금을 설정하시면 안전합니다.');
+    } catch (e: any) {
+      setNfcNotice(`❌ 스티커 기록 실패: ${e?.message || 'NFC 기본 모드 및 권한을 확인해 주세요.'}`);
+    } finally {
+      setIsWritingNfc(false);
+    }
+  };
 
   const monthAttendance = useMemo(
     () => storeOps.attendance.filter((r) => r.dateKey.startsWith(selectedMonth)),
@@ -81,15 +189,52 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
   );
 
   const handleExportAttendanceCsv = () => {
-    const header = ['날짜', '근무자', '출근', '퇴근', '근무시간(분)'];
-    const rows = monthAttendance.map((r) => [
-      r.dateKey,
-      r.workerName,
-      formatTimeKst(r.clockInAt),
-      r.clockOutAt ? formatTimeKst(r.clockOutAt) : '근무중',
-      r.durationMinutes ?? '',
+    const summaryTitle = [`[${selectedMonth} 근무자별 총 근무시간 집계]`];
+    const summaryHeader = ['근무자', '총 근무일수(회)', '총 근무시간', '총 근무시간(시간)', '총 근무시간(분)'];
+    const summaryRows = workerSummaries.map((w) => [
+      w.workerName,
+      `${w.shifts}회`,
+      formatDuration(w.totalMinutes),
+      `${(w.totalMinutes / 60).toFixed(2)}시간`,
+      `${w.totalMinutes}분`,
     ]);
-    const csv = '\uFEFF' + [header, ...rows].map((row) => row.join(',')).join('\n');
+
+    const detailTitle = [`[${selectedMonth} 상세 출퇴근 기록]`];
+    const detailHeader = ['날짜', '요일', '근무자', '출근 시각', '퇴근 시각', '근무시간', '근무시간(분)', '인증 방식'];
+    const sortedMonth = [...monthAttendance].sort((a, b) => a.clockInAt.localeCompare(b.clockInAt));
+    const detailRows = sortedMonth.map((r) => {
+      const authLabel =
+        r.clockInAuthMethod === 'PIN_FALLBACK' || r.clockOutAuthMethod === 'PIN_FALLBACK'
+          ? '비밀번호 대체'
+          : r.clockInNfcVerified && r.clockOutNfcVerified
+          ? '출퇴근 NFC'
+          : r.clockInNfcVerified
+          ? '출근 NFC'
+          : r.clockOutNfcVerified
+          ? '퇴근 NFC'
+          : '일반 기록';
+      return [
+        r.dateKey,
+        getKoreanDayOfWeek(r.dateKey),
+        r.workerName,
+        formatTimeKst(r.clockInAt),
+        r.clockOutAt ? formatTimeKst(r.clockOutAt) : '근무중',
+        r.clockOutAt ? formatDuration(r.durationMinutes) : '진행중',
+        r.durationMinutes ?? '',
+        authLabel,
+      ];
+    });
+
+    const allRows = [
+      summaryTitle,
+      summaryHeader,
+      ...summaryRows,
+      [''],
+      detailTitle,
+      detailHeader,
+      ...detailRows,
+    ];
+    const csv = '\uFEFF' + allRows.map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -259,6 +404,87 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
       {/* 2. 출퇴근 · 급여 집계 */}
       {subTab === 'ATTENDANCE' && (
         <div className="space-y-4">
+          {/* 매장 카운터 NFC 출퇴근 인증 설정 카드 */}
+          <div className="bg-surface border border-line rounded-3xl p-4 shadow-sm space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className={`w-9 h-9 rounded-2xl flex items-center justify-center ${
+                    nfcConfig.enabled ? 'bg-emerald-600 text-white' : 'bg-sunken text-ink-soft'
+                  }`}
+                >
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-extrabold text-ink">
+                    매장 카운터 NFC 출퇴근 인증
+                  </h3>
+                  <p className="text-[11px] text-ink-faint">
+                    {nfcConfig.enabled
+                      ? 'ON · 카운터 NFC 스티커 태그 없이는 출퇴근 불가 (집에서 출퇴근 차단)'
+                      : 'OFF · 스티커 배송 중 임시 해제 상태 (부착 후 ON으로 전환하세요)'}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleToggleNfcEnabled}
+                className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-colors ${
+                  nfcConfig.enabled
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    : 'bg-sunken hover:bg-line text-ink-soft'
+                }`}
+              >
+                {nfcConfig.enabled ? '🟢 NFC 필수 ON' : '⚪ NFC 필수 OFF'}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-line/70">
+              <span className="text-[11px] font-mono bg-canvas border border-line px-2.5 py-1.5 rounded-xl text-ink-soft">
+                인증코드: <strong className="text-ink">{nfcConfig.token || '미발급'}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={handleReissueNfcToken}
+                className="px-3 py-1.5 rounded-xl bg-canvas hover:bg-sunken border border-line text-xs font-bold text-ink flex items-center gap-1"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                {nfcConfig.token ? '코드 재발급' : '코드 발급'}
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyNfcUrl}
+                className="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                스티커용 URL 복사
+              </button>
+              {supportsWebNfc && (
+                <button
+                  type="button"
+                  onClick={handleWriteWebNfc}
+                  disabled={isWritingNfc}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center gap-1 disabled:opacity-60"
+                >
+                  <Smartphone className="w-3.5 h-3.5" />
+                  {isWritingNfc ? '스티커 대기 중...' : '안드로이드 NFC 바로 쓰기'}
+                </button>
+              )}
+            </div>
+
+            {nfcTagUrl && (
+              <p className="text-[10px] text-ink-faint break-all">
+                * URL 태그 접속 시 주소창의 <code className="font-mono">?nfc=...</code> 코드는 즉시 자동 숨김 처리됩니다. (아이폰/안드로이드 공용)
+              </p>
+            )}
+            {nfcNotice && (
+              <p className="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2">
+                {nfcNotice}
+              </p>
+            )}
+          </div>
+
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-extrabold text-ink">{selectedMonth} 근무자별 총 근무시간</h3>
             <button
@@ -298,18 +524,34 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
                     <th className="px-4 py-3">근무자</th>
                     <th className="px-4 py-3">출근 ~ 퇴근</th>
                     <th className="px-4 py-3">근무시간</th>
+                    <th className="px-4 py-3">인증</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
                   {monthAttendance.map((r) => (
                     <tr key={r.id} className="hover:bg-canvas/60">
-                      <td className="px-4 py-3 font-bold tabular">{r.dateKey}</td>
+                      <td className="px-4 py-3 font-bold tabular">{r.dateKey} ({getKoreanDayOfWeek(r.dateKey)})</td>
                       <td className="px-4 py-3 font-semibold">{r.workerName}</td>
                       <td className="px-4 py-3 tabular">
                         {formatTimeKst(r.clockInAt)} ~ {r.clockOutAt ? formatTimeKst(r.clockOutAt) : '근무 중'}
                       </td>
                       <td className="px-4 py-3 font-extrabold text-indigo-700 tabular">
                         {r.clockOutAt ? formatDuration(r.durationMinutes) : '진행 중'}
+                      </td>
+                      <td className="px-4 py-3">
+                        {r.clockInAuthMethod === 'PIN_FALLBACK' || r.clockOutAuthMethod === 'PIN_FALLBACK' ? (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">
+                            🔑 비밀번호
+                          </span>
+                        ) : r.clockInNfcVerified || r.clockOutNfcVerified ? (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold">
+                            🏷️ NFC
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-sunken text-ink-faint text-[10px] font-bold">
+                            일반
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))}

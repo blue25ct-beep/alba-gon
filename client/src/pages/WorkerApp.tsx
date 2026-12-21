@@ -21,11 +21,11 @@ import { AuditItem, Product } from '../types';
 import { storageService, ORDER_SUBSTITUTE_RULES } from '../services/storage';
 import { cloudSyncService, SyncStatus } from '../services/cloudSyncService';
 import { Trash2, Camera, RefreshCw, Check, Lock, Send, Clock, X, Search, ClipboardCheck, Thermometer, Package, BookOpen, Sun, Moon } from 'lucide-react';
-import { ShiftAttendancePanel } from '../components/ShiftAttendancePanel';
+import { QuickAttendanceCard, ShiftAttendancePanel } from '../components/ShiftAttendancePanel';
 import { TemperatureCheckPanel } from '../components/TemperatureCheckPanel';
 import { WarehouseMonitorPanel } from '../components/WarehouseMonitorPanel';
 import { ManualModal } from '../components/ManualModal';
-import { StoreOpsState, readStoreOpsState } from '../services/storeOpsStorage';
+import { StoreOpsState, captureNfcTokenFromUrl, readStoreOpsState } from '../services/storeOpsStorage';
 import { getKstDateKey } from '../utils/discordFormat';
 import { soundManager } from '../services/sound';
 import {
@@ -62,6 +62,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
   const [pendingPhotos, setPendingPhotos] = useState<string[]>([]);
   const [step, setStep] = useState<'IDLE' | 'QUANTITY' | 'PHOTO'>('IDLE');
   const [workerName, setWorkerName] = useState('주간알바');
+  const [workerPin, setWorkerPin] = useState('');
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -216,6 +217,15 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
   }, [selectedCategory, onThemeChange, onTitleChange]);
 
   useEffect(() => {
+    const capturedNfc = captureNfcTokenFromUrl();
+    if (capturedNfc) {
+      setToastMessage({
+        text: '🏷️ 매장 NFC 태그 인증 완료!',
+        sub: '로그인 후 5분 이내에 출퇴근을 기록해 주세요.',
+      });
+      setTimeout(() => setToastMessage(null), 4500);
+    }
+
     setWorkerName(storageService.getSettings().workerName);
     // 마스터 목표재고·단종 1회성 캐시 정리(v9) — 근무자 폰에서도 구형 캐시 자동 갱신
     if (storageService.migrateLiquorTargetStocksOnce(DEFAULT_LIQUOR_CHECKLIST_BARCODES)) {
@@ -904,6 +914,7 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
       );
       if (worker) {
         setWorkerName(worker.name);
+        setWorkerPin(cleanedPin);
         setIsLoggedIn(true);
         setLoginError('');
       } else {
@@ -1039,16 +1050,32 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
 
   if (selectedCategory === null) {
     const todayKey = getKstDateKey();
-    const myActiveShift = storeOps.attendance.find((r) => r.workerName === workerName && !r.clockOutAt);
     const isTodayTempDone = storeOps.tempLogs.some((t) => t.dateKey === todayKey);
     const activeWarehouseAlertsCount = storeOps.warehouseAlerts.filter((a) => !a.resolvedAt).length;
 
     return (
-      <div className="max-w-md mx-auto px-5 py-8 space-y-6 flex flex-col min-h-[80vh] justify-center">
+      <div className="max-w-md mx-auto px-5 py-6 space-y-5 flex flex-col min-h-[80vh] justify-center relative">
+        {toastMessage && (
+          <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-ink/95 text-white px-5 py-3 rounded-2xl shadow-2xl flex flex-col items-center gap-0.5 border border-white/10 animate-rise pointer-events-none max-w-[90vw] text-center">
+            <span className="font-bold text-sm text-emerald-400">{toastMessage.text}</span>
+            {toastMessage.sub && <span className="text-xs text-white/90">{toastMessage.sub}</span>}
+          </div>
+        )}
+
         <div className="text-center space-y-1">
           <p className="text-xs font-bold text-ink-faint">{workerName} 님, 오늘도 화이팅!</p>
           <h2 className="text-2xl font-bold text-ink">어떤 작업을 시작할까요?</h2>
         </div>
+
+        {/* 메인 화면 직통 출퇴근 카드 (별도 메뉴 진입 없이 바로 기록 + 오클릭 방지 확인창 + NFC 연동) */}
+        <QuickAttendanceCard
+          workerName={workerName}
+          workerPin={workerPin}
+          storeOps={storeOps}
+          onUpdateStoreOps={handleUpdateStoreOps}
+          onSendDiscord={sendDiscordNotification}
+          onToast={showQuickToast}
+        />
 
         {/* 섹션 1: 발주 체크 */}
         <div className="space-y-2.5 w-full">
@@ -1106,45 +1133,10 @@ export const WorkerApp: React.FC<{ selectedCategory?: 'YOUNME' | 'CHILLED' | 'SP
           </div>
         </div>
 
-        {/* 섹션 2: 매장 관리 (출퇴근·오픈마감 / 설비 온도체크 / 창고 모니터링 / 교육 매뉴얼) */}
+        {/* 섹션 2: 매장 관리 (설비 온도체크 / 창고 모니터링 / 교육 매뉴얼) */}
         <div className="space-y-2.5 w-full pt-2 border-t border-line/80">
           <p className="text-xs font-extrabold text-ink-faint px-1">📋 매장 관리</p>
           <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => setOpsView('SHIFT')}
-              className={`col-span-2 p-4 rounded-3xl border text-left transition-all shadow-sm flex items-center justify-between gap-3 ${
-                myActiveShift
-                  ? 'bg-indigo-50 hover:bg-indigo-100/80 border-indigo-200 text-indigo-950'
-                  : 'bg-amber-50 hover:bg-amber-100/80 border-amber-200 text-amber-950'
-              }`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 ${
-                    myActiveShift ? 'bg-indigo-600 text-white' : 'bg-amber-500 text-white'
-                  }`}
-                >
-                  {myActiveShift ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-extrabold">
-                    {myActiveShift ? '퇴근 기록하기' : '출근 기록하기'}
-                  </p>
-                  <p className="text-[11px] opacity-80 truncate">
-                    {myActiveShift ? '현재 근무 중 · 원터치 퇴근 기록' : '원터치 출근 시각 자동 기록'}
-                  </p>
-                </div>
-              </div>
-              <span
-                className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${
-                  myActiveShift ? 'bg-indigo-600 text-white' : 'bg-amber-500 text-white'
-                }`}
-              >
-                {myActiveShift ? '근무 중' : '출근 전'}
-              </span>
-            </button>
-
             <button
               type="button"
               onClick={() => setOpsView('TEMP')}

@@ -20,6 +20,8 @@ export interface CloseChecklistData {
   note?: string;
 }
 
+export type AttendanceAuthMethod = 'NFC' | 'PIN_FALLBACK' | 'NORMAL';
+
 export interface ShiftAttendanceRecord {
   id: string;
   dateKey: string; // YYYY-MM-DD (KST)
@@ -27,9 +29,19 @@ export interface ShiftAttendanceRecord {
   clockInAt: string; // ISO
   clockOutAt?: string; // ISO
   durationMinutes?: number;
+  clockInNfcVerified?: boolean;
+  clockOutNfcVerified?: boolean;
+  clockInAuthMethod?: AttendanceAuthMethod;
+  clockOutAuthMethod?: AttendanceAuthMethod;
   openChecklist?: OpenChecklistData;
   closeChecklist?: CloseChecklistData;
   updatedAt: string;
+}
+
+export interface NfcAttendanceConfig {
+  enabled: boolean; // true: 매장 카운터 NFC 스티커 태그 필수, false: 배송 중 임시 해제
+  token: string;    // 스티커에 기록되는 비밀 인증 코드
+  updatedAt: number;
 }
 
 export type EquipmentKey = 'openShowcase' | 'freezerA' | 'freezerB' | 'iceCream' | 'walkIn';
@@ -167,10 +179,91 @@ export interface StoreOpsState {
   tempLogs: TempLogEntry[];
   warehouseSnapshots: Partial<Record<WarehouseZoneId, WarehouseZoneSnapshot>>;
   warehouseAlerts: WarehouseAlertItem[];
+  nfcConfig?: NfcAttendanceConfig;
   updatedAt: number;
 }
 
 const STORAGE_KEY = 'albagom_store_ops_v1';
+const NFC_SESSION_KEY = 'albagom_nfc_session_v1';
+export const NFC_SESSION_TTL_MS = 5 * 60 * 1000; // 태그 후 5분간 출퇴근 인증 유효
+
+export function generateNfcToken(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 12; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `BL25-${out.slice(0, 4)}-${out.slice(4, 8)}-${out.slice(8, 12)}`;
+}
+
+export function buildNfcTagUrl(token: string): string {
+  if (typeof window === 'undefined') return `?nfc=${encodeURIComponent(token)}`;
+  const base = `${window.location.origin}${window.location.pathname}`;
+  return `${base}?nfc=${encodeURIComponent(token)}`;
+}
+
+export function saveNfcSessionToken(token: string): void {
+  if (!token || typeof window === 'undefined') return;
+  try {
+    sessionStorage.setItem(
+      NFC_SESSION_KEY,
+      JSON.stringify({ token: token.trim(), capturedAt: Date.now() })
+    );
+  } catch {}
+}
+
+/**
+ * 아이폰/안드로이드 NFC URL 태그로 접속 시 ?nfc=... 파라미터를 세션에 저장하고
+ * 주소창에서 인증 코드를 즉시 숨깁니다 (URL 복사·집에서 재사용 방지).
+ */
+export function captureNfcTokenFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const url = new URL(window.location.href);
+    const token = url.searchParams.get('nfc');
+    if (token && token.trim()) {
+      const cleaned = token.trim();
+      saveNfcSessionToken(cleaned);
+      url.searchParams.delete('nfc');
+      const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+      window.history.replaceState({}, '', nextUrl);
+      return cleaned;
+    }
+  } catch {}
+  return null;
+}
+
+export function getValidNfcSession(
+  requiredToken?: string,
+  nowMs: number = Date.now()
+): { verified: boolean; remainingSeconds: number } {
+  if (!requiredToken || typeof window === 'undefined') {
+    return { verified: false, remainingSeconds: 0 };
+  }
+  try {
+    const raw = sessionStorage.getItem(NFC_SESSION_KEY);
+    if (!raw) return { verified: false, remainingSeconds: 0 };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.token !== 'string' || typeof parsed.capturedAt !== 'number') {
+      return { verified: false, remainingSeconds: 0 };
+    }
+    const elapsed = nowMs - parsed.capturedAt;
+    if (parsed.token.trim() === requiredToken.trim() && elapsed >= 0 && elapsed < NFC_SESSION_TTL_MS) {
+      return {
+        verified: true,
+        remainingSeconds: Math.max(1, Math.ceil((NFC_SESSION_TTL_MS - elapsed) / 1000)),
+      };
+    }
+  } catch {}
+  return { verified: false, remainingSeconds: 0 };
+}
+
+export function clearNfcSessionToken(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    sessionStorage.removeItem(NFC_SESSION_KEY);
+  } catch {}
+}
 
 export function getEmptyStoreOpsState(): StoreOpsState {
   return {
@@ -178,6 +271,11 @@ export function getEmptyStoreOpsState(): StoreOpsState {
     tempLogs: [],
     warehouseSnapshots: {},
     warehouseAlerts: [],
+    nfcConfig: {
+      enabled: false,
+      token: '',
+      updatedAt: 0,
+    },
     updatedAt: 0,
   };
 }
@@ -192,6 +290,14 @@ export function readStoreOpsState(): StoreOpsState {
       tempLogs: Array.isArray(parsed.tempLogs) ? parsed.tempLogs : [],
       warehouseSnapshots: parsed.warehouseSnapshots && typeof parsed.warehouseSnapshots === 'object' ? parsed.warehouseSnapshots : {},
       warehouseAlerts: Array.isArray(parsed.warehouseAlerts) ? parsed.warehouseAlerts : [],
+      nfcConfig:
+        parsed.nfcConfig && typeof parsed.nfcConfig === 'object'
+          ? {
+              enabled: Boolean(parsed.nfcConfig.enabled),
+              token: typeof parsed.nfcConfig.token === 'string' ? parsed.nfcConfig.token : '',
+              updatedAt: typeof parsed.nfcConfig.updatedAt === 'number' ? parsed.nfcConfig.updatedAt : 0,
+            }
+          : { enabled: false, token: '', updatedAt: 0 },
       updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
     };
   } catch {
@@ -213,6 +319,7 @@ export function writeStoreOpsState(state: StoreOpsState): void {
       warehouseAlerts: [...state.warehouseAlerts]
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         .slice(0, 80),
+      nfcConfig: state.nfcConfig || { enabled: false, token: '', updatedAt: 0 },
       updatedAt: state.updatedAt || Date.now(),
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
@@ -262,6 +369,13 @@ export function mergeStoreOpsStates(local: StoreOpsState, remote: StoreOpsState)
     }
   });
 
+  const localNfc = local.nfcConfig;
+  const remoteNfc = remote.nfcConfig;
+  let mergedNfc = localNfc || { enabled: false, token: '', updatedAt: 0 };
+  if (remoteNfc && (remoteNfc.updatedAt || 0) >= (mergedNfc.updatedAt || 0)) {
+    mergedNfc = remoteNfc;
+  }
+
   return {
     attendance: Array.from(attMap.values()).sort(
       (a, b) => new Date(b.clockInAt).getTime() - new Date(a.clockInAt).getTime()
@@ -273,6 +387,7 @@ export function mergeStoreOpsStates(local: StoreOpsState, remote: StoreOpsState)
     warehouseAlerts: Array.from(alertMap.values()).sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     ),
+    nfcConfig: mergedNfc,
     updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
   };
 }

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Thermometer, AlertTriangle, Clock, CheckCircle2, Send } from 'lucide-react';
+import { Thermometer, Clock, CheckCircle2, Send } from 'lucide-react';
 import {
   EQUIPMENT_LIST,
   EquipmentKey,
@@ -139,17 +139,16 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
       const prev = prevReadings[eq.key];
       const prevTxt = prev !== undefined ? ` (직전 ${prev}℃)` : '';
       return anom
-        ? `- 🚨 **${eq.label}: ${val}℃**${prevTxt} — *${anom.reason}*`
+        ? `- 🔔 **${eq.label}: ${val}℃**${prevTxt} (${anom.reason})`
         : `- ✅ ${eq.label}: **${val}℃**${prevTxt}`;
     });
 
     if (needRecheck) {
-      soundManager.playAlert();
+      soundManager.playSaveSuccess();
       const recheckTimeStr = formatTimeShort(recheckDueIso!);
       const warnMsg = [
-        `🚨 **[설비 온도 이상 / 재체크 경고]** — ${formatKstDateTime(now)}`,
-        `• **근무자**: ${workerName}`,
-        `• **조치 안내**: 근무자에게 **30분 뒤(${recheckTimeStr}) 재체크** 요청됨`,
+        `🌡️ **[설비 온도 재확인 알림]** — ${formatKstDateTime(now)}`,
+        `• **근무자**: ${workerName} (30분 뒤 ${recheckTimeStr} 재체크 안내됨)`,
         `────────────────────────`,
         ...readingLines,
         note.trim() ? `\n• **메모**: ${note.trim()}` : '',
@@ -167,7 +166,7 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
           ),
         ],
       });
-      onToast('⚠️ 온도 이상/재체크 알림 전송됨', `30분 뒤(${recheckTimeStr}) 다시 체크해 주세요!`);
+      onToast('🌡️ 온도 기록 완료!', `30분 뒤(${recheckTimeStr}) 한 번 더 확인해 주세요`);
     } else {
       soundManager.playSaveSuccess();
       const normalMsg = [
@@ -219,48 +218,45 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
         </div>
       </div>
 
-      {/* 방금 제출 시 이상/재체크 안내 배너 */}
+      {/* 방금 제출 시 부드러운 약간 붉은색 재확인 안내 배너 */}
       {lastSubmittedWarning && (
-        <div className="bg-rose-50 border-2 border-rose-300 rounded-3xl p-4 space-y-2">
+        <div className="bg-rose-50/80 border border-rose-200 rounded-3xl p-4 space-y-2.5">
           <div className="flex items-center gap-2 text-rose-800 font-extrabold text-sm">
-            <AlertTriangle className="w-5 h-5 shrink-0" />
-            <span>기존 온도와 다르거나 미표시 설비가 있습니다!</span>
+            <Clock className="w-5 h-5 text-rose-500 shrink-0" />
+            <span>온도 재확인 안내</span>
           </div>
-          <ul className="text-xs text-rose-700 space-y-1 pl-1">
+          <ul className="text-xs text-rose-800/90 space-y-1 pl-1">
             {lastSubmittedWarning.reasons.map((r, idx) => (
               <li key={idx}>• {r}</li>
             ))}
           </ul>
-          <div className="bg-white rounded-2xl px-3.5 py-2.5 border border-rose-200 flex items-center justify-between text-xs">
-            <span className="font-bold text-rose-900">
-              <Clock className="w-3.5 h-3.5 inline mr-1 -mt-0.5" />
-              30분 뒤 다시 체크해서 입력해 주세요!
-            </span>
-            <span className="font-extrabold text-rose-700 tabular">
-              예정 {lastSubmittedWarning.recheckTime}
-            </span>
+          <div className="bg-white rounded-2xl px-3.5 py-2.5 border border-rose-200/80 space-y-1.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-ink">
+                🕒 30분 뒤 한 번 더 체크해 주세요!
+              </span>
+              <span className="font-extrabold text-rose-700 bg-rose-100/80 px-2 py-0.5 rounded-lg tabular shrink-0">
+                예정 {lastSubmittedWarning.recheckTime}
+              </span>
+            </div>
+            <p className="text-[11px] font-semibold text-ink-soft leading-relaxed">
+              📞 30분 뒤 재체크 때도 계속 이상하면 점장님께 전화나 카톡으로 연락해 주세요.
+            </p>
           </div>
         </div>
       )}
 
-      {/* 5개 설비 입력 카드 */}
+      {/* 5개 설비 입력 카드 (입력 중에는 거부감 없도록 평소와 동일한 차분한 스타일 유지) */}
       <div className="bg-surface border border-line rounded-3xl p-4 sm:p-5 shadow-sm space-y-3.5">
         {EQUIPMENT_LIST.map((eq) => {
           const valStr = inputs[eq.key];
           const isUnreadable = unreadable[eq.key];
-          const anom = liveAnomalies.find((a) => a.key === eq.key);
           const prev = prevReadings[eq.key];
 
           return (
             <div
               key={eq.key}
-              className={`p-3.5 rounded-2xl border transition-colors ${
-                anom
-                  ? 'bg-rose-50/70 border-rose-300'
-                  : isUnreadable
-                  ? 'bg-amber-50/70 border-amber-300'
-                  : 'bg-canvas border-line/80'
-              }`}
+              className="p-3.5 rounded-2xl border bg-canvas border-line/80 transition-colors"
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="min-w-0">
@@ -301,8 +297,6 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
                     className={`w-full h-11 pl-3.5 pr-9 rounded-xl border text-base font-extrabold tabular focus:outline-none focus:ring-2 ${
                       isUnreadable
                         ? 'bg-sunken border-line text-ink-faint'
-                        : anom
-                        ? 'bg-white border-rose-400 text-rose-700 focus:ring-rose-400'
                         : 'bg-white border-line text-ink focus:ring-cyan-500'
                     }`}
                   />
@@ -319,20 +313,13 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
                   }}
                   className={`h-11 px-3 rounded-xl text-xs font-bold border transition-colors shrink-0 ${
                     isUnreadable
-                      ? 'bg-amber-500 text-white border-amber-500'
+                      ? 'bg-slate-600 text-white border-slate-600'
                       : 'bg-white text-ink-soft border-line hover:bg-sunken'
                   }`}
                 >
                   {isUnreadable ? '⏳ 안 뜸 체크됨' : '안 뜸'}
                 </button>
               </div>
-
-              {anom && (
-                <p className="mt-2 text-[11px] font-bold text-rose-700 flex items-center gap-1">
-                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{anom.reason} → 제출 시 30분 뒤 재체크 경고 발송</span>
-                </p>
-              )}
             </div>
           );
         })}
@@ -355,17 +342,11 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
           className={`w-full h-13 rounded-2xl font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 transition-all ${
             filledCount === 0
               ? 'bg-sunken text-ink-faint cursor-not-allowed'
-              : liveAnomalies.length > 0 || unreadableList.length > 0
-              ? 'bg-rose-600 hover:bg-rose-700 text-white'
               : 'bg-cyan-600 hover:bg-cyan-700 text-white'
           }`}
         >
           <Send className="w-4 h-4" />
-          <span>
-            {liveAnomalies.length > 0 || unreadableList.length > 0
-              ? `⚠️ 이상/재체크 알림 포함 저장 (${filledCount}/5)`
-              : `🌡️ 설비 온도 기록 및 전송 (${filledCount}/5)`}
-          </span>
+          <span>{`🌡️ 설비 온도 기록 및 저장 (${filledCount}/5)`}</span>
         </button>
       </div>
 
@@ -386,8 +367,8 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
                   {formatTimeShort(log.checkedAt)} · {log.workerName}
                 </span>
                 {log.anomalies && log.anomalies.length > 0 ? (
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
-                    경고 {log.anomalies.length}건
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                    재확인 {log.anomalies.length}건
                   </span>
                 ) : (
                   <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
