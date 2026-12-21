@@ -294,58 +294,60 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
         )}
       </div>
 
-      {/* 1. 창고 현황판 */}
+      {/* 1. 창고 현황판 (7컷 전체 현황) */}
       {subTab === 'WAREHOUSE' && (
         <div className="space-y-5">
-          {/* ㄱ자 4구역 사진 현황 */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {WAREHOUSE_ZONES.map((z) => {
               const snap = storeOps.warehouseSnapshots[z.id];
+              const latestPhoto = snap?.photos?.[0];
               return (
-                <div key={z.id} className="bg-surface border border-line rounded-3xl p-4 shadow-sm space-y-3">
+                <div key={z.id} className="bg-surface border border-line rounded-3xl p-4 shadow-sm space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-sm font-extrabold text-ink">{z.title}</h3>
-                      <p className="text-[11px] text-ink-faint">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-ink text-white tabular">
+                          {z.stepNumber}번
+                        </span>
+                        <h3 className="text-sm font-extrabold text-ink truncate">{z.title}</h3>
+                      </div>
+                      <p className="text-[11px] text-ink-faint mt-0.5">
                         {snap
-                          ? `최근 촬영: ${snap.workerName} · ${snap.updatedAt.slice(0, 10)} ${formatTimeKst(snap.updatedAt)}`
+                          ? `${snap.workerName} · ${snap.updatedAt.slice(0, 10)} ${formatTimeKst(snap.updatedAt)}`
                           : '아직 촬영된 사진이 없습니다'}
                       </p>
                     </div>
                     <span
-                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
-                        snap ? 'bg-emerald-50 text-emerald-700' : 'bg-sunken text-ink-faint'
+                      className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${
+                        z.orientation === 'PORTRAIT'
+                          ? 'bg-indigo-50 text-indigo-700'
+                          : 'bg-amber-50 text-amber-800'
                       }`}
                     >
-                      {snap ? `${snap.photos.length}장` : '미촬영'}
+                      {z.orientation === 'PORTRAIT' ? '↕️ 세로' : '↔️ 가로'}
                     </span>
                   </div>
 
                   {snap?.note && (
-                    <p className="text-xs bg-canvas px-3 py-2 rounded-xl border border-line/70 text-ink-soft">
+                    <p className="text-xs bg-canvas px-3 py-1.5 rounded-xl border border-line/70 text-ink-soft truncate">
                       💬 {snap.note}
                     </p>
                   )}
 
-                  {snap && snap.photos.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-2">
-                      {snap.photos.map((src, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setZoomPhoto({ src, title: `${z.title} (${idx + 1}번 컷)` })}
-                          className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-line hover:opacity-90 transition-opacity"
-                        >
-                          <img src={src} alt={`${z.title} ${idx + 1}`} className="w-full h-full object-cover" />
-                          <span className="absolute bottom-1.5 right-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink/70 text-white">
-                            {idx + 1}컷
-                          </span>
-                        </button>
-                      ))}
-                    </div>
+                  {latestPhoto ? (
+                    <button
+                      type="button"
+                      onClick={() => setZoomPhoto({ src: latestPhoto, title: `${z.stepNumber}번 · ${z.title}` })}
+                      className="w-full relative aspect-[4/3] rounded-2xl overflow-hidden border border-line hover:opacity-90 transition-opacity bg-ink/5"
+                    >
+                      <img src={latestPhoto} alt={z.title} className="w-full h-full object-cover" />
+                      <span className="absolute bottom-1.5 right-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-ink/70 text-white">
+                        확대 보기
+                      </span>
+                    </button>
                   ) : (
-                    <div className="h-28 rounded-2xl bg-canvas border border-dashed border-line flex items-center justify-center text-xs text-ink-faint">
-                      근무자 앱 [창고 모니터링]에서 촬영 시 여기에 표시됩니다
+                    <div className="h-28 rounded-2xl bg-canvas border border-dashed border-line flex items-center justify-center text-xs text-ink-faint text-center px-3">
+                      근무자 앱 [창고 7컷 촬영]에서 전송 시 표시됩니다
                     </div>
                   )}
                 </div>

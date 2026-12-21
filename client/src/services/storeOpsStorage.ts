@@ -1,4 +1,11 @@
-export type WarehouseZoneId = 'SHELF_A_SHORT' | 'SHELF_B_LONG' | 'FLOOR_BOX' | 'WALKIN_INSIDE';
+export type WarehouseZoneId =
+  | 'SHOT_1_LONG_LEFT'
+  | 'SHOT_2_LONG_RIGHT'
+  | 'SHOT_3_INNER_TOP'
+  | 'SHOT_4_INNER_BOTTOM'
+  | 'SHOT_5_DEAD_END'
+  | 'SHOT_6_ENTRANCE_TOP'
+  | 'SHOT_7_ENTRANCE_BOTTOM';
 
 export type WarehouseAlertTag = 'NOT_DISPLAYED' | 'OVERSTOCK' | 'EXPIRY_SOON';
 
@@ -122,35 +129,77 @@ export interface TempLogEntry {
 
 export interface WarehouseZoneConfig {
   id: WarehouseZoneId;
+  stepNumber: number;
   shortLabel: string;
   title: string;
+  orientation: 'PORTRAIT' | 'LANDSCAPE';
+  standPosition: string;
   description: string;
 }
 
 export const WAREHOUSE_ZONES: WarehouseZoneConfig[] = [
   {
-    id: 'SHELF_A_SHORT',
-    shortLabel: 'ㄱ자 선반 A',
-    title: 'ㄱ자 선반 A (입구 · 짧은쪽)',
-    description: '좁은 통로이므로 상단 → 중단 → 하단 2~3장 나눠 촬영하세요',
+    id: 'SHOT_1_LONG_LEFT',
+    stepNumber: 1,
+    shortLabel: '긴 벽 · 왼쪽',
+    title: '긴 벽 선반 · 왼쪽',
+    orientation: 'PORTRAIT',
+    standPosition: '창고 출입구 바로 앞',
+    description: '출입구 바로 앞에서 정면 긴 벽 왼쪽 칸을 위아래로 한 번에 찍어주세요',
   },
   {
-    id: 'SHELF_B_LONG',
-    shortLabel: 'ㄱ자 선반 B',
-    title: 'ㄱ자 선반 B (안쪽 · 긴쪽)',
-    description: '선반이 길고 높으므로 좌/우·상/하 2~4장 나눠 촬영하세요',
+    id: 'SHOT_2_LONG_RIGHT',
+    stepNumber: 2,
+    shortLabel: '긴 벽 · 오른쪽',
+    title: '긴 벽 선반 · 오른쪽',
+    orientation: 'PORTRAIT',
+    standPosition: 'ㄱ자 꺾이는 코너 (입구 왼쪽 선반 앞)',
+    description: 'ㄱ자 꺾이는 코너에 서서 긴 벽 오른쪽 칸을 위아래로 찍어주세요',
   },
   {
-    id: 'FLOOR_BOX',
-    shortLabel: '바닥 · 박스',
-    title: '바닥 · 생수 · 박스 구역',
-    description: '생수 번들, 입고 박스, 바닥 적재 재고 상태 촬영',
+    id: 'SHOT_3_INNER_TOP',
+    stepNumber: 3,
+    shortLabel: '안쪽 벽 · 상단',
+    title: '안쪽 벽 선반 · 상단',
+    orientation: 'LANDSCAPE',
+    standPosition: 'ㄱ자 바깥쪽 모서리',
+    description: '바깥쪽 모서리에 서서 안쪽 벽 선반 위쪽 절반을 가로로 찍어주세요',
   },
   {
-    id: 'WALKIN_INSIDE',
-    shortLabel: '워크인 내부',
-    title: '워크인 쿨러 내부 (음료 · 주류)',
-    description: '음료/주류 재고 박스 및 내부 선반 상태 촬영',
+    id: 'SHOT_4_INNER_BOTTOM',
+    stepNumber: 4,
+    shortLabel: '안쪽 벽 · 하단',
+    title: '안쪽 벽 선반 · 하단',
+    orientation: 'LANDSCAPE',
+    standPosition: '같은 자리 (ㄱ자 바깥쪽 모서리)',
+    description: '같은 자리에서 안쪽 벽 선반 아래쪽 절반을 가로로 찍어주세요',
+  },
+  {
+    id: 'SHOT_5_DEAD_END',
+    stepNumber: 5,
+    shortLabel: '막다른 끝 벽',
+    title: '막다른 끝 벽 선반',
+    orientation: 'PORTRAIT',
+    standPosition: '안쪽 좁은 통로 중앙',
+    description: '안쪽 좁은 통로로 들어가 정면 막다른 끝 벽면을 위아래로 찍어주세요',
+  },
+  {
+    id: 'SHOT_6_ENTRANCE_TOP',
+    stepNumber: 6,
+    shortLabel: '입구 왼쪽 · 상단',
+    title: '출입구 왼쪽 선반 · 상단',
+    orientation: 'LANDSCAPE',
+    standPosition: '같은 자리 (안쪽 좁은 통로)',
+    description: '안쪽 통로에서 출입구 쪽을 보며 왼쪽 선반 위쪽 절반을 가로로 찍어주세요',
+  },
+  {
+    id: 'SHOT_7_ENTRANCE_BOTTOM',
+    stepNumber: 7,
+    shortLabel: '입구 왼쪽 · 하단',
+    title: '출입구 왼쪽 선반 · 하단',
+    orientation: 'LANDSCAPE',
+    standPosition: '같은 자리 (찍고 바로 나오면 완료!)',
+    description: '같은 자리에서 왼쪽 선반 아래쪽 절반을 가로로 찍어주세요',
   },
 ];
 

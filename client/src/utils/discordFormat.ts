@@ -184,7 +184,7 @@ export async function sendDiscordWithImages(
   try {
     const form = new FormData();
     form.append('payload_json', JSON.stringify({ content: message.slice(0, 1950) }));
-    imageDataUrls.slice(0, 6).forEach((dataUrl, idx) => {
+    imageDataUrls.slice(0, 10).forEach((dataUrl, idx) => {
       const blob = dataUrlToBlob(dataUrl);
       if (blob) {
         form.append(`files[${idx}]`, blob, `${filePrefix}_${idx + 1}.jpg`);

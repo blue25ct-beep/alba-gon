@@ -4,10 +4,12 @@ import {
   Package,
   AlertTriangle,
   Check,
-  Trash2,
-  Plus,
   Send,
   ScanLine,
+  RotateCcw,
+  MapPin,
+  Smartphone,
+  CheckCircle2,
 } from 'lucide-react';
 import { Product } from '../types';
 import {
@@ -83,6 +85,196 @@ function formatDaysAgo(iso?: string): string {
   return `${days}일 전`;
 }
 
+// 7컷 각 스텝별 SVG 평면도 서는 위치(dot) 및 카메라 방향 화살표 좌표
+const STEP_MAP_GUIDE: Record<
+  WarehouseZoneId,
+  { standX: number; standY: number; aimX: number; aimY: number; targetRect: string }
+> = {
+  SHOT_1_LONG_LEFT: { standX: 125, standY: 255, aimX: 125, aimY: 78, targetRect: 'LONG_LEFT' },
+  SHOT_2_LONG_RIGHT: { standX: 112, standY: 112, aimX: 252, aimY: 74, targetRect: 'LONG_RIGHT' },
+  SHOT_3_INNER_TOP: { standX: 170, standY: 82, aimX: 258, aimY: 126, targetRect: 'INNER_WALL' },
+  SHOT_4_INNER_BOTTOM: { standX: 170, standY: 82, aimX: 258, aimY: 126, targetRect: 'INNER_WALL' },
+  SHOT_5_DEAD_END: { standX: 250, standY: 100, aimX: 336, aimY: 100, targetRect: 'DEAD_END' },
+  SHOT_6_ENTRANCE_TOP: { standX: 262, standY: 102, aimX: 78, aimY: 185, targetRect: 'ENTRANCE_LEFT' },
+  SHOT_7_ENTRANCE_BOTTOM: { standX: 262, standY: 102, aimX: 78, aimY: 185, targetRect: 'ENTRANCE_LEFT' },
+};
+
+const WarehouseGuidedMinimap: React.FC<{
+  activeZoneId: WarehouseZoneId;
+  capturedMap: Partial<Record<WarehouseZoneId, { thumb: string; hiRes: string }>>;
+}> = ({ activeZoneId, capturedMap }) => {
+  const guide = STEP_MAP_GUIDE[activeZoneId];
+
+  const isDoneLongLeft = Boolean(capturedMap.SHOT_1_LONG_LEFT);
+  const isDoneLongRight = Boolean(capturedMap.SHOT_2_LONG_RIGHT);
+  const isDoneInner = Boolean(capturedMap.SHOT_3_INNER_TOP && capturedMap.SHOT_4_INNER_BOTTOM);
+  const isDoneDeadEnd = Boolean(capturedMap.SHOT_5_DEAD_END);
+  const isDoneEntrance = Boolean(capturedMap.SHOT_6_ENTRANCE_TOP && capturedMap.SHOT_7_ENTRANCE_BOTTOM);
+
+  const getFill = (key: string, done: boolean) => {
+    if (guide.targetRect === key) return '#059669';
+    if (done) return '#bbf7d0';
+    return '#e2e8f0';
+  };
+  const getTextFill = (key: string, done: boolean) => {
+    if (guide.targetRect === key) return '#ffffff';
+    if (done) return '#065f46';
+    return '#475569';
+  };
+
+  return (
+    <div className="bg-canvas border border-line rounded-2xl p-2.5">
+      <div className="flex items-center justify-between text-[10px] font-bold text-ink-faint px-1 mb-1.5">
+        <span>🗺️ ㄱ자 창고 촬영 위치 안내</span>
+        <span className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-rose-500 inline-block" /> 서는 곳
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="w-2 h-2 rounded-sm bg-emerald-600 inline-block" /> 찍을 선반
+          </span>
+        </span>
+      </div>
+
+      <svg viewBox="0 0 380 295" className="w-full h-auto bg-white rounded-xl border border-line/70">
+        <defs>
+          <marker
+            id="wh-arrow"
+            viewBox="0 0 10 10"
+            refX="7"
+            refY="5"
+            markerWidth="6"
+            markerHeight="6"
+            orient="auto"
+          >
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="#e11d48" />
+          </marker>
+        </defs>
+
+        {/* ㄱ자 창고 통로 외곽 */}
+        <path
+          d="M 28 24 L 352 24 L 352 154 L 184 154 L 184 276 L 28 276 Z"
+          fill="#f8fafc"
+          stroke="#cbd5e1"
+          strokeWidth="2"
+        />
+
+        {/* 출입구 */}
+        <rect x="64" y="264" width="84" height="20" rx="5" fill="#0f172a" />
+        <text x="106" y="278" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontWeight="800">
+          🚪 출입구
+        </text>
+
+        {/* 긴 벽 · 왼쪽 (1) */}
+        <rect
+          x="74"
+          y="30"
+          width="102"
+          height="36"
+          rx="6"
+          fill={getFill('LONG_LEFT', isDoneLongLeft)}
+          stroke={guide.targetRect === 'LONG_LEFT' ? '#047857' : '#94a3b8'}
+          strokeWidth="1.5"
+        />
+        <text x="125" y="46" textAnchor="middle" fill={getTextFill('LONG_LEFT', isDoneLongLeft)} fontSize="9.5" fontWeight="800">
+          긴 벽 · 왼쪽
+        </text>
+        <text x="125" y="58" textAnchor="middle" fill={getTextFill('LONG_LEFT', isDoneLongLeft)} fontSize="8" fontWeight="700">
+          {isDoneLongLeft ? '✓ 완료' : '① 세로'}
+        </text>
+
+        {/* 긴 벽 · 오른쪽 (2) */}
+        <rect
+          x="182"
+          y="30"
+          width="126"
+          height="36"
+          rx="6"
+          fill={getFill('LONG_RIGHT', isDoneLongRight)}
+          stroke={guide.targetRect === 'LONG_RIGHT' ? '#047857' : '#94a3b8'}
+          strokeWidth="1.5"
+        />
+        <text x="245" y="46" textAnchor="middle" fill={getTextFill('LONG_RIGHT', isDoneLongRight)} fontSize="9.5" fontWeight="800">
+          긴 벽 · 오른쪽
+        </text>
+        <text x="245" y="58" textAnchor="middle" fill={getTextFill('LONG_RIGHT', isDoneLongRight)} fontSize="8" fontWeight="700">
+          {isDoneLongRight ? '✓ 완료' : '② 세로'}
+        </text>
+
+        {/* 막다른 끝 벽 (5) */}
+        <rect
+          x="314"
+          y="30"
+          width="32"
+          height="118"
+          rx="6"
+          fill={getFill('DEAD_END', isDoneDeadEnd)}
+          stroke={guide.targetRect === 'DEAD_END' ? '#047857' : '#94a3b8'}
+          strokeWidth="1.5"
+        />
+        <text x="330" y="84" textAnchor="middle" fill={getTextFill('DEAD_END', isDoneDeadEnd)} fontSize="8.5" fontWeight="800">
+          끝 벽
+        </text>
+        <text x="330" y="98" textAnchor="middle" fill={getTextFill('DEAD_END', isDoneDeadEnd)} fontSize="7.5" fontWeight="700">
+          {isDoneDeadEnd ? '✓' : '⑤세로'}
+        </text>
+
+        {/* 안쪽 벽 상/하 (3, 4) */}
+        <rect
+          x="194"
+          y="118"
+          width="114"
+          height="30"
+          rx="6"
+          fill={getFill('INNER_WALL', isDoneInner)}
+          stroke={guide.targetRect === 'INNER_WALL' ? '#047857' : '#94a3b8'}
+          strokeWidth="1.5"
+        />
+        <text x="251" y="131" textAnchor="middle" fill={getTextFill('INNER_WALL', isDoneInner)} fontSize="9" fontWeight="800">
+          안쪽 벽 (상/하)
+        </text>
+        <text x="251" y="142" textAnchor="middle" fill={getTextFill('INNER_WALL', isDoneInner)} fontSize="7.5" fontWeight="700">
+          {isDoneInner ? '✓ 완료' : '③상 · ④하 가로'}
+        </text>
+
+        {/* 출입구 왼쪽 선반 상/하 (6, 7) */}
+        <rect
+          x="34"
+          y="108"
+          width="38"
+          height="148"
+          rx="6"
+          fill={getFill('ENTRANCE_LEFT', isDoneEntrance)}
+          stroke={guide.targetRect === 'ENTRANCE_LEFT' ? '#047857' : '#94a3b8'}
+          strokeWidth="1.5"
+        />
+        <text x="53" y="170" textAnchor="middle" fill={getTextFill('ENTRANCE_LEFT', isDoneEntrance)} fontSize="8.5" fontWeight="800">
+          출입구
+        </text>
+        <text x="53" y="182" textAnchor="middle" fill={getTextFill('ENTRANCE_LEFT', isDoneEntrance)} fontSize="8.5" fontWeight="800">
+          왼쪽
+        </text>
+        <text x="53" y="196" textAnchor="middle" fill={getTextFill('ENTRANCE_LEFT', isDoneEntrance)} fontSize="7.5" fontWeight="700">
+          {isDoneEntrance ? '✓' : '⑥⑦가로'}
+        </text>
+
+        {/* 촬영 방향 화살표 & 서는 위치 */}
+        <line
+          x1={guide.standX}
+          y1={guide.standY}
+          x2={guide.aimX}
+          y2={guide.aimY}
+          stroke="#e11d48"
+          strokeWidth="2.5"
+          strokeDasharray="4,3"
+          markerEnd="url(#wh-arrow)"
+        />
+        <circle cx={guide.standX} cy={guide.standY} r="7" fill="#e11d48" stroke="#ffffff" strokeWidth="2" />
+      </svg>
+    </div>
+  );
+};
+
 export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
   workerName,
   products,
@@ -92,10 +284,11 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
   onToast,
 }) => {
   const [subTab, setSubTab] = useState<'PHOTOS' | 'ALERTS'>('PHOTOS');
-  const [selectedZone, setSelectedZone] = useState<WarehouseZoneId>('SHELF_A_SHORT');
-  // 각 촬영본: thumb(MQTT/관리자용 경량) + hiRes(디스코드 고화질 첨부용)
-  const [draftPhotos, setDraftPhotos] = useState<Array<{ thumb: string; hiRes: string }>>([]);
-  const [zoneNote, setZoneNote] = useState('');
+  const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [capturedMap, setCapturedMap] = useState<
+    Partial<Record<WarehouseZoneId, { thumb: string; hiRes: string }>>
+  >({});
+  const [tourNote, setTourNote] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -106,63 +299,96 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
   const [alertTag, setAlertTag] = useState<WarehouseAlertTag>('NOT_DISPLAYED');
   const [alertMemo, setAlertMemo] = useState('');
 
-  const activeZoneConfig = WAREHOUSE_ZONES.find((z) => z.id === selectedZone)!;
-  const activeSnapshot = storeOps.warehouseSnapshots[selectedZone];
+  const activeZone = WAREHOUSE_ZONES[activeIndex] || WAREHOUSE_ZONES[0];
+  const currentCaptured = capturedMap[activeZone.id];
+  const capturedCount = WAREHOUSE_ZONES.filter((z) => Boolean(capturedMap[z.id])).length;
+  const allCaptured = capturedCount === WAREHOUSE_ZONES.length;
 
   const activeAlerts = useMemo(
     () => storeOps.warehouseAlerts.filter((a) => !a.resolvedAt),
     [storeOps.warehouseAlerts]
   );
 
-  const handleFilesSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    const remain = Math.max(0, 4 - draftPhotos.length);
-    const chosen = Array.from(files).slice(0, remain);
+  const handlePhotoCaptured = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
     try {
-      const processed = await Promise.all(
-        chosen.map(async (f) => ({
-          thumb: await compressImageFile(f, 420, 0.48),
-          hiRes: await compressImageFile(f, 1600, 0.85),
-        }))
-      );
-      setDraftPhotos((prev) => [...prev, ...processed].slice(0, 4));
+      const [thumb, hiRes] = await Promise.all([
+        compressImageFile(file, 420, 0.48),
+        compressImageFile(file, 1600, 0.85),
+      ]);
+
+      const nextMap = {
+        ...capturedMap,
+        [activeZone.id]: { thumb, hiRes },
+      };
+      setCapturedMap(nextMap);
       soundManager.playScanSuccess();
+
+      // 아직 안 찍은 다음 컷으로 자동 이동
+      const nextMissingIdx = WAREHOUSE_ZONES.findIndex(
+        (z, idx) => idx > activeIndex && !nextMap[z.id]
+      );
+      const wrapMissingIdx =
+        nextMissingIdx >= 0
+          ? nextMissingIdx
+          : WAREHOUSE_ZONES.findIndex((z) => !nextMap[z.id]);
+
+      if (wrapMissingIdx >= 0) {
+        const nextZone = WAREHOUSE_ZONES[wrapMissingIdx];
+        setActiveIndex(wrapMissingIdx);
+        onToast(
+          `✅ ${activeZone.stepNumber}/7 완료!`,
+          `다음: ${nextZone.stepNumber}번 ${nextZone.title} (${nextZone.orientation === 'PORTRAIT' ? '세로' : '가로'})`
+        );
+      } else {
+        onToast('🎉 7/7 촬영 완료!', '아래 [한 번에 전송] 버튼을 눌러주세요.');
+      }
     } catch (err) {
       console.error('Image compress error:', err);
+      onToast('사진 처리 오류', '다시 촬영해 주세요.');
     } finally {
       e.target.value = '';
     }
   };
 
-  const handleSaveZoneSnapshot = async () => {
-    if (draftPhotos.length === 0 || isUploading) return;
+  const handleUploadAllShots = async () => {
+    if (capturedCount === 0 || isUploading) return;
     setIsUploading(true);
     try {
       const nowIso = new Date().toISOString();
+      const nextSnapshots = { ...storeOps.warehouseSnapshots };
+      const orderedHiRes: string[] = [];
+      const capturedLabels: string[] = [];
+
+      WAREHOUSE_ZONES.forEach((z) => {
+        const shot = capturedMap[z.id];
+        if (!shot) return;
+        nextSnapshots[z.id] = {
+          zoneId: z.id,
+          photos: [shot.thumb],
+          workerName: workerName || '근무자',
+          updatedAt: nowIso,
+          note: tourNote.trim() || undefined,
+        };
+        orderedHiRes.push(shot.hiRes);
+        capturedLabels.push(`${z.stepNumber}. ${z.title}`);
+      });
+
       const nextState: StoreOpsState = {
         ...storeOps,
-        warehouseSnapshots: {
-          ...storeOps.warehouseSnapshots,
-          [selectedZone]: {
-            zoneId: selectedZone,
-            photos: draftPhotos.map((p) => p.thumb),
-            workerName: workerName || '근무자',
-            updatedAt: nowIso,
-            note: zoneNote.trim() || undefined,
-          },
-        },
+        warehouseSnapshots: nextSnapshots,
         updatedAt: Date.now(),
       };
       onUpdateStoreOps(nextState);
-      cloudSyncService.broadcastStoreOpsPhotos(nextState.warehouseSnapshots);
+      cloudSyncService.broadcastStoreOpsPhotos(nextSnapshots);
 
       const msg = [
-        `📦 **[창고 모니터링 · ${activeZoneConfig.title}]** — ${formatKstDateTime()}`,
+        `📦 **[창고 전체 촬영 보고 · ${capturedCount}/${WAREHOUSE_ZONES.length}컷]** — ${formatKstDateTime()}`,
         `• **근무자**: ${workerName}`,
-        `• **촬영 장수**: ${draftPhotos.length}장 (고화질 분할 촬영)`,
-        zoneNote.trim() ? `• **메모**: ${zoneNote.trim()}` : '',
+        `• **촬영 순서**: ${capturedLabels.join(' → ')}`,
+        tourNote.trim() ? `• **메모**: ${tourNote.trim()}` : '',
       ]
         .filter(Boolean)
         .join('\n');
@@ -173,21 +399,18 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
         curSettings.discordWebhookUrl ||
         ''
       ).trim();
+
       if (webhookUrl) {
-        await sendDiscordWithImages(
-          webhookUrl,
-          msg,
-          draftPhotos.map((p) => p.hiRes),
-          selectedZone.toLowerCase()
-        );
+        await sendDiscordWithImages(webhookUrl, msg, orderedHiRes, 'warehouse_tour');
       } else {
         onSendDiscord(msg);
       }
 
       soundManager.playSaveSuccess();
-      setDraftPhotos([]);
-      setZoneNote('');
-      onToast(`📸 [${activeZoneConfig.shortLabel}] 저장 완료!`, '관리자 창고 현황판 & 디스코드 전송됨');
+      setCapturedMap({});
+      setTourNote('');
+      setActiveIndex(0);
+      onToast(`📸 창고 사진 ${capturedCount}장 전송 완료!`, '전용 디스코드 & 관리자 현황판 저장됨');
     } finally {
       setIsUploading(false);
     }
@@ -243,7 +466,7 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* 상단 2탭 전환: ㄱ자 창고 사진 vs 주의 재고 등록 */}
+      {/* 상단 2탭 전환: 7컷 순차 촬영 vs 주의 재고 등록 */}
       <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-sunken border border-line">
         <button
           type="button"
@@ -255,7 +478,7 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
           }`}
         >
           <Camera className="w-4 h-4" />
-          <span>ㄱ자 창고 사진</span>
+          <span>창고 7컷 촬영 ({capturedCount}/7)</span>
         </button>
         <button
           type="button"
@@ -273,96 +496,76 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
 
       {subTab === 'PHOTOS' ? (
         <div className="space-y-4">
-          {/* ㄱ자 창고 미니맵 */}
+          {/* 1~7단계 진행 인디케이터 */}
           <div className="bg-surface border border-line rounded-3xl p-4 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-extrabold text-ink">🗺️ ㄱ자 창고 구역 선택 (통로 40cm · 높이 2m)</h3>
-              <span className="text-[10px] font-bold text-ink-faint">구역당 2~4장 분할 촬영</span>
+              <span className="text-xs font-extrabold text-ink">
+                순서대로 7장만 찍으면 끝!
+              </span>
+              <span className="text-xs font-extrabold text-emerald-700 tabular">
+                {capturedCount} / 7 완료
+              </span>
             </div>
 
-            {/* 시각적 ㄱ자 배치도 */}
-            <div className="grid grid-cols-3 gap-2 p-2.5 rounded-2xl bg-canvas border border-line/80">
-              {/* 위 가로: ㄱ자 선반 A (입구 짧은쪽) + ㄱ자 선반 B (안쪽 긴쪽) */}
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedZone('SHELF_A_SHORT');
-                  setDraftPhotos([]);
-                }}
-                className={`col-span-1 p-2.5 rounded-xl border text-left transition-all ${
-                  selectedZone === 'SHELF_A_SHORT'
-                    ? 'bg-sage text-white border-sage-deep shadow-sm'
-                    : 'bg-white text-ink border-line hover:bg-sunken'
-                }`}
-              >
-                <p className="text-[11px] font-extrabold leading-tight">ㄱ자 선반 A</p>
-                <p className={`text-[10px] mt-0.5 ${selectedZone === 'SHELF_A_SHORT' ? 'text-white/85' : 'text-ink-faint'}`}>
-                  짧은쪽 · {formatDaysAgo(storeOps.warehouseSnapshots.SHELF_A_SHORT?.updatedAt)}
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedZone('SHELF_B_LONG');
-                  setDraftPhotos([]);
-                }}
-                className={`col-span-2 p-2.5 rounded-xl border text-left transition-all ${
-                  selectedZone === 'SHELF_B_LONG'
-                    ? 'bg-sage text-white border-sage-deep shadow-sm'
-                    : 'bg-white text-ink border-line hover:bg-sunken'
-                }`}
-              >
-                <p className="text-[11px] font-extrabold leading-tight">ㄱ자 선반 B (안쪽 · 긴쪽)</p>
-                <p className={`text-[10px] mt-0.5 ${selectedZone === 'SHELF_B_LONG' ? 'text-white/85' : 'text-ink-faint'}`}>
-                  긴 선반 · {formatDaysAgo(storeOps.warehouseSnapshots.SHELF_B_LONG?.updatedAt)}
-                </p>
-              </button>
-
-              {/* 아래: 통로 + 바닥/박스 + 워크인 */}
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedZone('FLOOR_BOX');
-                  setDraftPhotos([]);
-                }}
-                className={`col-span-2 p-2.5 rounded-xl border text-left transition-all ${
-                  selectedZone === 'FLOOR_BOX'
-                    ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
-                    : 'bg-white text-ink border-line hover:bg-sunken'
-                }`}
-              >
-                <p className="text-[11px] font-extrabold leading-tight">📦 바닥 · 생수 · 박스 구역</p>
-                <p className={`text-[10px] mt-0.5 ${selectedZone === 'FLOOR_BOX' ? 'text-white/85' : 'text-ink-faint'}`}>
-                  {formatDaysAgo(storeOps.warehouseSnapshots.FLOOR_BOX?.updatedAt)}
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedZone('WALKIN_INSIDE');
-                  setDraftPhotos([]);
-                }}
-                className={`col-span-1 p-2.5 rounded-xl border text-left transition-all ${
-                  selectedZone === 'WALKIN_INSIDE'
-                    ? 'bg-blue-600 text-white border-blue-700 shadow-sm'
-                    : 'bg-white text-ink border-line hover:bg-sunken'
-                }`}
-              >
-                <p className="text-[11px] font-extrabold leading-tight">❄️ 워크인</p>
-                <p className={`text-[10px] mt-0.5 ${selectedZone === 'WALKIN_INSIDE' ? 'text-white/85' : 'text-ink-faint'}`}>
-                  {formatDaysAgo(storeOps.warehouseSnapshots.WALKIN_INSIDE?.updatedAt)}
-                </p>
-              </button>
+            <div className="grid grid-cols-7 gap-1.5">
+              {WAREHOUSE_ZONES.map((z, idx) => {
+                const done = Boolean(capturedMap[z.id]);
+                const isCur = idx === activeIndex;
+                return (
+                  <button
+                    key={z.id}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    className={`h-9 rounded-xl text-xs font-extrabold flex items-center justify-center transition-all border ${
+                      isCur
+                        ? 'bg-emerald-600 text-white border-emerald-700 scale-105 shadow-xs'
+                        : done
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                        : 'bg-canvas text-ink-faint border-line'
+                    }`}
+                    title={z.title}
+                  >
+                    {done && !isCur ? <Check className="w-4 h-4" /> : z.stepNumber}
+                  </button>
+                );
+              })}
             </div>
+
+            {/* 실시간 ㄱ자 평면도 가이드 */}
+            <WarehouseGuidedMinimap activeZoneId={activeZone.id} capturedMap={capturedMap} />
           </div>
 
-          {/* 선택된 구역 촬영 영역 */}
+          {/* 현재 찍을 컷 상세 가이드 & 원터치 촬영 카드 */}
           <div className="bg-surface border border-line rounded-3xl p-5 shadow-sm space-y-4">
-            <div>
-              <h3 className="text-sm font-extrabold text-ink">{activeZoneConfig.title}</h3>
-              <p className="text-[11px] text-ink-soft mt-0.5">{activeZoneConfig.description}</p>
+            <div className="flex items-start justify-between gap-2">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-ink text-white tabular">
+                    {activeZone.stepNumber} / 7컷
+                  </span>
+                  <span
+                    className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 ${
+                      activeZone.orientation === 'PORTRAIT'
+                        ? 'bg-indigo-100 text-indigo-800'
+                        : 'bg-amber-100 text-amber-900'
+                    }`}
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                    {activeZone.orientation === 'PORTRAIT' ? '↕️ 세로로 찍기' : '↔️ 가로로 찍기'}
+                  </span>
+                </div>
+                <h3 className="text-base font-extrabold text-ink pt-0.5">{activeZone.title}</h3>
+              </div>
+            </div>
+
+            <div className="bg-canvas border border-line/80 rounded-2xl p-3.5 space-y-1.5 text-xs">
+              <p className="font-extrabold text-ink flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-rose-500 shrink-0" />
+                <span>서는 위치: {activeZone.standPosition}</span>
+              </p>
+              <p className="text-ink-soft leading-relaxed pl-5 break-keep">
+                {activeZone.description}
+              </p>
             </div>
 
             <input
@@ -370,90 +573,129 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
               type="file"
               accept="image/*"
               capture="environment"
-              multiple
-              onChange={handleFilesSelected}
+              onChange={handlePhotoCaptured}
               className="hidden"
             />
 
-            {/* 촬영된 사진 그리드 (최대 4장) */}
-            <div className="grid grid-cols-2 gap-2.5">
-              {draftPhotos.map((p, idx) => (
-                <div key={idx} className="relative rounded-2xl overflow-hidden border border-line aspect-[4/3] bg-sunken">
-                  <img src={p.thumb} alt={`창고 ${idx + 1}`} className="w-full h-full object-cover" />
-                  <span className="absolute top-1.5 left-1.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-ink/75 text-white">
-                    {idx + 1}번 컷
+            {currentCaptured ? (
+              <div className="space-y-2.5">
+                <div className="relative rounded-2xl overflow-hidden border-2 border-emerald-400 bg-black/5 aspect-[4/3]">
+                  <img
+                    src={currentCaptured.thumb}
+                    alt={activeZone.title}
+                    className="w-full h-full object-contain bg-ink/5"
+                  />
+                  <span className="absolute top-2 left-2 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {activeZone.stepNumber}번 컷 촬영됨
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setDraftPhotos((prev) => prev.filter((_, i) => i !== idx))}
-                    className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-rose-600/90 text-white flex items-center justify-center"
-                    aria-label="삭제"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
                 </div>
-              ))}
-
-              {draftPhotos.length < 4 && (
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="rounded-2xl border-2 border-dashed border-sage/50 bg-sage-50/50 hover:bg-sage-50 aspect-[4/3] flex flex-col items-center justify-center gap-1.5 text-sage-deep transition-colors"
+                  className="w-full h-11 rounded-2xl bg-sunken hover:bg-line/70 text-ink font-extrabold text-xs flex items-center justify-center gap-1.5"
                 >
-                  <Plus className="w-6 h-6" />
-                  <span className="text-xs font-extrabold">
-                    {draftPhotos.length === 0 ? '사진 찍기 (상단)' : `사진 추가 (${draftPhotos.length}/4)`}
-                  </span>
-                  <span className="text-[10px] text-sage">상·중·하 나눠서 촬영</span>
+                  <RotateCcw className="w-4 h-4" />
+                  <span>이 컷만 다시 찍기</span>
                 </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base shadow-sm flex items-center justify-center gap-2 transition-all"
+              >
+                <Camera className="w-5 h-5" />
+                <span>
+                  {activeZone.stepNumber}번 컷 촬영하기 (
+                  {activeZone.orientation === 'PORTRAIT' ? '세로' : '가로'})
+                </span>
+              </button>
+            )}
+
+            {/* 직전 저장된 이 구역 참고 사진 (있을 때만 작게) */}
+            {storeOps.warehouseSnapshots[activeZone.id]?.photos?.[0] && !currentCaptured && (
+              <div className="pt-2 border-t border-line/70 flex items-center gap-3">
+                <img
+                  src={storeOps.warehouseSnapshots[activeZone.id]!.photos[0]}
+                  alt="직전 사진"
+                  className="w-14 h-14 rounded-xl object-cover border border-line shrink-0"
+                />
+                <div className="text-[11px] text-ink-faint">
+                  <p className="font-bold text-ink-soft">직전 촬영 참고</p>
+                  <p>
+                    {storeOps.warehouseSnapshots[activeZone.id]!.workerName} ·{' '}
+                    {formatDaysAgo(storeOps.warehouseSnapshots[activeZone.id]!.updatedAt)}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 촬영본 7컷 요약 & 한 번에 전송 카드 */}
+          <div className="bg-surface border border-line rounded-3xl p-4 shadow-sm space-y-3">
+            <div className="flex items-center justify-between text-xs font-extrabold">
+              <span className="text-ink">촬영한 사진 ({capturedCount}/7)</span>
+              {allCaptured && (
+                <span className="text-emerald-700">🎉 모두 촬영 완료!</span>
               )}
+            </div>
+
+            <div className="grid grid-cols-7 gap-1.5">
+              {WAREHOUSE_ZONES.map((z, idx) => {
+                const shot = capturedMap[z.id];
+                return (
+                  <button
+                    key={z.id}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    className={`aspect-square rounded-xl overflow-hidden border flex items-center justify-center text-[10px] font-extrabold ${
+                      shot
+                        ? 'border-emerald-400 bg-black/5'
+                        : idx === activeIndex
+                        ? 'border-emerald-600 border-dashed bg-emerald-50/60 text-emerald-700'
+                        : 'border-line bg-canvas text-ink-faint'
+                    }`}
+                  >
+                    {shot ? (
+                      <img src={shot.thumb} alt={z.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <span>{z.stepNumber}</span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
 
             <input
               type="text"
-              placeholder="구역 메모 (예: 컵라면 박스 여유 많음, 생수 2L 3번들 남음)"
-              value={zoneNote}
-              onChange={(e) => setZoneNote(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-xl bg-sunken text-xs text-ink focus:outline-none focus:ring-2 focus:ring-sage focus:bg-white"
+              placeholder="창고 전체 메모 (선택 · 예: 컵라면 박스 여유 많음)"
+              value={tourNote}
+              onChange={(e) => setTourNote(e.target.value)}
+              className="w-full h-10 px-3.5 rounded-xl bg-sunken text-xs text-ink focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
             />
 
             <button
               type="button"
-              disabled={draftPhotos.length === 0 || isUploading}
-              onClick={handleSaveZoneSnapshot}
-              className={`w-full h-12 rounded-2xl font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 transition-all ${
-                draftPhotos.length > 0 && !isUploading
-                  ? 'bg-sage hover:bg-sage-deep text-white'
-                  : 'bg-sunken text-ink-faint cursor-not-allowed'
+              disabled={capturedCount === 0 || isUploading}
+              onClick={handleUploadAllShots}
+              className={`w-full h-13 py-3 rounded-2xl font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 transition-all ${
+                capturedCount === 0 || isUploading
+                  ? 'bg-sunken text-ink-faint cursor-not-allowed'
+                  : allCaptured
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  : 'bg-sage hover:bg-sage-deep text-white'
               }`}
             >
               <Send className="w-4 h-4" />
               <span>
                 {isUploading
-                  ? '전송 중...'
-                  : `📸 ${activeZoneConfig.shortLabel} 사진 ${draftPhotos.length}장 저장 & 전송`}
+                  ? '고화질 사진 전송 중...'
+                  : allCaptured
+                  ? '📤 창고 사진 7장 한 번에 전송하기'
+                  : `📤 촬영한 사진 ${capturedCount}/7장 전송하기`}
               </span>
             </button>
-
-            {/* 직전 등록된 사진 미리보기 */}
-            {activeSnapshot && activeSnapshot.photos.length > 0 && (
-              <div className="pt-3 border-t border-line space-y-2">
-                <p className="text-[11px] font-bold text-ink-faint">
-                  직전 기록: {activeSnapshot.workerName} · {formatDaysAgo(activeSnapshot.updatedAt)}
-                  {activeSnapshot.note ? ` · "${activeSnapshot.note}"` : ''}
-                </p>
-                <div className="grid grid-cols-4 gap-1.5">
-                  {activeSnapshot.photos.map((src, idx) => (
-                    <img
-                      key={idx}
-                      src={src}
-                      alt={`직전 ${idx + 1}`}
-                      className="w-full aspect-square object-cover rounded-xl border border-line"
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         </div>
       ) : (
