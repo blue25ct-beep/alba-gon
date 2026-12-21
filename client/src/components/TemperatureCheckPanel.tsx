@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Thermometer, Clock, CheckCircle2, Send } from 'lucide-react';
 import {
   EQUIPMENT_LIST,
@@ -50,10 +50,17 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
   });
   const [note, setNote] = useState('');
   const inputRefs = useRef<Partial<Record<EquipmentKey, HTMLInputElement | null>>>({});
+  const warningRef = useRef<HTMLDivElement | null>(null);
   const [lastSubmittedWarning, setLastSubmittedWarning] = useState<{
     recheckTime: string;
     reasons: string[];
   } | null>(null);
+
+  useEffect(() => {
+    if (lastSubmittedWarning) {
+      warningRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [lastSubmittedWarning]);
 
   const handleSetSign = (key: EquipmentKey, sign: '+' | '-') => {
     if (unreadable[key]) return;
@@ -233,34 +240,6 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
         </div>
       </div>
 
-      {/* 방금 제출 시 부드러운 약간 붉은색 재확인 안내 배너 */}
-      {lastSubmittedWarning && (
-        <div className="bg-rose-50/80 border border-rose-200 rounded-3xl p-4 space-y-2.5">
-          <div className="flex items-center gap-2 text-rose-800 font-extrabold text-sm">
-            <Clock className="w-5 h-5 text-rose-500 shrink-0" />
-            <span>온도 재확인 안내</span>
-          </div>
-          <ul className="text-xs text-rose-800/90 space-y-1 pl-1">
-            {lastSubmittedWarning.reasons.map((r, idx) => (
-              <li key={idx}>• {r}</li>
-            ))}
-          </ul>
-          <div className="bg-white rounded-2xl px-3.5 py-2.5 border border-rose-200/80 space-y-1.5 text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-ink">
-                🕒 30분 뒤 한 번 더 체크해 주세요!
-              </span>
-              <span className="font-extrabold text-rose-700 bg-rose-100/80 px-2 py-0.5 rounded-lg tabular shrink-0">
-                예정 {lastSubmittedWarning.recheckTime}
-              </span>
-            </div>
-            <p className="text-[11px] font-semibold text-ink-soft leading-relaxed">
-              📞 30분 뒤 재체크 때도 계속 이상하면 점장님께 전화나 카톡으로 연락해 주세요.
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* 5개 설비 입력 카드 (입력 중에는 거부감 없도록 평소와 동일한 차분한 스타일 유지) */}
       <div className="bg-surface border border-line rounded-3xl p-4 sm:p-5 shadow-sm space-y-3.5">
         {EQUIPMENT_LIST.map((eq) => {
@@ -411,6 +390,37 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
           <Send className="w-4 h-4" />
           <span>{`🌡️ 설비 온도 기록 및 저장 (${filledCount}/5)`}</span>
         </button>
+
+        {/* 방금 제출 시 버튼 바로 아래에 재확인 안내 배너 표시 */}
+        {lastSubmittedWarning && (
+          <div
+            ref={warningRef}
+            className="bg-rose-50/90 border border-rose-200 rounded-2xl p-4 space-y-2.5"
+          >
+            <div className="flex items-center gap-2 text-rose-800 font-extrabold text-sm">
+              <Clock className="w-5 h-5 text-rose-500 shrink-0" />
+              <span>온도 재확인 안내</span>
+            </div>
+            <ul className="text-xs text-rose-800/90 space-y-1 pl-1">
+              {lastSubmittedWarning.reasons.map((r, idx) => (
+                <li key={idx}>• {r}</li>
+              ))}
+            </ul>
+            <div className="bg-white rounded-xl px-3.5 py-2.5 border border-rose-200/80 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-ink">
+                  🕒 30분 뒤 한 번 더 체크해 주세요!
+                </span>
+                <span className="font-extrabold text-rose-700 bg-rose-100/80 px-2 py-0.5 rounded-lg tabular shrink-0">
+                  예정 {lastSubmittedWarning.recheckTime}
+                </span>
+              </div>
+              <p className="text-[11px] font-semibold text-ink-soft leading-relaxed">
+                📞 30분 뒤 재체크 때도 계속 이상하면 점장님께 전화나 카톡으로 연락해 주세요.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 오늘 기록된 온도 내역 */}
