@@ -55,6 +55,14 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
     iceCream: false,
     walkIn: false,
   });
+  // 냉동고에서 사용자가 명시적으로 '+' 버튼을 눌렀을 때만 양수 입력 유지 (기본은 숫자 입력 시 자동 '-')
+  const [explicitPlus, setExplicitPlus] = useState<Record<EquipmentKey, boolean>>({
+    openShowcase: false,
+    freezerA: false,
+    freezerB: false,
+    iceCream: false,
+    walkIn: false,
+  });
   const [note, setNote] = useState('');
   const inputRefs = useRef<Partial<Record<EquipmentKey, HTMLInputElement | null>>>({});
   const warningRef = useRef<HTMLDivElement | null>(null);
@@ -72,6 +80,7 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
   const handleSetSign = (key: EquipmentKey, sign: '+' | '-') => {
     if (unreadable[key]) return;
     soundManager.playScanSuccess();
+    setExplicitPlus((prev) => ({ ...prev, [key]: sign === '+' }));
     setInputs((prevMap) => {
       const cur = prevMap[key];
       const unsigned = cur.replace(/^-+/, '');
@@ -226,6 +235,13 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
       iceCream: false,
       walkIn: false,
     });
+    setExplicitPlus({
+      openShowcase: false,
+      freezerA: false,
+      freezerB: false,
+      iceCream: false,
+      walkIn: false,
+    });
     setNote('');
   };
 
@@ -340,7 +356,14 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
                           ? unsigned
                           : unsigned.slice(0, dotIdx + 1) +
                             unsigned.slice(dotIdx + 1).replace(/\./g, '');
-                      const nextVal = (isNeg ? '-' : '') + cleanedUnsigned;
+                      if (isNeg && explicitPlus[eq.key]) {
+                        setExplicitPlus((prev) => ({ ...prev, [eq.key]: false }));
+                      }
+                      const shouldBeNeg =
+                        cleanedUnsigned === ''
+                          ? isNeg
+                          : isNeg || (eq.type === 'FROZEN' && !explicitPlus[eq.key]);
+                      const nextVal = (shouldBeNeg ? '-' : '') + cleanedUnsigned;
                       setInputs((prevMap) => ({ ...prevMap, [eq.key]: nextVal }));
                     }}
                     className={`w-full h-11 pl-3 pr-8 rounded-xl border text-base font-extrabold tabular focus:outline-none focus:ring-2 ${
