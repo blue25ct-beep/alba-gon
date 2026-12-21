@@ -110,7 +110,36 @@ const TOPIC_MON_THU_1060 = `albagom-v2/sync/store_1060/mon_thu_check`;
 const MON_THU_BACKUP_FILE = path.join(__dirname, '..', 'mon_thu_check_backup.json');
 
 const TOPIC_STORE_OPS_1060 = `albagom-v2/sync/store_1060/store_ops`;
+const TOPIC_STORE_OPS_PHOTOS_1060 = `albagom-v2/sync/store_1060/store_ops_photos`;
 const STORE_OPS_BACKUP_FILE = path.join(__dirname, '..', 'store_ops_backup.json');
+const WAREHOUSE_PHOTOS_DIR = path.join(__dirname, '..', 'warehouse_photos');
+
+function saveWarehouseSnapshotJpgsToDisk(snapshots) {
+  try {
+    if (!snapshots || typeof snapshots !== 'object') return;
+    if (!fs.existsSync(WAREHOUSE_PHOTOS_DIR)) {
+      fs.mkdirSync(WAREHOUSE_PHOTOS_DIR, { recursive: true });
+    }
+    Object.keys(snapshots).forEach((zId) => {
+      const snap = snapshots[zId];
+      if (!snap || !Array.isArray(snap.photos) || snap.photos.length === 0) return;
+      const datePart = String(snap.updatedAt || new Date().toISOString()).slice(0, 10).replace(/[^0-9-]/g, '');
+      snap.photos.forEach((dataUrl, idx) => {
+        if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return;
+        const commaIdx = dataUrl.indexOf(',');
+        if (commaIdx < 0) return;
+        const b64 = dataUrl.slice(commaIdx + 1);
+        const safeZone = String(zId).replace(/[^a-zA-Z0-9_-]/g, '');
+        const filePath = path.join(WAREHOUSE_PHOTOS_DIR, `${datePart}_${safeZone}_${idx + 1}.jpg`);
+        if (!fs.existsSync(filePath)) {
+          fs.writeFileSync(filePath, Buffer.from(b64, 'base64'));
+        }
+      });
+    });
+  } catch (e) {
+    console.error('[PC 저장소] 창고 JPG 파일 저장 오류:', e.message);
+  }
+}
 
 const TOPIC_AUTO_ORDER_1060 = `albagom-v2/sync/store_1060/auto_order_eval`;
 
@@ -304,6 +333,16 @@ function getDiscordWebhookUrl() {
     }
   } catch (e) {}
   return process.env.DISCORD_WEBHOOK_URL || DEFAULT_DISCORD_WEBHOOK;
+}
+
+function getWarehouseDiscordWebhookUrl() {
+  try {
+    if (fs.existsSync(SETTINGS_BACKUP_FILE)) {
+      const s = JSON.parse(fs.readFileSync(SETTINGS_BACKUP_FILE, 'utf8'));
+      if (s.warehouseDiscordWebhookUrl) return s.warehouseDiscordWebhookUrl;
+    }
+  } catch (e) {}
+  return process.env.WAREHOUSE_DISCORD_WEBHOOK_URL || '';
 }
 
 let discordSendQueue = Promise.resolve();
@@ -524,6 +563,7 @@ client.on('connect', () => {
     TOPIC_HISTORY_1060,
     TOPIC_MON_THU_1060,
     TOPIC_STORE_OPS_1060,
+    TOPIC_STORE_OPS_PHOTOS_1060,
     TOPIC_DISCORD_RELAY_1060,
   ]);
   
@@ -553,10 +593,15 @@ client.on('connect', () => {
     }
     // 주의: 봇이 꺼져있던 동안 근무자가 제출한 최신 월·목 정기체크를 구버전 로컬 백업으로 덮어쓰지 않도록 시작 시 MON_THU_BACKUP_FILE을 강제 publish하지 않음
     const webhookUrl = getDiscordWebhookUrl();
-    if (webhookUrl) {
+    const warehouseWebhookUrl = getWarehouseDiscordWebhookUrl();
+    if (webhookUrl || warehouseWebhookUrl) {
       client.publish(
         TOPIC_WORKER_CONFIG_1060,
-        JSON.stringify({ discordWebhookUrl: webhookUrl, updatedAt: Date.now() }),
+        JSON.stringify({
+          discordWebhookUrl: webhookUrl || '',
+          warehouseDiscordWebhookUrl: warehouseWebhookUrl || '',
+          updatedAt: Date.now(),
+        }),
         { qos: 1, retain: true }
       );
       restored = true;
@@ -657,6 +702,21 @@ client.on('message', async (topic, message) => {
       }
     } catch (e) {
       console.error('[매장관리 동기화] 수신 처리 오류:', e.message);
+    }
+    return;
+  }
+
+  // 2-3. 창고 4구역 사진 전용 토픽 수신 -> store_ops_backup.json 병합 + warehouse_photos/ JPG 아카이브 저장
+  if (topic === TOPIC_STORE_OPS_PHOTOS_1060) {
+    try {
+      const parsed = JSON.parse(message.toString());
+      const snaps = parsed && parsed.warehouseSnapshots ? parsed.warehouseSnapshots : parsed;
+      if (snaps && typeof snaps === 'object') {
+        mergeAndSaveStoreOpsToDisk({ warehouseSnapshots: snaps, updatedAt: parsed?.updatedAt || Date.now() });
+        saveWarehouseSnapshotJpgsToDisk(snaps);
+      }
+    } catch (e) {
+      console.error('[창고사진 동기화] 수신 처리 오류:', e.message);
     }
     return;
   }
@@ -1367,6 +1427,9 @@ app.post('/api/store-ops', (req, res) => {
     const incoming = req.body;
     if (incoming && typeof incoming === 'object') {
       const merged = mergeAndSaveStoreOpsToDisk(incoming);
+      if (incoming.warehouseSnapshots) {
+        saveWarehouseSnapshotJpgsToDisk(incoming.warehouseSnapshots);
+      }
       return res.json({ success: true, state: merged });
     }
   } catch (e) {

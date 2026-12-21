@@ -18,6 +18,7 @@ import {
   WarehouseZoneId,
 } from '../services/storeOpsStorage';
 import { storageService } from '../services/storage';
+import { cloudSyncService } from '../services/cloudSyncService';
 import { formatKstDateTime, sendDiscordWithImages } from '../utils/discordFormat';
 import { BarcodeScanner } from './BarcodeScanner';
 import { soundManager } from '../services/sound';
@@ -122,8 +123,8 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
     try {
       const processed = await Promise.all(
         chosen.map(async (f) => ({
-          thumb: await compressImageFile(f, 480, 0.55),
-          hiRes: await compressImageFile(f, 1100, 0.78),
+          thumb: await compressImageFile(f, 420, 0.48),
+          hiRes: await compressImageFile(f, 1600, 0.85),
         }))
       );
       setDraftPhotos((prev) => [...prev, ...processed].slice(0, 4));
@@ -155,17 +156,23 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
         updatedAt: Date.now(),
       };
       onUpdateStoreOps(nextState);
+      cloudSyncService.broadcastStoreOpsPhotos(nextState.warehouseSnapshots);
 
       const msg = [
         `📦 **[창고 모니터링 · ${activeZoneConfig.title}]** — ${formatKstDateTime()}`,
         `• **근무자**: ${workerName}`,
-        `• **촬영 장수**: ${draftPhotos.length}장 (상·중·하 분할 촬영)`,
+        `• **촬영 장수**: ${draftPhotos.length}장 (고화질 분할 촬영)`,
         zoneNote.trim() ? `• **메모**: ${zoneNote.trim()}` : '',
       ]
         .filter(Boolean)
         .join('\n');
 
-      const webhookUrl = (storageService.getSettings().discordWebhookUrl || '').trim();
+      const curSettings = storageService.getSettings();
+      const webhookUrl = (
+        curSettings.warehouseDiscordWebhookUrl ||
+        curSettings.discordWebhookUrl ||
+        ''
+      ).trim();
       if (webhookUrl) {
         await sendDiscordWithImages(
           webhookUrl,

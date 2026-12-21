@@ -17,6 +17,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
 
   // 2. 디스코드 알림
   const [discordWebhookUrl, setDiscordWebhookUrl] = useState(current.discordWebhookUrl || '');
+  const [warehouseDiscordWebhookUrl, setWarehouseDiscordWebhookUrl] = useState(
+    current.warehouseDiscordWebhookUrl || ''
+  );
   const [testingDiscord, setTestingDiscord] = useState(false);
   const [discordTestStatus, setDiscordTestStatus] = useState<string | null>(null);
 
@@ -124,6 +127,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
     const updatedSettings = {
       managerPin: pin,
       discordWebhookUrl: discordWebhookUrl.trim(),
+      warehouseDiscordWebhookUrl: warehouseDiscordWebhookUrl.trim(),
       workerName: workerName.trim() || '주간알바',
       workers,
       younmeId: younmeId.trim(),
@@ -228,6 +232,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
               placeholder="https://discord.com/api/webhooks/..."
               className={inputClass}
             />
+            <div className="pt-2 border-t border-line/60 space-y-1.5">
+              <p className="text-[12px] font-bold text-ink">📦 창고 사진 전용 디스코드 웹훅 URL</p>
+              <p className="text-[11px] text-ink-faint">
+                창고 모니터링 고화질 사진을 따로 받을 채널 주소입니다. (비워두면 위 기본 채널로 전송)
+              </p>
+              <input
+                type="url"
+                value={warehouseDiscordWebhookUrl}
+                onChange={(e) => setWarehouseDiscordWebhookUrl(e.target.value)}
+                placeholder="https://discord.com/api/webhooks/..."
+                className={inputClass}
+              />
+            </div>
             {discordTestStatus && (
               <p className="text-[12px] font-medium transition-all text-sage-deep">{discordTestStatus}</p>
             )}

@@ -151,6 +151,7 @@ export interface AppSettings {
   workers?: WorkerAuth[];
   autoOrderEnabled: boolean;
   discordWebhookUrl?: string;
+  warehouseDiscordWebhookUrl?: string;
 }
 
 
