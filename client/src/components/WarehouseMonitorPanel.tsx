@@ -75,6 +75,13 @@ async function compressImageFile(
   });
 }
 
+function maskWorkerName(name?: string): string {
+  const s = (name || '').trim();
+  if (s.length <= 1) return s;
+  if (s.length === 2) return `${s[0]}*`;
+  return `${s[0]}${'*'.repeat(s.length - 2)}${s[s.length - 1]}`;
+}
+
 function formatDaysAgo(iso?: string): string {
   if (!iso) return '미촬영';
   const diffMs = Date.now() - new Date(iso).getTime();
@@ -624,7 +631,7 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
                 <div className="text-[11px] text-ink-faint">
                   <p className="font-bold text-ink-soft">직전 촬영 참고</p>
                   <p>
-                    {storeOps.warehouseSnapshots[activeZone.id]!.workerName} ·{' '}
+                    {maskWorkerName(storeOps.warehouseSnapshots[activeZone.id]!.workerName)} ·{' '}
                     {formatDaysAgo(storeOps.warehouseSnapshots[activeZone.id]!.updatedAt)}
                   </p>
                 </div>
