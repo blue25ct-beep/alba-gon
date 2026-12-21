@@ -70,7 +70,7 @@ export const MON_THU_CHECK_MAP: Record<string, MonThuCheckItem> = Object.fromEnt
 );
 
 export interface MonThuSnapshot {
-  dateKey: string; // YYYY-MM-DD (오전 6시 KST 영업일 기준)
+  dateKey: string; // YYYY-MM-DD (오전 9시 KST 영업일 기준)
   dayOfWeek: number; // 0=일 ~ 6=토
   workerName: string;
   submittedAt: string;
@@ -108,7 +108,7 @@ export interface MonThuCrossCheckResult {
 export const MON_THU_STORAGE_KEY = 'albagom_mon_thu_check_state_v1';
 
 /**
- * 오전 6시 KST 영업일 기준 해당 주 월요일 날짜 키(YYYY-MM-DD) 반환
+ * 오전 9시 KST 영업일 기준 해당 주 월요일 날짜 키(YYYY-MM-DD) 반환
  * - 월(1)~일(0)이 하나의 주간 사이클로 묶임 (월요일 1차 -> 목요일 2차 교차검증)
  */
 export function getWeekMondayKey(nowMs: number = Date.now()): string {

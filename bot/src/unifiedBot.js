@@ -109,7 +109,112 @@ const HISTORY_BACKUP_FILE = path.join(__dirname, '..', 'order_history_backup.jso
 const TOPIC_MON_THU_1060 = `albagom-v2/sync/store_1060/mon_thu_check`;
 const MON_THU_BACKUP_FILE = path.join(__dirname, '..', 'mon_thu_check_backup.json');
 
+const TOPIC_STORE_OPS_1060 = `albagom-v2/sync/store_1060/store_ops`;
+const STORE_OPS_BACKUP_FILE = path.join(__dirname, '..', 'store_ops_backup.json');
+
 const TOPIC_AUTO_ORDER_1060 = `albagom-v2/sync/store_1060/auto_order_eval`;
+
+function readStoreOpsFromDisk() {
+  try {
+    if (fs.existsSync(STORE_OPS_BACKUP_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(STORE_OPS_BACKUP_FILE, 'utf8'));
+      if (parsed && typeof parsed === 'object') {
+        return {
+          attendance: Array.isArray(parsed.attendance) ? parsed.attendance : [],
+          tempLogs: Array.isArray(parsed.tempLogs) ? parsed.tempLogs : [],
+          warehouseSnapshots: parsed.warehouseSnapshots && typeof parsed.warehouseSnapshots === 'object' ? parsed.warehouseSnapshots : {},
+          warehouseAlerts: Array.isArray(parsed.warehouseAlerts) ? parsed.warehouseAlerts : [],
+          nfcConfig: parsed.nfcConfig && typeof parsed.nfcConfig === 'object' ? parsed.nfcConfig : { enabled: false, token: '', updatedAt: 0 },
+          updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
+        };
+      }
+    }
+  } catch (e) {
+    console.error('[PC 저장소] 매장관리 데이터 읽기 오류:', e.message);
+  }
+  return {
+    attendance: [],
+    tempLogs: [],
+    warehouseSnapshots: {},
+    warehouseAlerts: [],
+    nfcConfig: { enabled: false, token: '', updatedAt: 0 },
+    updatedAt: 0,
+  };
+}
+
+function mergeAndSaveStoreOpsToDisk(incoming) {
+  try {
+    if (!incoming || typeof incoming !== 'object') return readStoreOpsFromDisk();
+    const local = readStoreOpsFromDisk();
+
+    const attMap = new Map();
+    local.attendance.forEach((r) => { if (r && r.id) attMap.set(r.id, r); });
+    (Array.isArray(incoming.attendance) ? incoming.attendance : []).forEach((r) => {
+      if (!r || !r.id) return;
+      const ex = attMap.get(r.id);
+      if (!ex || new Date(r.updatedAt || r.clockInAt || 0).getTime() >= new Date(ex.updatedAt || ex.clockInAt || 0).getTime()) {
+        attMap.set(r.id, r);
+      }
+    });
+
+    const tempMap = new Map();
+    local.tempLogs.forEach((t) => { if (t && t.id) tempMap.set(t.id, t); });
+    (Array.isArray(incoming.tempLogs) ? incoming.tempLogs : []).forEach((t) => {
+      if (!t || !t.id) return;
+      const ex = tempMap.get(t.id);
+      if (!ex || new Date(t.checkedAt || 0).getTime() >= new Date(ex.checkedAt || 0).getTime()) {
+        tempMap.set(t.id, t);
+      }
+    });
+
+    const snapMerged = { ...(local.warehouseSnapshots || {}) };
+    if (incoming.warehouseSnapshots && typeof incoming.warehouseSnapshots === 'object') {
+      Object.keys(incoming.warehouseSnapshots).forEach((zId) => {
+        const rSnap = incoming.warehouseSnapshots[zId];
+        const lSnap = snapMerged[zId];
+        if (rSnap && (!lSnap || new Date(rSnap.updatedAt || 0).getTime() >= new Date(lSnap.updatedAt || 0).getTime())) {
+          snapMerged[zId] = rSnap;
+        }
+      });
+    }
+
+    const alertMap = new Map();
+    local.warehouseAlerts.forEach((a) => { if (a && a.id) alertMap.set(a.id, a); });
+    (Array.isArray(incoming.warehouseAlerts) ? incoming.warehouseAlerts : []).forEach((a) => {
+      if (!a || !a.id) return;
+      const ex = alertMap.get(a.id);
+      if (!ex) {
+        alertMap.set(a.id, a);
+      } else if (a.resolvedAt && !ex.resolvedAt) {
+        alertMap.set(a.id, a);
+      }
+    });
+
+    let mergedNfc = local.nfcConfig || { enabled: false, token: '', updatedAt: 0 };
+    if (incoming.nfcConfig && typeof incoming.nfcConfig === 'object') {
+      if ((incoming.nfcConfig.updatedAt || 0) >= (mergedNfc.updatedAt || 0)) {
+        mergedNfc = incoming.nfcConfig;
+      }
+    }
+
+    // PC 하드디스크에는 출퇴근·온도·창고 기록을 유실 없이 전체 누적 영구 보관
+    const merged = {
+      attendance: Array.from(attMap.values()).sort((a, b) => new Date(b.clockInAt || 0).getTime() - new Date(a.clockInAt || 0).getTime()),
+      tempLogs: Array.from(tempMap.values()).sort((a, b) => new Date(b.checkedAt || 0).getTime() - new Date(a.checkedAt || 0).getTime()),
+      warehouseSnapshots: snapMerged,
+      warehouseAlerts: Array.from(alertMap.values()).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()),
+      nfcConfig: mergedNfc,
+      updatedAt: Math.max(local.updatedAt || 0, incoming.updatedAt || 0, Date.now()),
+    };
+
+    fs.writeFileSync(STORE_OPS_BACKUP_FILE, JSON.stringify(merged, null, 2), 'utf8');
+    console.log(`[PC 저장소] 매장관리 데이터 영구 저장 완료 (출퇴근 ${merged.attendance.length}건 · 온도 ${merged.tempLogs.length}건 · 창고알림 ${merged.warehouseAlerts.length}건)`);
+    return merged;
+  } catch (e) {
+    console.error('[PC 저장소] 매장관리 데이터 저장 오류:', e.message);
+    return readStoreOpsFromDisk();
+  }
+}
 
 const DEFAULT_DISCORD_WEBHOOK = process.env.DISCORD_WEBHOOK_URL || '';
 
@@ -418,6 +523,7 @@ client.on('connect', () => {
     TOPIC_AUTO_ORDER_1060,
     TOPIC_HISTORY_1060,
     TOPIC_MON_THU_1060,
+    TOPIC_STORE_OPS_1060,
     TOPIC_DISCORD_RELAY_1060,
   ]);
   
@@ -479,8 +585,8 @@ client.on('message', async (topic, message) => {
       if (msg.type === 'AUDITS_UPDATE') {
         fs.writeFileSync(AUDITS_BACKUP_FILE, message.toString(), 'utf8');
         try {
-          // 오전 6시 KST 영업일 기준 아카이브 파일명 (자정 00:00~05:59 분할 방지)
-          const dateStr = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+          // 오전 9시 KST 영업일 기준 아카이브 파일명 (00:00~08:59 분할 방지, KST +9h - 9h = UTC + 0h)
+          const dateStr = new Date(Date.now()).toISOString().slice(0, 10);
           const archiveFile = path.join(__dirname, '..', `audits_archive_${dateStr}.json`);
           fs.writeFileSync(archiveFile, message.toString(), 'utf8');
         } catch(e) {}
@@ -539,6 +645,19 @@ client.on('message', async (topic, message) => {
         }
       }
     } catch (e) {}
+    return;
+  }
+
+  // 2-2. 매장 운영 데이터(출퇴근·설비온도·창고모니터링·NFC설정) PC 영구 저장 자동 수거
+  if (topic === TOPIC_STORE_OPS_1060) {
+    try {
+      const parsed = JSON.parse(message.toString());
+      if (parsed && typeof parsed === 'object') {
+        mergeAndSaveStoreOpsToDisk(parsed);
+      }
+    } catch (e) {
+      console.error('[매장관리 동기화] 수신 처리 오류:', e.message);
+    }
     return;
   }
 
@@ -1103,9 +1222,9 @@ app.get('/api/audits', (req, res) => {
   try {
     if (fs.existsSync(AUDITS_BACKUP_FILE)) {
       const data = JSON.parse(fs.readFileSync(AUDITS_BACKUP_FILE, 'utf8'));
-      // 오전 6시 KST 영업일 기준 (자정을 넘긴 야간 실사가 00:00에 초기화되지 않도록 6시간 시프트)
-      const todayKst = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
-      const fileKst = data.timestamp ? new Date(data.timestamp + 3 * 3600 * 1000).toISOString().slice(0, 10) : todayKst;
+      // 오전 9시 KST 영업일 기준 (자정~오전 9시 전 야간 실사가 발주 전 초기화되지 않도록 9시간 시프트: KST +9h - 9h = UTC + 0h)
+      const todayKst = new Date(Date.now()).toISOString().slice(0, 10);
+      const fileKst = data.timestamp ? new Date(data.timestamp).toISOString().slice(0, 10) : todayKst;
       if (fileKst !== todayKst) {
         try {
           const archiveFile = path.join(__dirname, '..', `audits_archive_${fileKst}.json`);
@@ -1230,6 +1349,28 @@ app.post('/api/mon-thu-check', (req, res) => {
     }
   } catch (e) {
     console.error('[월·목 정기체크] 저장 오류:', e.message);
+  }
+  res.status(400).json({ success: false });
+});
+
+app.get('/api/store-ops', (req, res) => {
+  try {
+    const state = readStoreOpsFromDisk();
+    return res.json({ success: true, state });
+  } catch (e) {
+    return res.status(500).json({ success: false, error: e.message });
+  }
+});
+
+app.post('/api/store-ops', (req, res) => {
+  try {
+    const incoming = req.body;
+    if (incoming && typeof incoming === 'object') {
+      const merged = mergeAndSaveStoreOpsToDisk(incoming);
+      return res.json({ success: true, state: merged });
+    }
+  } catch (e) {
+    console.error('[PC 저장소] /api/store-ops 저장 오류:', e.message);
   }
   res.status(400).json({ success: false });
 });

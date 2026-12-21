@@ -27,7 +27,7 @@ export interface SeasonOrderContext {
   todayKst: string;
   year: number;
   month: number;
-  dayOfWeek: number; // 0=일 ~ 6=토 (오전 6시 영업일 기준)
+  dayOfWeek: number; // 0=일 ~ 6=토 (오전 9시 영업일 기준)
   calendarStatus: CalendarCoverageStatus;
   calendarNoticeText: string | null;
 }
@@ -93,13 +93,13 @@ function findLongHolidayBlockAt(dateUtc: Date): HolidayBlockInfo | null {
 }
 
 /**
- * 현재 시각(기본 Date.now()) 기준 영업일(오전 6시 KST 경계)의 시즌 및 긴 연휴 자동 판정
+ * 현재 시각(기본 Date.now()) 기준 영업일(오전 9시 KST 경계)의 시즌 및 긴 연휴 자동 판정
  * - 3일 이상 연속 휴일이 오늘(연휴 첫날) ~ 2일 뒤에 시작되면 HOLIDAY_BOOST 자동 발동
  * - 그 외 12·1·2월이면 WINTER 자동 적용
  * - 3~11월은 NORMAL 적용
  */
 export function getSeasonOrderContext(nowMs: number = Date.now()): SeasonOrderContext {
-  // 공통 단일 유틸(businessDay.ts) 기반 오전 6시 KST 영업일 날짜 사용
+  // 공통 단일 유틸(businessDay.ts) 기반 오전 9시 KST 영업일 날짜 사용
   const { year: y, month: m, day: d, dayOfWeek, dateKey: todayKst } = getBusinessDateParts(nowMs);
   const todayUtc = new Date(Date.UTC(y, m - 1, d));
   const isWinter = m === 12 || m === 1 || m === 2;

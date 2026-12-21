@@ -31,7 +31,7 @@ import { ProductStockSetupModal } from '../components/ProductStockSetupModal';
 import { RestoreAuditModal } from '../components/RestoreAuditModal';
 import { CoupangApprovalModal } from '../components/CoupangApprovalModal';
 import { AdminStoreOpsPanel } from '../components/AdminStoreOpsPanel';
-import { StoreOpsState, readStoreOpsState } from '../services/storeOpsStorage';
+import { StoreOpsState, mergeStoreOpsStates, readStoreOpsState, writeStoreOpsState } from '../services/storeOpsStorage';
 import {
   TRIANGLE_KIMBAP_BASIC,
   TRIANGLE_KIMBAP_THU_EXTRA,
@@ -247,7 +247,7 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
     }
   };
 
-  // 관리자 화면에서 개별 삭제 / 목록 비우기 / 발주 완료한 자동 삼각김밥 추적 (오전 6시 KST 영업일 기준 영구 저장 → 새로고침 후 부활 방지)
+  // 관리자 화면에서 개별 삭제 / 목록 비우기 / 발주 완료한 자동 삼각김밥 추적 (오전 9시 KST 영업일 기준 영구 저장 → 새로고침 후 부활 방지)
   const [dismissedAutoKimbaps, setDismissedAutoKimbaps] = useState<Set<string>>(() => {
     try {
       const todayKey = getBusinessDateKey();
@@ -565,6 +565,25 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
       })
       .catch(() => {});
 
+    const syncStoreOpsWithBot = () => {
+      const localOps = readStoreOpsState();
+      fetch('http://localhost:3001/api/store-ops', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(localOps),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data && data.success && data.state) {
+            const merged = mergeStoreOpsStates(readStoreOpsState(), data.state);
+            writeStoreOpsState(merged);
+            setStoreOps(merged);
+          }
+        })
+        .catch(() => {});
+    };
+    syncStoreOpsWithBot();
+
     // 발주 패턴 변경 사전 예고(D-1) / 당일 전환 / 2028년 이후 공휴일 달력 만료 알림 체크
     checkAndNotifySeasonAlerts(storageService.getSettings().discordWebhookUrl);
 
@@ -578,9 +597,10 @@ export const AdminDashboard: React.FC<{ initialCategory?: 'YOUNME' | 'CHILLED' |
             setBotVersionInfo({ connected: true, version: data.botVersion });
             if (!botConnected) {
               botConnected = true;
-              console.log('[봇 연동 감지] 브라우저에 저장된 목표재고/발주단위 설정을 봇 PC 하드디스크에 영구 저장합니다.');
+              console.log('[봇 연동 감지] 브라우저에 저장된 목표재고/발주단위 및 매장관리(출퇴근·온도·창고) 데이터를 봇 PC 하드디스크에 영구 저장합니다.');
               const currentProds = storageService.getProducts();
               storageService.saveProducts(currentProds, true);
+              syncStoreOpsWithBot();
             }
           }
         })

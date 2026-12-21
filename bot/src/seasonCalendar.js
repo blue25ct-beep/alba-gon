@@ -47,7 +47,8 @@ function findLongHolidayBlockAt(dateUtc) {
 }
 
 function getSeasonOrderContext(nowMs = Date.now()) {
-  const bizShifted = new Date(nowMs + 3 * 3600 * 1000);
+  // 오전 9시 KST 영업일 기준 (KST +9h - 9h = UTC + 0h)
+  const bizShifted = new Date(nowMs);
   const y = bizShifted.getUTCFullYear();
   const m = bizShifted.getUTCMonth() + 1;
   const d = bizShifted.getUTCDate();

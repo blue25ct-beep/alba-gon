@@ -193,7 +193,7 @@ export const DEFAULT_LIQUOR_CHECKLIST_BARCODES: Record<string, LiquorChecklistEn
 
 export const LIQUOR_DRAFT_STORAGE_KEY = 'albagom_liquor_draft_v2';
 
-// 공통 단일 영업일 유틸 사용 (오전 6시 KST 경계)
+// 공통 단일 영업일 유틸 사용 (오전 9시 KST 경계)
 const getTodayKstDateKey = () => getBusinessDateKey();
 
 export const clearLiquorDraftStorage = () => {

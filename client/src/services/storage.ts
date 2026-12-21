@@ -34,18 +34,18 @@ const SEED_PRODUCTS_SIGNATURE = (() => {
   return `${list.length}_${(hash >>> 0).toString(16)}`;
 })();
 
-// 공통 단일 영업일 유틸(businessDay.ts) 사용 — 오전 6시 KST 경계
+// 공통 단일 영업일 유틸(businessDay.ts) 사용 — 오전 9시 KST 경계
 function getBusinessDayKey(ms: number): string {
   return getBusinessDateKey(ms);
 }
 
-// 당일(현재 영업일: 오전 6시~익일 오전 6시) 실사 여부 판정 헬퍼 (과거 세션 데이터의 현재 화면 혼입 원천 차단)
+// 당일(현재 영업일: 오전 9시~익일 오전 9시) 실사 여부 판정 헬퍼 (과거 세션 데이터의 현재 화면 혼입 원천 차단)
 export function isTodayAudit(item: any): boolean {
   if (!item) return false;
   const nowMs = Date.now();
   const currentBizKey = getBusinessDayKey(nowMs);
 
-  // 1. id 타임스탬프 (밀리초) 검사 — 오전 6시 기준 동일 영업일이면 당일 실사로 인정
+  // 1. id 타임스탬프 (밀리초) 검사 — 오전 9시 기준 동일 영업일이면 당일 실사로 인정
   const t = parseInt(item.id, 10);
   if (!isNaN(t) && t > 1000000000000) {
     return getBusinessDayKey(t) === currentBizKey;
@@ -644,7 +644,7 @@ getProducts(): Product[] {
     return name.toUpperCase().includes('D+1');
   },
 
-  // 특정 날짜 문자열(orderDate / lastOrderDate)이 전날 영업일(오전 6시 KST 기준 어제)인지 판별
+  // 특정 날짜 문자열(orderDate / lastOrderDate)이 전날 영업일(오전 9시 KST 기준 어제)인지 판별
   isDateStringYesterday(dateStr?: string): boolean {
     if (!dateStr || typeof dateStr !== 'string') return false;
     const { year: yYear, month: yM, day: yD, dateKey: yIso } = getYesterdayBusinessDateParts();
@@ -661,7 +661,7 @@ getProducts(): Product[] {
     return false;
   },
 
-  // 전날 영업일(오전 6시 KST 기준 어제) 발주된 바코드 집합 반환 (D+1 상품 오늘 발주 자동 제외용)
+  // 전날 영업일(오전 9시 KST 기준 어제) 발주된 바코드 집합 반환 (D+1 상품 오늘 발주 자동 제외용)
   getYesterdayOrderedBarcodes(externalBarcodes?: string[]): Set<string> {
     const result = new Set<string>(externalBarcodes || []);
     try {
