@@ -27,6 +27,13 @@ function formatTimeShort(iso: string): string {
   return `${hh}:${mm}`;
 }
 
+function maskWorkerName(name: string): string {
+  const trimmed = (name || '').trim();
+  if (trimmed.length <= 1) return trimmed;
+  if (trimmed.length === 2) return `${trimmed[0]}*`;
+  return `${trimmed[0]}${'*'.repeat(trimmed.length - 2)}${trimmed[trimmed.length - 1]}`;
+}
+
 export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
   workerName,
   storeOps,
@@ -437,7 +444,7 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
             >
               <div className="flex items-center justify-between">
                 <span className="font-bold text-ink tabular">
-                  {formatTimeShort(log.checkedAt)} 점검
+                  {formatTimeShort(log.checkedAt)} · {maskWorkerName(log.workerName)}
                 </span>
                 {log.anomalies && log.anomalies.length > 0 ? (
                   <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
