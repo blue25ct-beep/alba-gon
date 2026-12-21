@@ -308,26 +308,59 @@ export function readStoreOpsState(): StoreOpsState {
   }
 }
 
+/**
+ * MQTT(실시간 동기화)용 초경량 슬라이스:
+ * PC 봇(store_ops_backup.json)에는 전체 기간을 영구 누적 보관하고,
+ * 휴대폰 간 실시간 통신에는 최근 기록(출퇴근 45건 · 온도 45건 · 주의재고 60건)만 보내
+ * 1년 이상 장기 운영 시에도 통신 용량(~15KB)이 커지지 않도록 보장합니다.
+ */
+export function trimStoreOpsForSync(state: StoreOpsState): StoreOpsState {
+  return {
+    attendance: [...state.attendance]
+      .sort((a, b) => new Date(b.clockInAt).getTime() - new Date(a.clockInAt).getTime())
+      .slice(0, 45),
+    tempLogs: [...state.tempLogs]
+      .sort((a, b) => new Date(b.checkedAt).getTime() - new Date(a.checkedAt).getTime())
+      .slice(0, 45),
+    warehouseSnapshots: {},
+    warehouseAlerts: [...state.warehouseAlerts]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 60),
+    nfcConfig: state.nfcConfig || { enabled: true, token: '', updatedAt: 0 },
+    updatedAt: state.updatedAt || Date.now(),
+  };
+}
+
 export function writeStoreOpsState(state: StoreOpsState): void {
+  const trimmed: StoreOpsState = {
+    attendance: [...state.attendance]
+      .sort((a, b) => new Date(b.clockInAt).getTime() - new Date(a.clockInAt).getTime())
+      .slice(0, 120),
+    tempLogs: [...state.tempLogs]
+      .sort((a, b) => new Date(b.checkedAt).getTime() - new Date(a.checkedAt).getTime())
+      .slice(0, 120),
+    warehouseSnapshots: state.warehouseSnapshots || {},
+    warehouseAlerts: [...state.warehouseAlerts]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 80),
+    nfcConfig: state.nfcConfig || { enabled: true, token: '', updatedAt: 0 },
+    updatedAt: state.updatedAt || Date.now(),
+  };
+
   try {
-    // MQTT/localStorage 용량 관리를 위해 최근 120건 출퇴근, 120건 온도, 80건 창고알림 보관
-    const trimmed: StoreOpsState = {
-      attendance: [...state.attendance]
-        .sort((a, b) => new Date(b.clockInAt).getTime() - new Date(a.clockInAt).getTime())
-        .slice(0, 120),
-      tempLogs: [...state.tempLogs]
-        .sort((a, b) => new Date(b.checkedAt).getTime() - new Date(a.checkedAt).getTime())
-        .slice(0, 120),
-      warehouseSnapshots: state.warehouseSnapshots || {},
-      warehouseAlerts: [...state.warehouseAlerts]
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-        .slice(0, 80),
-      nfcConfig: state.nfcConfig || { enabled: true, token: '', updatedAt: 0 },
-      updatedAt: state.updatedAt || Date.now(),
-    };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
   } catch (e) {
-    console.error('[StoreOps] localStorage save error:', e);
+    // 브라우저 저장공간(5MB) 만석 시 창고 사진 캐시만 비우고 출퇴근·온도·NFC 기록을 최우선 보호 저장
+    try {
+      const textOnly: StoreOpsState = {
+        ...trimmed,
+        warehouseSnapshots: {},
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(textOnly));
+      console.warn('[StoreOps] 저장공간 부족으로 창고 사진 캐시를 비우고 출퇴근·온도 기록을 안전하게 저장했습니다.');
+    } catch (fallbackErr) {
+      console.error('[StoreOps] localStorage save error:', fallbackErr);
+    }
   }
 }
 

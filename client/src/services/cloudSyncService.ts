@@ -6,6 +6,7 @@ import {
   StoreOpsState,
   mergeStoreOpsStates,
   readStoreOpsState,
+  trimStoreOpsForSync,
   writeStoreOpsState,
 } from './storeOpsStorage';
 
@@ -269,7 +270,7 @@ class CloudSyncService {
 
         if (this.pendingStoreOpsState) {
           const opsTopic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops`;
-          const litePayload = { ...this.pendingStoreOpsState, warehouseSnapshots: {} };
+          const litePayload = trimStoreOpsForSync(this.pendingStoreOpsState);
           this.client?.publish(opsTopic, JSON.stringify(litePayload), { qos: 1, retain: true }, (err) => {
             if (!err) {
               this.pendingStoreOpsState = null;
@@ -888,8 +889,8 @@ class CloudSyncService {
     const stamped: StoreOpsState = { ...state, updatedAt: Date.now() };
     writeStoreOpsState(stamped);
     this.storeOpsListeners.forEach((l) => l(stamped));
-    // 텍스트 기반 운영 데이터(출퇴근·온도·주의재고·NFC설정)만 초경량 토픽(store_ops)으로 발행
-    const litePayload: StoreOpsState = { ...stamped, warehouseSnapshots: {} };
+    // 텍스트 기반 운영 데이터(출퇴근·온도·주의재고·NFC설정) 최근 45건만 초경량 토픽(store_ops)으로 발행
+    const litePayload = trimStoreOpsForSync(stamped);
     this.pendingStoreOpsState = litePayload;
     // PC 봇이 켜져 있으면 즉시 하드디스크(store_ops_backup.json)에 영구 저장
     try {
