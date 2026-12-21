@@ -71,7 +71,10 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
   const [isWritingNfc, setIsWritingNfc] = useState<boolean>(false);
 
   const supportsWebNfc = typeof window !== 'undefined' && 'NDEFReader' in window;
-  const nfcConfig = storeOps.nfcConfig || { enabled: false, token: '', updatedAt: 0 };
+  const nfcConfig =
+    storeOps.nfcConfig && storeOps.nfcConfig.updatedAt > 0
+      ? storeOps.nfcConfig
+      : { enabled: true, token: storeOps.nfcConfig?.token || '', updatedAt: 0 };
   const nfcTagUrl = nfcConfig.token ? buildNfcTagUrl(nfcConfig.token) : '';
 
   const handleToggleNfcEnabled = () => {

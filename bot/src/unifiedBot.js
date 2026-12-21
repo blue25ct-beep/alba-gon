@@ -153,7 +153,7 @@ function readStoreOpsFromDisk() {
           tempLogs: Array.isArray(parsed.tempLogs) ? parsed.tempLogs : [],
           warehouseSnapshots: parsed.warehouseSnapshots && typeof parsed.warehouseSnapshots === 'object' ? parsed.warehouseSnapshots : {},
           warehouseAlerts: Array.isArray(parsed.warehouseAlerts) ? parsed.warehouseAlerts : [],
-          nfcConfig: parsed.nfcConfig && typeof parsed.nfcConfig === 'object' ? parsed.nfcConfig : { enabled: false, token: '', updatedAt: 0 },
+          nfcConfig: parsed.nfcConfig && typeof parsed.nfcConfig === 'object' ? parsed.nfcConfig : { enabled: true, token: '', updatedAt: 0 },
           updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
         };
       }
@@ -166,7 +166,7 @@ function readStoreOpsFromDisk() {
     tempLogs: [],
     warehouseSnapshots: {},
     warehouseAlerts: [],
-    nfcConfig: { enabled: false, token: '', updatedAt: 0 },
+    nfcConfig: { enabled: true, token: '', updatedAt: 0 },
     updatedAt: 0,
   };
 }
@@ -219,7 +219,7 @@ function mergeAndSaveStoreOpsToDisk(incoming) {
       }
     });
 
-    let mergedNfc = local.nfcConfig || { enabled: false, token: '', updatedAt: 0 };
+    let mergedNfc = local.nfcConfig || { enabled: true, token: '', updatedAt: 0 };
     if (incoming.nfcConfig && typeof incoming.nfcConfig === 'object') {
       if ((incoming.nfcConfig.updatedAt || 0) >= (mergedNfc.updatedAt || 0)) {
         mergedNfc = incoming.nfcConfig;

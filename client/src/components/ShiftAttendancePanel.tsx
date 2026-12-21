@@ -116,7 +116,10 @@ export const QuickAttendanceCard: React.FC<QuickAttendanceCardProps> = ({
       .slice(0, 6);
   }, [storeOps.attendance, workerName]);
 
-  const nfcRequired = Boolean(storeOps.nfcConfig?.enabled && storeOps.nfcConfig?.token);
+  const nfcRequired =
+    storeOps.nfcConfig && storeOps.nfcConfig.updatedAt > 0
+      ? Boolean(storeOps.nfcConfig.enabled)
+      : true;
   const nfcSession = useMemo(
     () => getValidNfcSession(storeOps.nfcConfig?.token, nowMs),
     [storeOps.nfcConfig?.token, nowMs]

@@ -272,7 +272,7 @@ export function getEmptyStoreOpsState(): StoreOpsState {
     warehouseSnapshots: {},
     warehouseAlerts: [],
     nfcConfig: {
-      enabled: false,
+      enabled: true,
       token: '',
       updatedAt: 0,
     },
@@ -293,11 +293,14 @@ export function readStoreOpsState(): StoreOpsState {
       nfcConfig:
         parsed.nfcConfig && typeof parsed.nfcConfig === 'object'
           ? {
-              enabled: Boolean(parsed.nfcConfig.enabled),
+              enabled:
+                typeof parsed.nfcConfig.enabled === 'boolean' && parsed.nfcConfig.updatedAt > 0
+                  ? parsed.nfcConfig.enabled
+                  : true,
               token: typeof parsed.nfcConfig.token === 'string' ? parsed.nfcConfig.token : '',
               updatedAt: typeof parsed.nfcConfig.updatedAt === 'number' ? parsed.nfcConfig.updatedAt : 0,
             }
-          : { enabled: false, token: '', updatedAt: 0 },
+          : { enabled: true, token: '', updatedAt: 0 },
       updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
     };
   } catch {
@@ -319,7 +322,7 @@ export function writeStoreOpsState(state: StoreOpsState): void {
       warehouseAlerts: [...state.warehouseAlerts]
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         .slice(0, 80),
-      nfcConfig: state.nfcConfig || { enabled: false, token: '', updatedAt: 0 },
+      nfcConfig: state.nfcConfig || { enabled: true, token: '', updatedAt: 0 },
       updatedAt: state.updatedAt || Date.now(),
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
@@ -371,7 +374,7 @@ export function mergeStoreOpsStates(local: StoreOpsState, remote: StoreOpsState)
 
   const localNfc = local.nfcConfig;
   const remoteNfc = remote.nfcConfig;
-  let mergedNfc = localNfc || { enabled: false, token: '', updatedAt: 0 };
+  let mergedNfc = localNfc || { enabled: true, token: '', updatedAt: 0 };
   if (remoteNfc && (remoteNfc.updatedAt || 0) >= (mergedNfc.updatedAt || 0)) {
     mergedNfc = remoteNfc;
   }
