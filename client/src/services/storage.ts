@@ -87,6 +87,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   autoOrderEnabled: true,
   discordWebhookUrl: '',
   warehouseDiscordWebhookUrl: '',
+  tempDiscordWebhookUrl: '',
 };
 
 const DEFAULT_ORDER_HISTORY: OrderHistoryEntry[] = [

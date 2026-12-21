@@ -345,6 +345,16 @@ function getWarehouseDiscordWebhookUrl() {
   return process.env.WAREHOUSE_DISCORD_WEBHOOK_URL || '';
 }
 
+function getTempDiscordWebhookUrl() {
+  try {
+    if (fs.existsSync(SETTINGS_BACKUP_FILE)) {
+      const s = JSON.parse(fs.readFileSync(SETTINGS_BACKUP_FILE, 'utf8'));
+      if (s.tempDiscordWebhookUrl) return s.tempDiscordWebhookUrl;
+    }
+  } catch (e) {}
+  return process.env.TEMP_DISCORD_WEBHOOK_URL || '';
+}
+
 let discordSendQueue = Promise.resolve();
 
 function sendDiscord(message) {
@@ -594,12 +604,14 @@ client.on('connect', () => {
     // 주의: 봇이 꺼져있던 동안 근무자가 제출한 최신 월·목 정기체크를 구버전 로컬 백업으로 덮어쓰지 않도록 시작 시 MON_THU_BACKUP_FILE을 강제 publish하지 않음
     const webhookUrl = getDiscordWebhookUrl();
     const warehouseWebhookUrl = getWarehouseDiscordWebhookUrl();
-    if (webhookUrl || warehouseWebhookUrl) {
+    const tempWebhookUrl = getTempDiscordWebhookUrl();
+    if (webhookUrl || warehouseWebhookUrl || tempWebhookUrl) {
       client.publish(
         TOPIC_WORKER_CONFIG_1060,
         JSON.stringify({
           discordWebhookUrl: webhookUrl || '',
           warehouseDiscordWebhookUrl: warehouseWebhookUrl || '',
+          tempDiscordWebhookUrl: tempWebhookUrl || '',
           updatedAt: Date.now(),
         }),
         { qos: 1, retain: true }

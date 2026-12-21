@@ -152,6 +152,7 @@ export interface AppSettings {
   autoOrderEnabled: boolean;
   discordWebhookUrl?: string;
   warehouseDiscordWebhookUrl?: string;
+  tempDiscordWebhookUrl?: string;
 }
 
 

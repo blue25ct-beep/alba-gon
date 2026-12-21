@@ -233,7 +233,8 @@ class CloudSyncService {
           }
           if (
             (localSettings.discordWebhookUrl && localSettings.discordWebhookUrl.trim()) ||
-            (localSettings.warehouseDiscordWebhookUrl && localSettings.warehouseDiscordWebhookUrl.trim())
+            (localSettings.warehouseDiscordWebhookUrl && localSettings.warehouseDiscordWebhookUrl.trim()) ||
+            (localSettings.tempDiscordWebhookUrl && localSettings.tempDiscordWebhookUrl.trim())
           ) {
             const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
             this.client?.publish(
@@ -241,6 +242,7 @@ class CloudSyncService {
               JSON.stringify({
                 discordWebhookUrl: (localSettings.discordWebhookUrl || '').trim(),
                 warehouseDiscordWebhookUrl: (localSettings.warehouseDiscordWebhookUrl || '').trim(),
+                tempDiscordWebhookUrl: (localSettings.tempDiscordWebhookUrl || '').trim(),
                 updatedAt: Date.now(),
               }),
               { qos: 1, retain: true }
@@ -440,6 +442,10 @@ class CloudSyncService {
             const incomingWhUrl = typeof parsed?.warehouseDiscordWebhookUrl === 'string' ? parsed.warehouseDiscordWebhookUrl.trim() : '';
             if (incomingWhUrl.startsWith('https://discord.com/api/webhooks/') && (currentSettings.warehouseDiscordWebhookUrl || '').trim() !== incomingWhUrl) {
               patch.warehouseDiscordWebhookUrl = incomingWhUrl;
+            }
+            const incomingTempUrl = typeof parsed?.tempDiscordWebhookUrl === 'string' ? parsed.tempDiscordWebhookUrl.trim() : '';
+            if (incomingTempUrl.startsWith('https://discord.com/api/webhooks/') && (currentSettings.tempDiscordWebhookUrl || '').trim() !== incomingTempUrl) {
+              patch.tempDiscordWebhookUrl = incomingTempUrl;
             }
             if (Object.keys(patch).length > 0) {
               storageService.saveSettings(patch);
@@ -934,13 +940,15 @@ class CloudSyncService {
     this.client.publish(topic, JSON.stringify(settings), { retain: true });
     const mainUrl = typeof settings?.discordWebhookUrl === 'string' ? settings.discordWebhookUrl.trim() : '';
     const whUrl = typeof settings?.warehouseDiscordWebhookUrl === 'string' ? settings.warehouseDiscordWebhookUrl.trim() : '';
-    if (mainUrl || whUrl) {
+    const tempUrl = typeof settings?.tempDiscordWebhookUrl === 'string' ? settings.tempDiscordWebhookUrl.trim() : '';
+    if (mainUrl || whUrl || tempUrl) {
       const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
       this.client.publish(
         workerCfgTopic,
         JSON.stringify({
           discordWebhookUrl: mainUrl,
           warehouseDiscordWebhookUrl: whUrl,
+          tempDiscordWebhookUrl: tempUrl,
           updatedAt: Date.now(),
         }),
         { qos: 1, retain: true }

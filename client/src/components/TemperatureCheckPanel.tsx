@@ -8,7 +8,8 @@ import {
   evaluateTempAnomalies,
   getLatestValidReading,
 } from '../services/storeOpsStorage';
-import { formatKstDateTime, getKstDateKey } from '../utils/discordFormat';
+import { formatKstDateTime, getKstDateKey, sendDiscordChunked } from '../utils/discordFormat';
+import { storageService } from '../services/storage';
 import { soundManager } from '../services/sound';
 
 interface TemperatureCheckPanelProps {
@@ -181,6 +182,15 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
         : `- ✅ ${eq.label}: **${val}℃**${prevTxt}`;
     });
 
+    const sendTempResultDiscord = (message: string) => {
+      const tempWebhook = (storageService.getSettings().tempDiscordWebhookUrl || '').trim();
+      if (tempWebhook) {
+        sendDiscordChunked(tempWebhook, message);
+      } else {
+        onSendDiscord(message);
+      }
+    };
+
     if (needRecheck) {
       soundManager.playSaveSuccess();
       const recheckTimeStr = formatTimeShort(recheckDueIso!);
@@ -193,7 +203,7 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
       ]
         .filter(Boolean)
         .join('\n');
-      onSendDiscord(warnMsg);
+      sendTempResultDiscord(warnMsg);
 
       setLastSubmittedWarning({
         recheckTime: recheckTimeStr,
@@ -216,7 +226,7 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
       ]
         .filter(Boolean)
         .join('\n');
-      onSendDiscord(normalMsg);
+      sendTempResultDiscord(normalMsg);
       setLastSubmittedWarning(null);
       onToast('✅ 설비 온도 체크 완료!', '정상 범위 · 일지 및 디스코드 전송됨');
     }

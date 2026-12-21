@@ -20,6 +20,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
   const [warehouseDiscordWebhookUrl, setWarehouseDiscordWebhookUrl] = useState(
     current.warehouseDiscordWebhookUrl || ''
   );
+  const [tempDiscordWebhookUrl, setTempDiscordWebhookUrl] = useState(
+    current.tempDiscordWebhookUrl || ''
+  );
   const [testingDiscord, setTestingDiscord] = useState(false);
   const [discordTestStatus, setDiscordTestStatus] = useState<string | null>(null);
 
@@ -128,6 +131,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
       managerPin: pin,
       discordWebhookUrl: discordWebhookUrl.trim(),
       warehouseDiscordWebhookUrl: warehouseDiscordWebhookUrl.trim(),
+      tempDiscordWebhookUrl: tempDiscordWebhookUrl.trim(),
       workerName: workerName.trim() || '주간알바',
       workers,
       younmeId: younmeId.trim(),
@@ -241,6 +245,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ onClose }) => {
                 type="url"
                 value={warehouseDiscordWebhookUrl}
                 onChange={(e) => setWarehouseDiscordWebhookUrl(e.target.value)}
+                placeholder="https://discord.com/api/webhooks/..."
+                className={inputClass}
+              />
+            </div>
+            <div className="pt-2 border-t border-line/60 space-y-1.5">
+              <p className="text-[12px] font-bold text-ink">🌡️ 설비 온도 점검 전용 디스코드 웹훅 URL</p>
+              <p className="text-[11px] text-ink-faint">
+                설비 온도 체크 결과를 따로 받을 채널 주소입니다. (비워두면 위 기본 채널로 전송)
+              </p>
+              <input
+                type="url"
+                value={tempDiscordWebhookUrl}
+                onChange={(e) => setTempDiscordWebhookUrl(e.target.value)}
                 placeholder="https://discord.com/api/webhooks/..."
                 className={inputClass}
               />
