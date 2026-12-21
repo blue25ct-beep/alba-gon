@@ -10586,7 +10586,10 @@
     "cost": 550,
     "category": "상온",
     "targetStock": 60,
-    "minOrderQty": 20
+    "minOrderQty": 20,
+    "reviewStatus": "APPROPRIATE",
+    "reviewedAt": "12. 21. 오후 08:26",
+    "updatedAt": "12. 21. 오후 08:26"
   },
   {
     "barcode": "8801043069649",
