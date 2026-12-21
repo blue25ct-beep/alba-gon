@@ -307,9 +307,9 @@ export const storageService = {
 
   // 주류 목표재고/발주단위 및 오분류 상품 1회성 마이그레이션 — 과거 브라우저 캐시 자동 정리
   migrateLiquorTargetStocksOnce(liquorMap: Record<string, { targetStock: number; minOrderQty?: number; displayName?: string }>): boolean {
-    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v13';
+    const MIGRATION_KEY = 'albagom_liquor_targets_migrated_v14';
     const RICE_NOODLE_BARCODES = new Set(['8803060080805', '8803060080942']);
-    const ALIASED_DUPLICATE_BARCODES = new Set(['8888017220046', '4066600601920', '8808244201045']);
+    const ALIASED_DUPLICATE_BARCODES = new Set(['8888017220046', '4066600601920', '8808244201045', '8808244201014']);
     const DISCONTINUED_BARCODES = new Set(['8801117650605']); // 오리온]와우블랙레몬껌(까망풍선)21g(500)
     const MASTER_TARGET_UPDATES: Record<string, { targetStock?: number; minOrderQty?: number; name?: string; price?: number; cost?: number }> = {
       '8801115114031': { targetStock: 1 }, // 서울)서울우유200ml (2 -> 1)
@@ -326,8 +326,7 @@ export const storageService = {
       '9908024017367': { name: '*컵앤팩]아이스커피컵(16온스)(카페)', targetStock: 50, minOrderQty: 50 },
       // 월·목체크 19종 마스터 단일화 동기화 (생수 4종 + 팬티 9종 + 삼선슬리퍼 6종)
       '8808244101093': { targetStock: 18, minOrderQty: 6, name: '광동]삼다수무라벨2L' }, // 광동]삼다수무라벨2L (3번들)
-      '8808244201014': { targetStock: 60, minOrderQty: 20 }, // 광동]삼다수500ml (3번들)
-      '8808244101109': { targetStock: 60, minOrderQty: 20 }, // 광동]삼다수무라벨500ml (3번들)
+      '8808244101109': { targetStock: 60, minOrderQty: 20, name: '광동]삼다수무라벨500ml' }, // 광동]삼다수무라벨500ml (3번들)
       '8801117070007': { targetStock: 40, minOrderQty: 20 }, // 닥터유 제주용암수 530ml (2번들)
       '8809368801074': { targetStock: 2 },
       '8809368801081': { targetStock: 2 },
@@ -1423,6 +1422,14 @@ getProducts(): Product[] {
         oldBarcode: '8808244201045',
         newBarcode: '8808244101093',
         productName: '광동]삼다수무라벨2L',
+        note: '유라벨→무라벨 바코드 변경 자동연결',
+        updatedAt: '기본등록',
+      },
+      {
+        id: 'default_8808244201014',
+        oldBarcode: '8808244201014',
+        newBarcode: '8808244101109',
+        productName: '광동]삼다수무라벨500ml',
         note: '유라벨→무라벨 바코드 변경 자동연결',
         updatedAt: '기본등록',
       },
