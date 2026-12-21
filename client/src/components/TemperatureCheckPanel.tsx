@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Thermometer, Clock, CheckCircle2, Send } from 'lucide-react';
 import {
   EQUIPMENT_LIST,
@@ -49,10 +49,25 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
     walkIn: false,
   });
   const [note, setNote] = useState('');
+  const inputRefs = useRef<Partial<Record<EquipmentKey, HTMLInputElement | null>>>({});
   const [lastSubmittedWarning, setLastSubmittedWarning] = useState<{
     recheckTime: string;
     reasons: string[];
   } | null>(null);
+
+  const handleSetSign = (key: EquipmentKey, sign: '+' | '-') => {
+    if (unreadable[key]) return;
+    soundManager.playScanSuccess();
+    setInputs((prevMap) => {
+      const cur = prevMap[key];
+      const unsigned = cur.replace(/^-+/, '');
+      return {
+        ...prevMap,
+        [key]: sign === '-' ? `-${unsigned}` : unsigned,
+      };
+    });
+    inputRefs.current[key]?.focus();
+  };
 
   const prevReadings = useMemo(() => {
     const map: Partial<Record<EquipmentKey, number>> = {};
@@ -282,25 +297,73 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="relative flex-1">
+              <div className="flex items-center gap-1.5">
+                {/* 상시 노출 부호(- / +) 버튼 — 모바일 숫자 키패드에 마이너스가 없어도 즉시 입력 가능 */}
+                <div className="inline-flex rounded-xl border border-line overflow-hidden shrink-0 bg-white">
+                  <button
+                    type="button"
+                    disabled={isUnreadable}
+                    aria-label={`${eq.label} 영하(-) 부호`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleSetSign(eq.key, '-')}
+                    className={`w-10 h-11 text-lg font-black flex items-center justify-center transition-colors border-r border-line ${
+                      isUnreadable
+                        ? 'bg-sunken text-ink-faint cursor-not-allowed'
+                        : valStr.startsWith('-')
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-white text-blue-700 hover:bg-blue-50 active:bg-blue-100'
+                    }`}
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isUnreadable}
+                    aria-label={`${eq.label} 영상(+) 부호`}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handleSetSign(eq.key, '+')}
+                    className={`w-10 h-11 text-lg font-black flex items-center justify-center transition-colors ${
+                      isUnreadable
+                        ? 'bg-sunken text-ink-faint cursor-not-allowed'
+                        : valStr !== '' && !valStr.startsWith('-')
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-white text-emerald-700 hover:bg-emerald-50 active:bg-emerald-100'
+                    }`}
+                  >
+                    +
+                  </button>
+                </div>
+
+                <div className="relative flex-1 min-w-0">
                   <input
+                    ref={(el) => {
+                      inputRefs.current[eq.key] = el;
+                    }}
                     type="text"
                     inputMode="decimal"
                     disabled={isUnreadable}
                     placeholder={eq.type === 'FROZEN' ? '예: -24' : '예: 5.5'}
                     value={isUnreadable ? '' : valStr}
                     onChange={(e) => {
-                      const nextVal = e.target.value.replace(/[^0-9.\-]/g, '');
+                      const raw = e.target.value.replace(/[^0-9.\-]/g, '');
+                      const isNeg = raw.startsWith('-');
+                      const unsigned = raw.replace(/-/g, '');
+                      const dotIdx = unsigned.indexOf('.');
+                      const cleanedUnsigned =
+                        dotIdx === -1
+                          ? unsigned
+                          : unsigned.slice(0, dotIdx + 1) +
+                            unsigned.slice(dotIdx + 1).replace(/\./g, '');
+                      const nextVal = (isNeg ? '-' : '') + cleanedUnsigned;
                       setInputs((prevMap) => ({ ...prevMap, [eq.key]: nextVal }));
                     }}
-                    className={`w-full h-11 pl-3.5 pr-9 rounded-xl border text-base font-extrabold tabular focus:outline-none focus:ring-2 ${
+                    className={`w-full h-11 pl-3 pr-8 rounded-xl border text-base font-extrabold tabular focus:outline-none focus:ring-2 ${
                       isUnreadable
                         ? 'bg-sunken border-line text-ink-faint'
                         : 'bg-white border-line text-ink focus:ring-cyan-500'
                     }`}
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-ink-faint">
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-ink-faint">
                     ℃
                   </span>
                 </div>
@@ -311,13 +374,13 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
                     soundManager.playScanSuccess();
                     setUnreadable((p) => ({ ...p, [eq.key]: !p[eq.key] }));
                   }}
-                  className={`h-11 px-3 rounded-xl text-xs font-bold border transition-colors shrink-0 ${
+                  className={`h-11 px-2.5 rounded-xl text-xs font-bold border transition-colors shrink-0 ${
                     isUnreadable
                       ? 'bg-slate-600 text-white border-slate-600'
                       : 'bg-white text-ink-soft border-line hover:bg-sunken'
                   }`}
                 >
-                  {isUnreadable ? '⏳ 안 뜸 체크됨' : '안 뜸'}
+                  {isUnreadable ? '안 뜸 ✓' : '안 뜸'}
                 </button>
               </div>
             </div>
