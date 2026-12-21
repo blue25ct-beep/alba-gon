@@ -436,8 +436,8 @@ export const TemperatureCheckPanel: React.FC<TemperatureCheckPanelProps> = ({
               className="p-3 rounded-2xl bg-canvas border border-line/70 text-xs space-y-1"
             >
               <div className="flex items-center justify-between">
-                <span className="font-bold text-ink">
-                  {formatTimeShort(log.checkedAt)} · {log.workerName}
+                <span className="font-bold text-ink tabular">
+                  {formatTimeShort(log.checkedAt)} 점검
                 </span>
                 {log.anomalies && log.anomalies.length > 0 ? (
                   <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
