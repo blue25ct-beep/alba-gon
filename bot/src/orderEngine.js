@@ -215,27 +215,34 @@ async function runDirectOrderAdd(items, onProgress, overrideCredentials = null) 
   let app3BranchCode = '11524';
   const pendingDPlus1Barcodes = new Set();
 
-  // 로컬 발주이력(order_history_backup.json)에서 전날(어제) 발주된 D+1 품목도 함께 확인
+  // 로컬 발주이력(order_history_backup.json)에서 전날 영업일(오전 9시 KST 경계 기준 어제) 발주된 D+1 품목 확인
   try {
     const histPath = path.resolve(__dirname, '../order_history_backup.json');
     if (fs.existsSync(histPath)) {
       const histRaw = JSON.parse(fs.readFileSync(histPath, 'utf8'));
       const histList = Array.isArray(histRaw) ? histRaw : (histRaw.history || []);
-      const yest = new Date();
-      yest.setDate(yest.getDate() - 1);
-      const yM = yest.getMonth() + 1;
-      const yD = yest.getDate();
-      const yYear = yest.getFullYear();
-      const yIso = `${yYear}-${String(yM).padStart(2, '0')}-${String(yD).padStart(2, '0')}`;
+      // 오전 9시 KST 영업일 기준 어제 날짜 키 (KST +9h - 9h = UTC +0h)
+      const yesterdayBizKey = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 
       for (const h of histList) {
-        const dStr = String(h.orderDate || '');
-        let isYest = dStr.includes(yIso);
-        if (!isYest) {
-          const m = dStr.match(/(?:(\d{4})\.\s*)?(\d{1,2})\.\s*(\d{1,2})\./);
+        let isYest = false;
+        const idMs = Number(h.id);
+        if (Number.isFinite(idMs) && idMs > 1000000000000) {
+          isYest = new Date(idMs).toISOString().slice(0, 10) === yesterdayBizKey;
+        } else {
+          const dStr = String(h.orderDate || '');
+          const m = dStr.match(/(?:(\d{4})[.\-]\s*)?(\d{1,2})[.\-]\s*(\d{1,2})/);
           if (m) {
-            const yr = m[1] ? parseInt(m[1], 10) : yYear;
-            if (yr === yYear && parseInt(m[2], 10) === yM && parseInt(m[3], 10) === yD) isYest = true;
+            const yr = m[1] ? parseInt(m[1], 10) : new Date().getUTCFullYear();
+            const mo = parseInt(m[2], 10);
+            const dy = parseInt(m[3], 10);
+            const dt = new Date(Date.UTC(yr, mo - 1, dy));
+            const amMatch = dStr.match(/오전\s*(\d{1,2}):/);
+            if (amMatch) {
+              const hr = parseInt(amMatch[1], 10) % 12;
+              if (hr < 9) dt.setUTCDate(dt.getUTCDate() - 1);
+            }
+            isYest = dt.toISOString().slice(0, 10) === yesterdayBizKey;
           }
         }
         if (isYest && Array.isArray(h.items)) {
