@@ -54,6 +54,7 @@ class CloudSyncService {
   private pendingMonThuState: MonThuCheckState | null = null;
   private pendingStoreOpsState: StoreOpsState | null = null;
   private pendingStoreOpsPhotos: StoreOpsState['warehouseSnapshots'] | null = null;
+  private pendingStoreOpsPhotosClearAt: number | null = null;
   private currentRole: 'WORKER' | 'ADMIN' = 'WORKER';
 
   constructor() {
@@ -280,11 +281,25 @@ class CloudSyncService {
           });
         }
 
-        if (this.pendingStoreOpsPhotos) {
+        if (this.pendingStoreOpsPhotosClearAt) {
           const photosTopic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops_photos`;
+          const clearTs = this.pendingStoreOpsPhotosClearAt;
           this.client?.publish(
             photosTopic,
-            JSON.stringify({ warehouseSnapshots: this.pendingStoreOpsPhotos, updatedAt: Date.now() }),
+            JSON.stringify({ warehouseSnapshots: {}, clearedAt: clearTs, updatedAt: clearTs }),
+            { qos: 1, retain: true },
+            (err) => {
+              if (!err) {
+                this.pendingStoreOpsPhotosClearAt = null;
+              }
+            }
+          );
+        } else if (this.pendingStoreOpsPhotos) {
+          const photosTopic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops_photos`;
+          const clearedAt = readStoreOpsState().photosClearedAt || 0;
+          this.client?.publish(
+            photosTopic,
+            JSON.stringify({ warehouseSnapshots: this.pendingStoreOpsPhotos, clearedAt, updatedAt: Date.now() }),
             { qos: 1, retain: true },
             (err) => {
               if (!err) {
@@ -410,27 +425,17 @@ class CloudSyncService {
         if (topic === storeOpsPhotosTopic) {
           try {
             const parsed = JSON.parse(payload.toString());
-            const clearedAt = typeof parsed?.clearedAt === 'number' ? parsed.clearedAt : 0;
-            const snaps = parsed?.warehouseSnapshots || (clearedAt ? {} : parsed);
+            const incomingClearedAt = typeof parsed?.clearedAt === 'number' ? parsed.clearedAt : 0;
+            const snaps = parsed?.warehouseSnapshots || (incomingClearedAt ? {} : parsed);
             if (snaps && typeof snaps === 'object') {
               const current = readStoreOpsState();
-              // clearedAt 이후의 사진만 유지 (이전 테스트/삭제된 사진은 깔끔히 제거)
-              const filteredLocalSnaps: StoreOpsState['warehouseSnapshots'] = {};
-              if (clearedAt > 0) {
-                (Object.keys(current.warehouseSnapshots || {}) as Array<keyof StoreOpsState['warehouseSnapshots']>).forEach((k) => {
-                  const s = current.warehouseSnapshots[k];
-                  if (s && new Date(s.updatedAt).getTime() > clearedAt) {
-                    filteredLocalSnaps[k] = s;
-                  }
-                });
-              }
-              const baseState: StoreOpsState =
-                clearedAt > 0 ? { ...current, warehouseSnapshots: filteredLocalSnaps } : current;
-              const merged = mergeStoreOpsStates(baseState, {
+              const effectiveClearedAt = Math.max(current.photosClearedAt || 0, incomingClearedAt);
+              const merged = mergeStoreOpsStates(current, {
                 attendance: [],
                 tempLogs: [],
                 warehouseSnapshots: snaps,
                 warehouseAlerts: [],
+                photosClearedAt: effectiveClearedAt,
                 updatedAt: parsed?.updatedAt || Date.now(),
               });
               writeStoreOpsState(merged);
@@ -930,15 +935,17 @@ class CloudSyncService {
   }
 
   public broadcastStoreOpsPhotos(snapshots: StoreOpsState['warehouseSnapshots']) {
+    this.pendingStoreOpsPhotosClearAt = null;
     this.pendingStoreOpsPhotos = snapshots;
     if (!this.client || !this.client.connected) {
       this.reconnect();
       return;
     }
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops_photos`;
+    const clearedAt = readStoreOpsState().photosClearedAt || 0;
     this.client.publish(
       topic,
-      JSON.stringify({ warehouseSnapshots: snapshots, updatedAt: Date.now() }),
+      JSON.stringify({ warehouseSnapshots: snapshots, clearedAt, updatedAt: Date.now() }),
       { qos: 1, retain: true },
       (err) => {
         if (!err) this.pendingStoreOpsPhotos = null;
@@ -949,9 +956,16 @@ class CloudSyncService {
   public clearStoreOpsPhotos() {
     const now = Date.now();
     const current = readStoreOpsState();
-    const cleared: StoreOpsState = { ...current, warehouseSnapshots: {}, updatedAt: now };
-    writeStoreOpsState(cleared);
-    this.storeOpsListeners.forEach((l) => l(cleared));
+    const cleared: StoreOpsState = {
+      ...current,
+      warehouseSnapshots: {},
+      photosClearedAt: now,
+      updatedAt: now,
+    };
+    this.pendingStoreOpsPhotos = null;
+    this.pendingStoreOpsPhotosClearAt = now;
+    // store_ops 토픽과 PC 봇(/api/store-ops)에도 photosClearedAt을 함께 기록해 재접속/동기화 시 부활 원천 차단
+    this.broadcastStoreOps(cleared);
     try {
       fetch('http://localhost:3001/api/store-ops/clear-photos', {
         method: 'POST',
@@ -967,7 +981,10 @@ class CloudSyncService {
     this.client.publish(
       topic,
       JSON.stringify({ warehouseSnapshots: {}, clearedAt: now, updatedAt: now }),
-      { qos: 1, retain: true }
+      { qos: 1, retain: true },
+      (err) => {
+        if (!err) this.pendingStoreOpsPhotosClearAt = null;
+      }
     );
   }
 

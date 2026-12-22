@@ -230,6 +230,7 @@ export interface StoreOpsState {
   warehouseSnapshots: Partial<Record<WarehouseZoneId, WarehouseZoneSnapshot>>;
   warehouseAlerts: WarehouseAlertItem[];
   nfcConfig?: NfcAttendanceConfig;
+  photosClearedAt?: number;
   updatedAt: number;
 }
 
@@ -326,6 +327,7 @@ export function getEmptyStoreOpsState(): StoreOpsState {
       token: '',
       updatedAt: 0,
     },
+    photosClearedAt: 0,
     updatedAt: 0,
   };
 }
@@ -351,6 +353,7 @@ export function readStoreOpsState(): StoreOpsState {
               updatedAt: typeof parsed.nfcConfig.updatedAt === 'number' ? parsed.nfcConfig.updatedAt : 0,
             }
           : { enabled: true, token: '', updatedAt: 0 },
+      photosClearedAt: typeof parsed.photosClearedAt === 'number' ? parsed.photosClearedAt : 0,
       updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
     };
   } catch {
@@ -377,6 +380,7 @@ export function trimStoreOpsForSync(state: StoreOpsState): StoreOpsState {
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 60),
     nfcConfig: state.nfcConfig || { enabled: true, token: '', updatedAt: 0 },
+    photosClearedAt: state.photosClearedAt || 0,
     updatedAt: state.updatedAt || Date.now(),
   };
 }
@@ -394,6 +398,7 @@ export function writeStoreOpsState(state: StoreOpsState): void {
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 80),
     nfcConfig: state.nfcConfig || { enabled: true, token: '', updatedAt: 0 },
+    photosClearedAt: state.photosClearedAt || 0,
     updatedAt: state.updatedAt || Date.now(),
   };
 
@@ -433,6 +438,8 @@ export function mergeStoreOpsStates(local: StoreOpsState, remote: StoreOpsState)
     }
   });
 
+  const photosClearedAt = Math.max(local.photosClearedAt || 0, remote.photosClearedAt || 0);
+
   const snapMerged: Partial<Record<WarehouseZoneId, WarehouseZoneSnapshot>> = {
     ...local.warehouseSnapshots,
   };
@@ -443,6 +450,15 @@ export function mergeStoreOpsStates(local: StoreOpsState, remote: StoreOpsState)
       snapMerged[zId] = rSnap;
     }
   });
+  if (photosClearedAt > 0) {
+    (Object.keys(snapMerged) as WarehouseZoneId[]).forEach((zId) => {
+      const snap = snapMerged[zId];
+      const snapTs = snap ? new Date(snap.updatedAt || 0).getTime() : 0;
+      if (!snap || Number.isNaN(snapTs) || snapTs <= photosClearedAt) {
+        delete snapMerged[zId];
+      }
+    });
+  }
 
   const alertMap = new Map<string, WarehouseAlertItem>();
   local.warehouseAlerts.forEach((a) => alertMap.set(a.id, a));
@@ -474,6 +490,7 @@ export function mergeStoreOpsStates(local: StoreOpsState, remote: StoreOpsState)
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     ),
     nfcConfig: mergedNfc,
+    photosClearedAt,
     updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
   };
 }

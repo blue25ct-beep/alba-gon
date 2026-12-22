@@ -154,6 +154,7 @@ function readStoreOpsFromDisk() {
           warehouseSnapshots: parsed.warehouseSnapshots && typeof parsed.warehouseSnapshots === 'object' ? parsed.warehouseSnapshots : {},
           warehouseAlerts: Array.isArray(parsed.warehouseAlerts) ? parsed.warehouseAlerts : [],
           nfcConfig: parsed.nfcConfig && typeof parsed.nfcConfig === 'object' ? parsed.nfcConfig : { enabled: true, token: '', updatedAt: 0 },
+          photosClearedAt: typeof parsed.photosClearedAt === 'number' ? parsed.photosClearedAt : 0,
           updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
         };
       }
@@ -167,6 +168,7 @@ function readStoreOpsFromDisk() {
     warehouseSnapshots: {},
     warehouseAlerts: [],
     nfcConfig: { enabled: true, token: '', updatedAt: 0 },
+    photosClearedAt: 0,
     updatedAt: 0,
   };
 }
@@ -196,6 +198,11 @@ function mergeAndSaveStoreOpsToDisk(incoming) {
       }
     });
 
+    const photosClearedAt = Math.max(
+      typeof local.photosClearedAt === 'number' ? local.photosClearedAt : 0,
+      typeof incoming.photosClearedAt === 'number' ? incoming.photosClearedAt : 0
+    );
+
     const snapMerged = { ...(local.warehouseSnapshots || {}) };
     if (incoming.warehouseSnapshots && typeof incoming.warehouseSnapshots === 'object') {
       Object.keys(incoming.warehouseSnapshots).forEach((zId) => {
@@ -203,6 +210,15 @@ function mergeAndSaveStoreOpsToDisk(incoming) {
         const lSnap = snapMerged[zId];
         if (rSnap && (!lSnap || new Date(rSnap.updatedAt || 0).getTime() >= new Date(lSnap.updatedAt || 0).getTime())) {
           snapMerged[zId] = rSnap;
+        }
+      });
+    }
+    if (photosClearedAt > 0) {
+      Object.keys(snapMerged).forEach((zId) => {
+        const s = snapMerged[zId];
+        const ts = s ? new Date(s.updatedAt || 0).getTime() : 0;
+        if (!s || Number.isNaN(ts) || ts <= photosClearedAt) {
+          delete snapMerged[zId];
         }
       });
     }
@@ -233,6 +249,7 @@ function mergeAndSaveStoreOpsToDisk(incoming) {
       warehouseSnapshots: snapMerged,
       warehouseAlerts: Array.from(alertMap.values()).sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()),
       nfcConfig: mergedNfc,
+      photosClearedAt,
       updatedAt: Math.max(local.updatedAt || 0, incoming.updatedAt || 0, Date.now()),
     };
 
@@ -725,21 +742,23 @@ client.on('message', async (topic, message) => {
       const clearedAt = typeof parsed?.clearedAt === 'number' ? parsed.clearedAt : 0;
       if (clearedAt > 0) {
         const cur = readStoreOpsFromDisk();
+        const effectiveClearedAt = Math.max(cur.photosClearedAt || 0, clearedAt);
         const kept = {};
         Object.keys(cur.warehouseSnapshots || {}).forEach((k) => {
           const s = cur.warehouseSnapshots[k];
-          if (s && new Date(s.updatedAt || 0).getTime() > clearedAt) {
+          if (s && new Date(s.updatedAt || 0).getTime() > effectiveClearedAt) {
             kept[k] = s;
           }
         });
         cur.warehouseSnapshots = kept;
+        cur.photosClearedAt = effectiveClearedAt;
         cur.updatedAt = Date.now();
         fs.writeFileSync(STORE_OPS_BACKUP_FILE, JSON.stringify(cur, null, 2), 'utf8');
         console.log('[창고사진 동기화] 창고 사진 전체 비우기 반영 완료');
       }
       const snaps = parsed && parsed.warehouseSnapshots ? parsed.warehouseSnapshots : (clearedAt ? {} : parsed);
       if (snaps && typeof snaps === 'object' && Object.keys(snaps).length > 0) {
-        mergeAndSaveStoreOpsToDisk({ warehouseSnapshots: snaps, updatedAt: parsed?.updatedAt || Date.now() });
+        mergeAndSaveStoreOpsToDisk({ warehouseSnapshots: snaps, photosClearedAt: clearedAt, updatedAt: parsed?.updatedAt || Date.now() });
         saveWarehouseSnapshotJpgsToDisk(snaps);
       }
     } catch (e) {
@@ -1468,9 +1487,18 @@ app.post('/api/store-ops', (req, res) => {
 app.post('/api/store-ops/clear-photos', (req, res) => {
   try {
     const cur = readStoreOpsFromDisk();
+    const clearedAt = (req.body && typeof req.body.clearedAt === 'number') ? req.body.clearedAt : Date.now();
     cur.warehouseSnapshots = {};
+    cur.photosClearedAt = Math.max(cur.photosClearedAt || 0, clearedAt);
     cur.updatedAt = Date.now();
     fs.writeFileSync(STORE_OPS_BACKUP_FILE, JSON.stringify(cur, null, 2), 'utf8');
+    if (client && client.connected) {
+      client.publish(
+        TOPIC_STORE_OPS_PHOTOS_1060,
+        JSON.stringify({ warehouseSnapshots: {}, clearedAt: cur.photosClearedAt, updatedAt: cur.updatedAt }),
+        { qos: 1, retain: true }
+      );
+    }
     console.log('[PC 저장소] 창고 사진 현황 초기화 완료');
     return res.json({ success: true, state: cur });
   } catch (e) {
