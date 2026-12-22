@@ -27,7 +27,7 @@ export interface CloseChecklistData {
   note?: string;
 }
 
-export type AttendanceAuthMethod = 'NFC' | 'PIN_FALLBACK' | 'NORMAL';
+export type AttendanceAuthMethod = 'NFC' | 'PIN_FALLBACK' | 'ADMIN_MANUAL' | 'NORMAL';
 
 export interface ShiftAttendanceRecord {
   id: string;
@@ -40,6 +40,7 @@ export interface ShiftAttendanceRecord {
   clockOutNfcVerified?: boolean;
   clockInAuthMethod?: AttendanceAuthMethod;
   clockOutAuthMethod?: AttendanceAuthMethod;
+  deleted?: boolean;
   openChecklist?: OpenChecklistData;
   closeChecklist?: CloseChecklistData;
   updatedAt: string;

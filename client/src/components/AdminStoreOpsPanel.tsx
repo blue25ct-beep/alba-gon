@@ -13,9 +13,12 @@ import {
   RefreshCw,
   Smartphone,
   Trash2,
+  Plus,
+  Pencil,
 } from 'lucide-react';
 import {
   EQUIPMENT_LIST,
+  ShiftAttendanceRecord,
   StoreOpsState,
   WAREHOUSE_ZONES,
   WarehouseAlertTag,
@@ -23,6 +26,7 @@ import {
   generateNfcToken,
 } from '../services/storeOpsStorage';
 import { cloudSyncService } from '../services/cloudSyncService';
+import { storageService } from '../services/storage';
 import { getKstDateKey } from '../utils/discordFormat';
 
 interface AdminStoreOpsPanelProps {
@@ -71,6 +75,146 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
   const [zoomPhoto, setZoomPhoto] = useState<{ src: string; title: string } | null>(null);
   const [nfcNotice, setNfcNotice] = useState<string>('');
   const [isWritingNfc, setIsWritingNfc] = useState<boolean>(false);
+
+  // 관리자 출퇴근 수동 추가/수정 모달 상태
+  const [attModalOpen, setAttModalOpen] = useState<boolean>(false);
+  const [editingShiftId, setEditingShiftId] = useState<string | null>(null);
+  const [formWorkerName, setFormWorkerName] = useState<string>('');
+  const [formDateKey, setFormDateKey] = useState<string>(() => getKstDateKey());
+  const [formClockIn, setFormClockIn] = useState<string>('09:00');
+  const [formClockOut, setFormClockOut] = useState<string>('18:00');
+
+  const registeredWorkerNames = useMemo(() => {
+    const fromSettings = (storageService.getSettings().workers || []).map((w) => w.name);
+    const fromHistory = storeOps.attendance.filter((r) => !r.deleted).map((r) => r.workerName);
+    return Array.from(new Set([...fromSettings, ...fromHistory].filter(Boolean)));
+  }, [storeOps.attendance]);
+
+  const openAddAttendanceModal = () => {
+    setEditingShiftId(null);
+    setFormWorkerName(registeredWorkerNames[0] || '');
+    setFormDateKey(getKstDateKey());
+    setFormClockIn('09:00');
+    setFormClockOut('18:00');
+    setAttModalOpen(true);
+  };
+
+  const openEditAttendanceModal = (record: ShiftAttendanceRecord) => {
+    setEditingShiftId(record.id);
+    setFormWorkerName(record.workerName);
+    setFormDateKey(record.dateKey);
+    setFormClockIn(formatTimeKst(record.clockInAt));
+    setFormClockOut(record.clockOutAt ? formatTimeKst(record.clockOutAt) : '');
+    setAttModalOpen(true);
+  };
+
+  const previewManualDuration = useMemo(() => {
+    if (!formDateKey || !formClockIn || !formClockOut) return null;
+    try {
+      const inMs = new Date(`${formDateKey}T${formClockIn}:00+09:00`).getTime();
+      let outMs = new Date(`${formDateKey}T${formClockOut}:00+09:00`).getTime();
+      if (Number.isNaN(inMs) || Number.isNaN(outMs)) return null;
+      const isNextDay = outMs <= inMs;
+      if (isNextDay) outMs += 24 * 60 * 60 * 1000;
+      return {
+        minutes: Math.max(1, Math.round((outMs - inMs) / 60000)),
+        isNextDay,
+      };
+    } catch {
+      return null;
+    }
+  }, [formDateKey, formClockIn, formClockOut]);
+
+  const handleSaveManualAttendance = (e: React.FormEvent) => {
+    e.preventDefault();
+    const wName = formWorkerName.trim();
+    if (!wName || !formDateKey || !formClockIn) return;
+
+    const inDate = new Date(`${formDateKey}T${formClockIn}:00+09:00`);
+    if (Number.isNaN(inDate.getTime())) return;
+    const clockInIso = inDate.toISOString();
+
+    let clockOutIso: string | undefined = undefined;
+    let durationMinutes: number | undefined = undefined;
+    if (formClockOut.trim()) {
+      const outDate = new Date(`${formDateKey}T${formClockOut.trim()}:00+09:00`);
+      if (!Number.isNaN(outDate.getTime())) {
+        let outMs = outDate.getTime();
+        if (outMs <= inDate.getTime()) {
+          outMs += 24 * 60 * 60 * 1000; // 자정 넘긴 야간 근무 자동 처리
+        }
+        clockOutIso = new Date(outMs).toISOString();
+        durationMinutes = Math.max(1, Math.round((outMs - inDate.getTime()) / 60000));
+      }
+    }
+
+    const nowIso = new Date().toISOString();
+    if (editingShiftId) {
+      const nextAttendance = storeOps.attendance.map((r) => {
+        if (r.id !== editingShiftId) return r;
+        return {
+          ...r,
+          dateKey: formDateKey,
+          workerName: wName,
+          clockInAt: clockInIso,
+          clockOutAt: clockOutIso,
+          durationMinutes,
+          clockInAuthMethod: r.clockInAt === clockInIso ? r.clockInAuthMethod : 'ADMIN_MANUAL',
+          clockOutAuthMethod: clockOutIso
+            ? r.clockOutAt === clockOutIso
+              ? r.clockOutAuthMethod
+              : 'ADMIN_MANUAL'
+            : undefined,
+          updatedAt: nowIso,
+        };
+      });
+      onUpdateStoreOps({
+        ...storeOps,
+        attendance: nextAttendance,
+        updatedAt: Date.now(),
+      });
+    } else {
+      const newRecord: ShiftAttendanceRecord = {
+        id: `shift_admin_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        dateKey: formDateKey,
+        workerName: wName,
+        clockInAt: clockInIso,
+        clockOutAt: clockOutIso,
+        durationMinutes,
+        clockInNfcVerified: false,
+        clockOutNfcVerified: false,
+        clockInAuthMethod: 'ADMIN_MANUAL',
+        clockOutAuthMethod: clockOutIso ? 'ADMIN_MANUAL' : undefined,
+        updatedAt: nowIso,
+      };
+      onUpdateStoreOps({
+        ...storeOps,
+        attendance: [newRecord, ...storeOps.attendance],
+        updatedAt: Date.now(),
+      });
+    }
+    setAttModalOpen(false);
+  };
+
+  const handleDeleteAttendance = (record: ShiftAttendanceRecord) => {
+    if (
+      !window.confirm(
+        `${record.dateKey} ${record.workerName} 님의 출퇴근 기록(${formatTimeKst(record.clockInAt)} ~ ${
+          record.clockOutAt ? formatTimeKst(record.clockOutAt) : '근무 중'
+        })을 삭제할까요?`
+      )
+    ) {
+      return;
+    }
+    const nowIso = new Date().toISOString();
+    onUpdateStoreOps({
+      ...storeOps,
+      attendance: storeOps.attendance.map((r) =>
+        r.id === record.id ? { ...r, deleted: true, updatedAt: nowIso } : r
+      ),
+      updatedAt: Date.now(),
+    });
+  };
 
   const supportsWebNfc = typeof window !== 'undefined' && 'NDEFReader' in window;
   const nfcConfig =
@@ -166,7 +310,7 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
   };
 
   const monthAttendance = useMemo(
-    () => storeOps.attendance.filter((r) => r.dateKey.startsWith(selectedMonth)),
+    () => storeOps.attendance.filter((r) => !r.deleted && r.dateKey.startsWith(selectedMonth)),
     [storeOps.attendance, selectedMonth]
   );
 
@@ -209,7 +353,9 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
     const sortedMonth = [...monthAttendance].sort((a, b) => a.clockInAt.localeCompare(b.clockInAt));
     const detailRows = sortedMonth.map((r) => {
       const authLabel =
-        r.clockInAuthMethod === 'PIN_FALLBACK' || r.clockOutAuthMethod === 'PIN_FALLBACK'
+        r.clockInAuthMethod === 'ADMIN_MANUAL' || r.clockOutAuthMethod === 'ADMIN_MANUAL'
+          ? '관리자 수동'
+          : r.clockInAuthMethod === 'PIN_FALLBACK' || r.clockOutAuthMethod === 'PIN_FALLBACK'
           ? '비밀번호 대체'
           : r.clockInNfcVerified && r.clockOutNfcVerified
           ? '출퇴근 NFC'
@@ -506,16 +652,26 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
             )}
           </div>
 
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-extrabold text-ink">{selectedMonth} 근무자별 총 근무시간</h3>
-            <button
-              type="button"
-              onClick={handleExportAttendanceCsv}
-              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5"
-            >
-              <Download className="w-3.5 h-3.5" />
-              엑셀(CSV) 다운로드
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={openAddAttendanceModal}
+                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                출퇴근 수동 추가
+              </button>
+              <button
+                type="button"
+                onClick={handleExportAttendanceCsv}
+                className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5"
+              >
+                <Download className="w-3.5 h-3.5" />
+                엑셀(CSV) 다운로드
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -546,6 +702,7 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
                     <th className="px-4 py-3">출근 ~ 퇴근</th>
                     <th className="px-4 py-3">근무시간</th>
                     <th className="px-4 py-3">인증</th>
+                    <th className="px-4 py-3 text-right">관리</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -560,7 +717,11 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
                         {r.clockOutAt ? formatDuration(r.durationMinutes) : '진행 중'}
                       </td>
                       <td className="px-4 py-3">
-                        {r.clockInAuthMethod === 'PIN_FALLBACK' || r.clockOutAuthMethod === 'PIN_FALLBACK' ? (
+                        {r.clockInAuthMethod === 'ADMIN_MANUAL' || r.clockOutAuthMethod === 'ADMIN_MANUAL' ? (
+                          <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 text-[10px] font-extrabold">
+                            🛠️ 관리자
+                          </span>
+                        ) : r.clockInAuthMethod === 'PIN_FALLBACK' || r.clockOutAuthMethod === 'PIN_FALLBACK' ? (
                           <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">
                             🔑 비밀번호
                           </span>
@@ -573,6 +734,24 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
                             일반
                           </span>
                         )}
+                      </td>
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => openEditAttendanceModal(r)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sunken hover:bg-indigo-50 hover:text-indigo-700 text-[11px] font-bold text-ink-soft mr-1"
+                        >
+                          <Pencil className="w-3 h-3" />
+                          수정
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAttendance(r)}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-sunken hover:bg-rose-50 hover:text-rose-700 text-[11px] font-bold text-ink-faint"
+                          title="삭제"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -671,6 +850,121 @@ export const AdminStoreOpsPanel: React.FC<AdminStoreOpsPanelProps> = ({
               </table>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* 관리자 출퇴근 수동 추가/수정 모달 */}
+      {attModalOpen && (
+        <div
+          className="fixed inset-0 z-[90] bg-ink/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+          onClick={() => setAttModalOpen(false)}
+        >
+          <form
+            onSubmit={handleSaveManualAttendance}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm bg-white rounded-3xl p-6 shadow-2xl border border-line space-y-4 animate-rise"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-ink">
+                {editingShiftId ? '🛠️ 출퇴근 기록 수정' : '➕ 출퇴근 기록 수동 추가'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setAttModalOpen(false)}
+                className="w-8 h-8 rounded-full hover:bg-sunken flex items-center justify-center text-ink-faint"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-ink-soft mb-1">근무자</label>
+                {registeredWorkerNames.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mb-1.5">
+                    {registeredWorkerNames.map((name) => (
+                      <button
+                        key={name}
+                        type="button"
+                        onClick={() => setFormWorkerName(name)}
+                        className={`px-2.5 py-1 rounded-lg font-bold border transition-colors ${
+                          formWorkerName === name
+                            ? 'bg-indigo-600 text-white border-indigo-600'
+                            : 'bg-canvas text-ink-soft border-line hover:bg-sunken'
+                        }`}
+                      >
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <input
+                  type="text"
+                  required
+                  placeholder="근무자 이름 직접 입력"
+                  value={formWorkerName}
+                  onChange={(e) => setFormWorkerName(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-canvas border border-line font-bold text-ink focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-ink-soft mb-1">근무 날짜</label>
+                <input
+                  type="date"
+                  required
+                  value={formDateKey}
+                  onChange={(e) => setFormDateKey(e.target.value)}
+                  className="w-full h-10 px-3 rounded-xl bg-canvas border border-line font-bold text-ink tabular focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-bold text-ink-soft mb-1">출근 시각</label>
+                  <input
+                    type="time"
+                    required
+                    value={formClockIn}
+                    onChange={(e) => setFormClockIn(e.target.value)}
+                    className="w-full h-10 px-3 rounded-xl bg-canvas border border-line font-bold text-ink tabular focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-ink-soft mb-1">퇴근 시각 (비우면 근무중)</label>
+                  <input
+                    type="time"
+                    value={formClockOut}
+                    onChange={(e) => setFormClockOut(e.target.value)}
+                    className="w-full h-10 px-3 rounded-xl bg-canvas border border-line font-bold text-ink tabular focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+
+              {previewManualDuration && (
+                <div className="px-3.5 py-2.5 rounded-2xl bg-indigo-50 border border-indigo-200 flex items-center justify-between text-indigo-900 font-bold">
+                  <span>예상 근무시간{previewManualDuration.isNextDay ? ' (익일 퇴근)' : ''}</span>
+                  <span className="font-extrabold tabular">{formatDuration(previewManualDuration.minutes)}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setAttModalOpen(false)}
+                className="h-11 rounded-2xl bg-sunken hover:bg-line/70 text-ink-soft font-extrabold text-xs"
+              >
+                취소
+              </button>
+              <button
+                type="submit"
+                className="h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs"
+              >
+                {editingShiftId ? '수정 저장' : '기록 추가'}
+              </button>
+            </div>
+          </form>
         </div>
       )}
 

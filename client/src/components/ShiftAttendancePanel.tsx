@@ -99,20 +99,20 @@ export const QuickAttendanceCard: React.FC<QuickAttendanceCardProps> = ({
 
   const activeShift = useMemo(() => {
     return storeOps.attendance.find(
-      (r) => r.workerName === workerName && !r.clockOutAt
+      (r) => !r.deleted && r.workerName === workerName && !r.clockOutAt
     );
   }, [storeOps.attendance, workerName]);
 
   const todayCompletedShift = useMemo(() => {
     if (activeShift) return undefined;
     return storeOps.attendance.find(
-      (r) => r.workerName === workerName && r.dateKey === todayKey && Boolean(r.clockOutAt)
+      (r) => !r.deleted && r.workerName === workerName && r.dateKey === todayKey && Boolean(r.clockOutAt)
     );
   }, [storeOps.attendance, workerName, todayKey, activeShift]);
 
   const recentMyShifts = useMemo(() => {
     return storeOps.attendance
-      .filter((r) => r.workerName === workerName)
+      .filter((r) => !r.deleted && r.workerName === workerName)
       .slice(0, 6);
   }, [storeOps.attendance, workerName]);
 
