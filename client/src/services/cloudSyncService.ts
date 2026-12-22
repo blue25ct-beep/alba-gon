@@ -410,10 +410,23 @@ class CloudSyncService {
         if (topic === storeOpsPhotosTopic) {
           try {
             const parsed = JSON.parse(payload.toString());
-            const snaps = parsed?.warehouseSnapshots || parsed;
+            const clearedAt = typeof parsed?.clearedAt === 'number' ? parsed.clearedAt : 0;
+            const snaps = parsed?.warehouseSnapshots || (clearedAt ? {} : parsed);
             if (snaps && typeof snaps === 'object') {
               const current = readStoreOpsState();
-              const merged = mergeStoreOpsStates(current, {
+              // clearedAt 이후의 사진만 유지 (이전 테스트/삭제된 사진은 깔끔히 제거)
+              const filteredLocalSnaps: StoreOpsState['warehouseSnapshots'] = {};
+              if (clearedAt > 0) {
+                (Object.keys(current.warehouseSnapshots || {}) as Array<keyof StoreOpsState['warehouseSnapshots']>).forEach((k) => {
+                  const s = current.warehouseSnapshots[k];
+                  if (s && new Date(s.updatedAt).getTime() > clearedAt) {
+                    filteredLocalSnaps[k] = s;
+                  }
+                });
+              }
+              const baseState: StoreOpsState =
+                clearedAt > 0 ? { ...current, warehouseSnapshots: filteredLocalSnaps } : current;
+              const merged = mergeStoreOpsStates(baseState, {
                 attendance: [],
                 tempLogs: [],
                 warehouseSnapshots: snaps,
@@ -930,6 +943,31 @@ class CloudSyncService {
       (err) => {
         if (!err) this.pendingStoreOpsPhotos = null;
       }
+    );
+  }
+
+  public clearStoreOpsPhotos() {
+    const now = Date.now();
+    const current = readStoreOpsState();
+    const cleared: StoreOpsState = { ...current, warehouseSnapshots: {}, updatedAt: now };
+    writeStoreOpsState(cleared);
+    this.storeOpsListeners.forEach((l) => l(cleared));
+    try {
+      fetch('http://localhost:3001/api/store-ops/clear-photos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clearedAt: now }),
+      }).catch(() => {});
+    } catch {}
+    if (!this.client || !this.client.connected) {
+      this.reconnect();
+      return;
+    }
+    const topic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops_photos`;
+    this.client.publish(
+      topic,
+      JSON.stringify({ warehouseSnapshots: {}, clearedAt: now, updatedAt: now }),
+      { qos: 1, retain: true }
     );
   }
 

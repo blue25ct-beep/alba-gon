@@ -718,12 +718,27 @@ client.on('message', async (topic, message) => {
     return;
   }
 
-  // 2-3. 창고 4구역 사진 전용 토픽 수신 -> store_ops_backup.json 병합 + warehouse_photos/ JPG 아카이브 저장
+  // 2-3. 창고 4구역/7컷 사진 전용 토픽 수신 -> store_ops_backup.json 병합 + warehouse_photos/ JPG 아카이브 저장
   if (topic === TOPIC_STORE_OPS_PHOTOS_1060) {
     try {
       const parsed = JSON.parse(message.toString());
-      const snaps = parsed && parsed.warehouseSnapshots ? parsed.warehouseSnapshots : parsed;
-      if (snaps && typeof snaps === 'object') {
+      const clearedAt = typeof parsed?.clearedAt === 'number' ? parsed.clearedAt : 0;
+      if (clearedAt > 0) {
+        const cur = readStoreOpsFromDisk();
+        const kept = {};
+        Object.keys(cur.warehouseSnapshots || {}).forEach((k) => {
+          const s = cur.warehouseSnapshots[k];
+          if (s && new Date(s.updatedAt || 0).getTime() > clearedAt) {
+            kept[k] = s;
+          }
+        });
+        cur.warehouseSnapshots = kept;
+        cur.updatedAt = Date.now();
+        fs.writeFileSync(STORE_OPS_BACKUP_FILE, JSON.stringify(cur, null, 2), 'utf8');
+        console.log('[창고사진 동기화] 창고 사진 전체 비우기 반영 완료');
+      }
+      const snaps = parsed && parsed.warehouseSnapshots ? parsed.warehouseSnapshots : (clearedAt ? {} : parsed);
+      if (snaps && typeof snaps === 'object' && Object.keys(snaps).length > 0) {
         mergeAndSaveStoreOpsToDisk({ warehouseSnapshots: snaps, updatedAt: parsed?.updatedAt || Date.now() });
         saveWarehouseSnapshotJpgsToDisk(snaps);
       }
@@ -1448,6 +1463,20 @@ app.post('/api/store-ops', (req, res) => {
     console.error('[PC 저장소] /api/store-ops 저장 오류:', e.message);
   }
   res.status(400).json({ success: false });
+});
+
+app.post('/api/store-ops/clear-photos', (req, res) => {
+  try {
+    const cur = readStoreOpsFromDisk();
+    cur.warehouseSnapshots = {};
+    cur.updatedAt = Date.now();
+    fs.writeFileSync(STORE_OPS_BACKUP_FILE, JSON.stringify(cur, null, 2), 'utf8');
+    console.log('[PC 저장소] 창고 사진 현황 초기화 완료');
+    return res.json({ success: true, state: cur });
+  } catch (e) {
+    console.error('[PC 저장소] 창고 사진 초기화 오류:', e.message);
+  }
+  res.status(500).json({ success: false });
 });
 
 app.post('/api/season-alert-claim', (req, res) => {
