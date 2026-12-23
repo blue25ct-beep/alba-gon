@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   Package,
@@ -10,6 +10,8 @@ import {
   MapPin,
   Smartphone,
   CheckCircle2,
+  X,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { Product } from '../types';
 import {
@@ -40,39 +42,87 @@ const TAG_META: Record<WarehouseAlertTag, { label: string; badgeClass: string }>
   EXPIRY_SOON: { label: '⏳ 기한 임박', badgeClass: 'bg-purple-100 text-purple-800 border-purple-200' },
 };
 
-async function compressImageFile(
-  file: File,
-  maxSize: number,
-  quality: number
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let w = img.width;
-        let h = img.height;
-        if (w > h && w > maxSize) {
-          h = Math.round((h * maxSize) / w);
-          w = maxSize;
-        } else if (h > maxSize) {
-          w = Math.round((w * maxSize) / h);
-          h = maxSize;
-        }
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return reject(new Error('Canvas context error'));
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', quality));
-      };
-      img.onerror = reject;
-      img.src = reader.result as string;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+function drawSourceToPair(
+  source: CanvasImageSource,
+  srcW: number,
+  srcH: number
+): { thumb: string; hiRes: string } {
+  const hiMax = 1280;
+  let hw = srcW;
+  let hh = srcH;
+  if (hw >= hh && hw > hiMax) {
+    hh = Math.round((hh * hiMax) / hw);
+    hw = hiMax;
+  } else if (hh > hiMax) {
+    hw = Math.round((hw * hiMax) / hh);
+    hh = hiMax;
+  }
+
+  const hiCanvas = document.createElement('canvas');
+  hiCanvas.width = Math.max(1, hw);
+  hiCanvas.height = Math.max(1, hh);
+  const hiCtx = hiCanvas.getContext('2d');
+  if (!hiCtx) throw new Error('Canvas context error');
+  hiCtx.drawImage(source, 0, 0, hiCanvas.width, hiCanvas.height);
+  const hiRes = hiCanvas.toDataURL('image/jpeg', 0.78);
+
+  const thumbMax = 420;
+  let tw = hiCanvas.width;
+  let th = hiCanvas.height;
+  if (tw >= th && tw > thumbMax) {
+    th = Math.round((th * thumbMax) / tw);
+    tw = thumbMax;
+  } else if (th > thumbMax) {
+    tw = Math.round((tw * thumbMax) / th);
+    th = thumbMax;
+  }
+
+  const thumbCanvas = document.createElement('canvas');
+  thumbCanvas.width = Math.max(1, tw);
+  thumbCanvas.height = Math.max(1, th);
+  const thumbCtx = thumbCanvas.getContext('2d');
+  if (!thumbCtx) {
+    hiCanvas.width = 0;
+    hiCanvas.height = 0;
+    throw new Error('Thumb canvas context error');
+  }
+  thumbCtx.drawImage(hiCanvas, 0, 0, thumbCanvas.width, thumbCanvas.height);
+  const thumb = thumbCanvas.toDataURL('image/jpeg', 0.48);
+
+  // 모바일 GPU/RAM 즉시 해제
+  hiCanvas.width = 0;
+  hiCanvas.height = 0;
+  thumbCanvas.width = 0;
+  thumbCanvas.height = 0;
+
+  return { thumb, hiRes };
+}
+
+async function compressFileToPair(file: File): Promise<{ thumb: string; hiRes: string }> {
+  // createImageBitmap 지원 브라우저에서는 디코딩 단계부터 저메모리 처리
+  if (typeof createImageBitmap === 'function') {
+    let bitmap: ImageBitmap | null = null;
+    try {
+      bitmap = await createImageBitmap(file);
+      return drawSourceToPair(bitmap, bitmap.width, bitmap.height);
+    } finally {
+      if (bitmap) bitmap.close();
+    }
+  }
+
+  // Fallback: FileReader(base64 2중 복사) 대신 ObjectURL로 단일 디코딩 후 즉시 해제
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = reject;
+      el.src = objectUrl;
+    });
+    return drawSourceToPair(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 function maskWorkerName(name?: string): string {
@@ -299,6 +349,14 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // 인앱 라이브 카메라 상태 (안드로이드 기본 카메라 앱 전환 시 메모리 부족으로 브라우저 강제 종료 방지)
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [shutterFlash, setShutterFlash] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
   // 주의 재고 등록 상태
   const [showScanner, setShowScanner] = useState(false);
   const [alertBarcode, setAlertBarcode] = useState('');
@@ -316,45 +374,129 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
     [storeOps.warehouseAlerts]
   );
 
+  const stopCameraStream = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setCameraReady(false);
+  };
+
+  useEffect(() => {
+    if (!cameraOpen) {
+      stopCameraStream();
+      return;
+    }
+
+    let cancelled = false;
+    setCameraError(null);
+    setCameraReady(false);
+
+    const openLiveCamera = async () => {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        setCameraError('이 브라우저에서는 인앱 카메라를 지원하지 않습니다. 아래 [앨범에서 선택]을 이용해 주세요.');
+        return;
+      }
+      try {
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1280 },
+              height: { ideal: 960 },
+            },
+            audio: false,
+          });
+        } catch {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+            audio: false,
+          });
+        }
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play().catch(() => {});
+          setCameraReady(true);
+        }
+      } catch (err) {
+        console.error('Warehouse live camera error:', err);
+        if (!cancelled) {
+          setCameraError('카메라 권한을 허용해 주시거나, 아래 [앨범에서 선택] 버튼을 이용해 주세요.');
+        }
+      }
+    };
+
+    openLiveCamera();
+    return () => {
+      cancelled = true;
+      stopCameraStream();
+    };
+  }, [cameraOpen]);
+
+  const applyCapturedShot = (pair: { thumb: string; hiRes: string }, fromLiveCamera: boolean) => {
+    const nextMap = {
+      ...capturedMap,
+      [activeZone.id]: pair,
+    };
+    setCapturedMap(nextMap);
+    soundManager.playScanSuccess();
+
+    const nextMissingIdx = WAREHOUSE_ZONES.findIndex(
+      (z, idx) => idx > activeIndex && !nextMap[z.id]
+    );
+    const wrapMissingIdx =
+      nextMissingIdx >= 0
+        ? nextMissingIdx
+        : WAREHOUSE_ZONES.findIndex((z) => !nextMap[z.id]);
+
+    if (wrapMissingIdx >= 0) {
+      const nextZone = WAREHOUSE_ZONES[wrapMissingIdx];
+      setActiveIndex(wrapMissingIdx);
+      onToast(
+        `✅ ${activeZone.stepNumber}/7 완료!`,
+        `다음: ${nextZone.stepNumber}번 ${nextZone.title} (${nextZone.orientation === 'PORTRAIT' ? '세로' : '가로'})`
+      );
+    } else {
+      if (fromLiveCamera) {
+        setCameraOpen(false);
+      }
+      onToast('🎉 7/7 촬영 완료!', '아래 [한 번에 전송] 버튼을 눌러주세요.');
+    }
+  };
+
+  const handleLiveShutter = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+    try {
+      setShutterFlash(true);
+      setTimeout(() => setShutterFlash(false), 160);
+      const pair = drawSourceToPair(video, video.videoWidth, video.videoHeight);
+      applyCapturedShot(pair, true);
+    } catch (err) {
+      console.error('Live shutter error:', err);
+      onToast('촬영 오류', '다시 한 번 눌러주세요.');
+    }
+  };
+
   const handlePhotoCaptured = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     try {
-      const [thumb, hiRes] = await Promise.all([
-        compressImageFile(file, 420, 0.48),
-        compressImageFile(file, 1600, 0.85),
-      ]);
-
-      const nextMap = {
-        ...capturedMap,
-        [activeZone.id]: { thumb, hiRes },
-      };
-      setCapturedMap(nextMap);
-      soundManager.playScanSuccess();
-
-      // 아직 안 찍은 다음 컷으로 자동 이동
-      const nextMissingIdx = WAREHOUSE_ZONES.findIndex(
-        (z, idx) => idx > activeIndex && !nextMap[z.id]
-      );
-      const wrapMissingIdx =
-        nextMissingIdx >= 0
-          ? nextMissingIdx
-          : WAREHOUSE_ZONES.findIndex((z) => !nextMap[z.id]);
-
-      if (wrapMissingIdx >= 0) {
-        const nextZone = WAREHOUSE_ZONES[wrapMissingIdx];
-        setActiveIndex(wrapMissingIdx);
-        onToast(
-          `✅ ${activeZone.stepNumber}/7 완료!`,
-          `다음: ${nextZone.stepNumber}번 ${nextZone.title} (${nextZone.orientation === 'PORTRAIT' ? '세로' : '가로'})`
-        );
-      } else {
-        onToast('🎉 7/7 촬영 완료!', '아래 [한 번에 전송] 버튼을 눌러주세요.');
-      }
+      const pair = await compressFileToPair(file);
+      applyCapturedShot(pair, false);
     } catch (err) {
       console.error('Image compress error:', err);
-      onToast('사진 처리 오류', '다시 촬영해 주세요.');
+      onToast('사진 처리 오류', '다시 선택해 주세요.');
     } finally {
       e.target.value = '';
     }
@@ -575,11 +717,11 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
               </p>
             </div>
 
+            {/* 갤러리/앨범 선택 전용 (capture 속성 제거로 안드로이드 기본 카메라 전환 시 메모리 튕김 원천 차단) */}
             <input
               ref={fileInputRef}
               type="file"
               accept="image/*"
-              capture="environment"
               onChange={handlePhotoCaptured}
               className="hidden"
             />
@@ -597,27 +739,47 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
                     {activeZone.stepNumber}번 컷 촬영됨
                   </span>
                 </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCameraOpen(true)}
+                    className="h-11 rounded-2xl bg-sunken hover:bg-line/70 text-ink font-extrabold text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>다시 찍기</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="h-11 rounded-2xl bg-canvas hover:bg-sunken border border-line text-ink-soft font-bold text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <ImageIcon className="w-4 h-4" />
+                    <span>앨범에서 선택</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setCameraOpen(true)}
+                  className="w-full h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base shadow-sm flex items-center justify-center gap-2 transition-all"
+                >
+                  <Camera className="w-5 h-5" />
+                  <span>
+                    {activeZone.stepNumber}번 컷 촬영하기 (
+                    {activeZone.orientation === 'PORTRAIT' ? '세로' : '가로'})
+                  </span>
+                </button>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full h-11 rounded-2xl bg-sunken hover:bg-line/70 text-ink font-extrabold text-xs flex items-center justify-center gap-1.5"
+                  className="w-full h-10 rounded-xl bg-canvas hover:bg-sunken border border-line text-ink-soft font-bold text-xs flex items-center justify-center gap-1.5"
                 >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>이 컷만 다시 찍기</span>
+                  <ImageIcon className="w-3.5 h-3.5" />
+                  <span>미리 찍어둔 앨범 사진에서 선택</span>
                 </button>
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base shadow-sm flex items-center justify-center gap-2 transition-all"
-              >
-                <Camera className="w-5 h-5" />
-                <span>
-                  {activeZone.stepNumber}번 컷 촬영하기 (
-                  {activeZone.orientation === 'PORTRAIT' ? '세로' : '가로'})
-                </span>
-              </button>
             )}
 
             {/* 직전 저장된 이 구역 참고 사진 (있을 때만 작게) */}
@@ -822,6 +984,146 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
                 </div>
               ))
             )}
+          </div>
+        </div>
+      )}
+
+      {/* 인앱 라이브 카메라 모달 (브라우저 백그라운드 전환 없이 연속 7컷 촬영 가능 -> 안드로이드 메모리 튕김 완전 차단) */}
+      {cameraOpen && (
+        <div className="fixed inset-0 z-[100] bg-black flex flex-col">
+          {/* 상단 가이드 헤더 */}
+          <div className="px-4 pt-4 pb-3 bg-gradient-to-b from-black/90 to-black/40 text-white space-y-2 shrink-0">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-extrabold tabular">
+                  {activeZone.stepNumber} / 7컷
+                </span>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                    activeZone.orientation === 'PORTRAIT'
+                      ? 'bg-indigo-500 text-white'
+                      : 'bg-amber-400 text-black'
+                  }`}
+                >
+                  {activeZone.orientation === 'PORTRAIT' ? '↕️ 세로 촬영' : '↔️ 가로 촬영'}
+                </span>
+                <span className="text-xs font-bold text-white/80">
+                  ({capturedCount}/7 완료)
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCameraOpen(false)}
+                aria-label="카메라 닫기"
+                className="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div>
+              <p className="text-sm font-extrabold leading-tight">{activeZone.title}</p>
+              <p className="text-[11px] text-white/75 mt-0.5 truncate">
+                📍 {activeZone.standPosition}
+              </p>
+            </div>
+          </div>
+
+          {/* 중앙 라이브 뷰파인더 */}
+          <div className="relative flex-1 bg-black flex items-center justify-center overflow-hidden">
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              autoPlay
+              className={`w-full h-full object-cover ${cameraReady ? '' : 'opacity-0'}`}
+            />
+            {shutterFlash && (
+              <div className="absolute inset-0 bg-white/80 pointer-events-none" />
+            )}
+            {!cameraReady && !cameraError && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-white/80 gap-2">
+                <Camera className="w-8 h-8 animate-pulse" />
+                <p className="text-sm font-bold">카메라를 켜는 중...</p>
+              </div>
+            )}
+            {cameraError && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-white gap-3">
+                <AlertTriangle className="w-9 h-9 text-amber-400" />
+                <p className="text-sm font-bold leading-relaxed break-keep">{cameraError}</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCameraOpen(false);
+                    setTimeout(() => fileInputRef.current?.click(), 50);
+                  }}
+                  className="px-4 py-2.5 rounded-xl bg-white text-black text-xs font-extrabold flex items-center gap-1.5"
+                >
+                  <ImageIcon className="w-4 h-4" />
+                  <span>앨범에서 사진 선택</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* 하단 스텝 선택 + 대형 셔터 버튼 */}
+          <div className="px-4 pt-3 pb-6 bg-black/90 space-y-3 shrink-0">
+            <div className="grid grid-cols-7 gap-1.5">
+              {WAREHOUSE_ZONES.map((z, idx) => {
+                const done = Boolean(capturedMap[z.id]);
+                const isCur = idx === activeIndex;
+                return (
+                  <button
+                    key={z.id}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    className={`h-8 rounded-lg text-xs font-extrabold flex items-center justify-center border transition-all ${
+                      isCur
+                        ? 'bg-emerald-500 text-white border-emerald-300 scale-105'
+                        : done
+                        ? 'bg-emerald-950 text-emerald-300 border-emerald-700'
+                        : 'bg-white/10 text-white/70 border-white/15'
+                    }`}
+                  >
+                    {done && !isCur ? <Check className="w-3.5 h-3.5" /> : z.stepNumber}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setCameraOpen(false);
+                  setTimeout(() => fileInputRef.current?.click(), 50);
+                }}
+                className="px-3 py-2 rounded-xl bg-white/15 text-white text-xs font-bold flex items-center gap-1.5"
+              >
+                <ImageIcon className="w-4 h-4" />
+                <span>앨범</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={!cameraReady}
+                onClick={handleLiveShutter}
+                aria-label="사진 촬영"
+                className={`w-18 h-18 rounded-full border-4 border-white flex items-center justify-center transition-transform active:scale-90 ${
+                  cameraReady ? 'bg-white/20' : 'opacity-40 cursor-not-allowed'
+                }`}
+                style={{ width: '72px', height: '72px' }}
+              >
+                <span className="w-14 h-14 rounded-full bg-white block" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setCameraOpen(false)}
+                className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold"
+              >
+                완료 ({capturedCount}/7)
+              </button>
+            </div>
           </div>
         </div>
       )}
