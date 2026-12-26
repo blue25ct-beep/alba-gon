@@ -354,8 +354,18 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [shutterFlash, setShutterFlash] = useState(false);
+  const [lightChecked, setLightChecked] = useState(false);
+  const [showLightPrompt, setShowLightPrompt] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+
+  const handleRequestOpenCamera = () => {
+    if (!lightChecked) {
+      setShowLightPrompt(true);
+      return;
+    }
+    setCameraOpen(true);
+  };
 
   // 주의 재고 등록 상태
   const [showScanner, setShowScanner] = useState(false);
@@ -559,7 +569,11 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
       setCapturedMap({});
       setTourNote('');
       setActiveIndex(0);
-      onToast(`📸 창고 사진 ${capturedCount}장 전송 완료!`, '전용 디스코드 & 관리자 현황판 저장됨');
+      setLightChecked(false);
+      onToast(
+        `📸 창고 사진 ${capturedCount}장 전송 완료!`,
+        '🌙 카운터 우측 창고 불 끄기도 잊지 마세요!'
+      );
     } finally {
       setIsUploading(false);
     }
@@ -645,6 +659,48 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
 
       {subTab === 'PHOTOS' ? (
         <div className="space-y-4">
+          {/* 촬영 전 창고 불 켜기 필수 안내 배너 */}
+          <div
+            className={`rounded-3xl border-2 p-4 space-y-2.5 shadow-sm transition-colors ${
+              lightChecked
+                ? 'bg-emerald-50/70 border-emerald-300'
+                : 'bg-amber-50 border-amber-300'
+            }`}
+          >
+            <div className="flex items-start gap-2.5">
+              <span className="text-lg leading-none mt-0.5">{lightChecked ? '✅' : '💡'}</span>
+              <div className="min-w-0">
+                <p
+                  className={`text-xs font-extrabold ${
+                    lightChecked ? 'text-emerald-900' : 'text-amber-950'
+                  }`}
+                >
+                  {lightChecked
+                    ? '창고 불 켜기 확인 완료! 선명하게 촬영해 주세요'
+                    : '촬영 전, 창고 불을 먼저 켜주세요!'}
+                </p>
+                <p
+                  className={`text-xs mt-0.5 leading-snug break-keep ${
+                    lightChecked ? 'text-emerald-800/90' : 'text-amber-900/90'
+                  }`}
+                >
+                  <strong>카운터 우측 벽면 스위치</strong>로 창고 불을 켜고 찍어야 상품 라벨이 잘 보입니다.
+                </p>
+              </div>
+            </div>
+            <label className="flex items-center gap-2.5 bg-white/90 border border-amber-200/80 rounded-2xl px-3.5 py-2.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={lightChecked}
+                onChange={(e) => setLightChecked(e.target.checked)}
+                className="w-4 h-4 accent-emerald-600 rounded shrink-0"
+              />
+              <span className="text-xs font-extrabold text-ink">
+                창고 불을 켰습니다 (카운터 우측 스위치)
+              </span>
+            </label>
+          </div>
+
           {/* 1~7단계 진행 인디케이터 */}
           <div className="bg-surface border border-line rounded-3xl p-4 shadow-sm space-y-3">
             <div className="flex items-center justify-between">
@@ -742,7 +798,7 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={() => setCameraOpen(true)}
+                    onClick={handleRequestOpenCamera}
                     className="h-11 rounded-2xl bg-sunken hover:bg-line/70 text-ink font-extrabold text-xs flex items-center justify-center gap-1.5"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -762,7 +818,7 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
               <div className="space-y-2">
                 <button
                   type="button"
-                  onClick={() => setCameraOpen(true)}
+                  onClick={handleRequestOpenCamera}
                   className="w-full h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-base shadow-sm flex items-center justify-center gap-2 transition-all"
                 >
                   <Camera className="w-5 h-5" />
@@ -865,6 +921,10 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
                   : `📤 촬영한 사진 ${capturedCount}/7장 전송하기`}
               </span>
             </button>
+
+            <p className="text-center text-[11px] font-bold text-ink-faint pt-0.5">
+              🌙 촬영을 마치신 후에는 카운터 우측 창고 불을 꼭 꺼주세요
+            </p>
           </div>
         </div>
       ) : (
@@ -984,6 +1044,45 @@ export const WarehouseMonitorPanel: React.FC<WarehouseMonitorPanelProps> = ({
                 </div>
               ))
             )}
+          </div>
+        </div>
+      )}
+
+      {/* 창고 불 켜기 1회 확인 팝업 (체크하지 않고 촬영 버튼 누른 경우) */}
+      {showLightPrompt && (
+        <div className="fixed inset-0 z-[95] bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-5">
+          <div className="w-full max-w-xs bg-surface rounded-3xl p-6 shadow-2xl border border-line space-y-4 text-center">
+            <div className="w-12 h-12 rounded-full bg-amber-100 text-2xl flex items-center justify-center mx-auto">
+              💡
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-extrabold text-ink">창고 불을 켜셨나요?</h3>
+              <p className="text-xs text-ink-soft leading-relaxed break-keep">
+                <strong className="text-amber-800">카운터 우측 벽면 스위치</strong>로 창고 불을 먼저 켜고 촬영해 주세요.
+                <br />
+                (어두우면 상품 라벨이 흐리게 찍힙니다)
+              </p>
+            </div>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setLightChecked(true);
+                  setShowLightPrompt(false);
+                  setCameraOpen(true);
+                }}
+                className="w-full h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-sm"
+              >
+                💡 불 켰어요 · 카메라 열기
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowLightPrompt(false)}
+                className="w-full h-9 rounded-xl text-xs font-bold text-ink-faint hover:text-ink"
+              >
+                닫기
+              </button>
+            </div>
           </div>
         </div>
       )}
