@@ -302,7 +302,7 @@ export const DEFAULT_CHILLED_CHECKLIST_ENTRIES: [string, ChilledChecklistEntry][
   ['8801242001716', { zone: '🥗 쇼케이스 A', subLabel: '4단', vendor: 'chilled' }], // (행사)CJ)프레쉬안오뎅한그릇360g(D+1)
   ['8801242039085', { zone: '🥗 쇼케이스 A', subLabel: '4단', vendor: 'chilled' }], // (행사)CJ)얼큰오뎅한그릇360g(D+1)
   // 5단
-  ['8801910684005', { zone: '🥗 쇼케이스 A', subLabel: '5단', vendor: 'chilled' }], // 풍림)왕족발400g
+  ['8801910684005', { zone: '🥗 쇼케이스 A', subLabel: '5단', vendor: 'chilled', excludeInWinter: true }], // 풍림)왕족발400g (겨울 12~2월 중지 · 3월부터 자동 재개)
   ['8809106840044', { zone: '🥗 쇼케이스 A', subLabel: '5단', vendor: 'chilled' }], // 풍림)고향편육250g
   ['8809106840037', { zone: '🥗 쇼케이스 A', subLabel: '5단', vendor: 'chilled' }], // 풍림)왕방산족발슬라이스400g
   ['8801068939866', { zone: '🥗 쇼케이스 A', subLabel: '5단', vendor: 'chilled' }], // 삼립]로스트치킨소금구이210g(D+1)
