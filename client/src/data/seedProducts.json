@@ -197,7 +197,7 @@
       6
     ],
     "autoOrderQty": 1,
-    "lastOrderDate": "12. 25. 오전 06:51",
+    "lastOrderDate": "12. 26. 오후 10:36",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:58",
     "updatedAt": "11. 25. 오후 11:58"
@@ -220,7 +220,7 @@
       6
     ],
     "autoOrderQty": 1,
-    "lastOrderDate": "12. 25. 오전 06:51",
+    "lastOrderDate": "12. 26. 오후 10:36",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:58",
     "updatedAt": "11. 25. 오후 11:58"
@@ -339,7 +339,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 29. 오후 10:44",
     "updatedAt": "11. 29. 오후 10:44",
-    "lastOrderDate": "12. 10. 오후 10:17"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801123000586",
@@ -482,7 +482,7 @@
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 25. 오후 11:47",
-    "lastOrderDate": "12. 21. 오후 10:51"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801121044698",
@@ -507,7 +507,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:46",
     "updatedAt": "11. 25. 오후 11:46",
-    "lastOrderDate": "12. 25. 오전 06:51"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801115114031",
@@ -521,7 +521,7 @@
     "reviewStatus": "MODIFIED",
     "reviewedAt": "11. 25. 오후 11:47",
     "updatedAt": "11. 25. 오후 11:47",
-    "lastOrderDate": "12. 21. 오후 10:51"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801066062986",
@@ -577,7 +577,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:45",
     "updatedAt": "11. 25. 오후 11:45",
-    "lastOrderDate": "12. 22. 오후 10:21"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801104221467",
@@ -590,7 +590,7 @@
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 25. 오후 11:46",
-    "lastOrderDate": "12. 25. 오전 06:51"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801045931043",
@@ -887,7 +887,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:57",
     "updatedAt": "11. 25. 오후 11:57",
-    "lastOrderDate": "12. 15. 오후 11:18"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801104942935",
@@ -1028,7 +1028,8 @@
     "isDPlus1": true,
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:55",
-    "updatedAt": "11. 25. 오후 11:55"
+    "updatedAt": "11. 25. 오후 11:55",
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801115114154",
@@ -1185,7 +1186,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:46",
     "updatedAt": "11. 25. 오후 11:46",
-    "lastOrderDate": "12. 17. 오후 10:17"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801045941103",
@@ -1238,7 +1239,8 @@
     "isDPlus1": true,
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 29. 오후 10:44",
-    "updatedAt": "11. 29. 오후 10:44"
+    "updatedAt": "11. 29. 오후 10:44",
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8809136850815",
@@ -1280,7 +1282,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:45",
     "updatedAt": "11. 25. 오후 11:45",
-    "lastOrderDate": "12. 16. 오후 10:25"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801121768464",
@@ -1320,7 +1322,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:55",
     "updatedAt": "11. 25. 오후 11:55",
-    "lastOrderDate": "12. 15. 오후 11:18"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801104940931",
@@ -1333,7 +1335,7 @@
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 25. 오후 11:40",
-    "lastOrderDate": "12. 13. 오후 10:45"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8809279269857",
@@ -1399,7 +1401,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 29. 오후 10:43",
     "updatedAt": "11. 29. 오후 10:43",
-    "lastOrderDate": "12. 21. 오후 10:51"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801104304047",
@@ -1426,7 +1428,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 29. 오후 10:44",
     "updatedAt": "11. 29. 오후 10:44",
-    "lastOrderDate": "12. 23. 오후 10:11"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801121190197",
@@ -1653,7 +1655,7 @@
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
     "updatedAt": "11. 25. 오후 11:46",
-    "lastOrderDate": "12. 6. 오후 10:58"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801045750217",
@@ -1722,7 +1724,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:43",
     "updatedAt": "11. 25. 오후 11:43",
-    "lastOrderDate": "12. 10. 오후 10:17"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8809674770323",
@@ -1888,7 +1890,8 @@
     "vendor": "chilled",
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 25. 오후 11:44",
-    "updatedAt": "11. 25. 오후 11:44"
+    "updatedAt": "11. 25. 오후 11:44",
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801104952910",
@@ -2024,7 +2027,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 29. 오후 10:44",
     "updatedAt": "11. 29. 오후 10:44",
-    "lastOrderDate": "12. 8. 오후 10:22"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8809674770149",
@@ -2236,7 +2239,7 @@
     "reviewStatus": "APPROPRIATE",
     "reviewedAt": "11. 29. 오후 10:43",
     "updatedAt": "11. 29. 오후 10:43",
-    "lastOrderDate": "11. 29. 오후 10:45"
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801077285701",
@@ -2259,7 +2262,8 @@
     "minOrderQty": 1,
     "vendor": "chilled",
     "reviewStatus": "MODIFIED",
-    "updatedAt": "11. 25. 오후 11:44"
+    "updatedAt": "11. 25. 오후 11:44",
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801392081507",
@@ -10214,7 +10218,8 @@
     "targetStock": 1,
     "minOrderQty": 1,
     "reviewStatus": "MODIFIED",
-    "updatedAt": "11. 30. 오후 10:34"
+    "updatedAt": "11. 30. 오후 10:34",
+    "lastOrderDate": "12. 26. 오후 10:36"
   },
   {
     "barcode": "8801019009068",
