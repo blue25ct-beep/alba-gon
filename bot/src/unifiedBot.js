@@ -819,10 +819,18 @@ client.on('message', async (topic, message) => {
         process.env.YOUNME_USER_ID = s.younmeId;
         updateEnvFile('YOUNME_USER_ID', s.younmeId);
       }
-      if (s.discordWebhookUrl && String(s.discordWebhookUrl).trim()) {
+      const mainUrl = String(s.discordWebhookUrl || getDiscordWebhookUrl() || '').trim();
+      const whUrl = String(s.warehouseDiscordWebhookUrl || getWarehouseDiscordWebhookUrl() || '').trim();
+      const tempUrl = String(s.tempDiscordWebhookUrl || getTempDiscordWebhookUrl() || '').trim();
+      if (mainUrl || whUrl || tempUrl) {
         client.publish(
           TOPIC_WORKER_CONFIG_1060,
-          JSON.stringify({ discordWebhookUrl: String(s.discordWebhookUrl).trim(), updatedAt: Date.now() }),
+          JSON.stringify({
+            discordWebhookUrl: mainUrl,
+            warehouseDiscordWebhookUrl: whUrl,
+            tempDiscordWebhookUrl: tempUrl,
+            updatedAt: Date.now(),
+          }),
           { qos: 1, retain: true }
         );
       }

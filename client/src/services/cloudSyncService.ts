@@ -233,17 +233,17 @@ class CloudSyncService {
             this.client?.publish(authTopic, JSON.stringify(localWorkers), { qos: 1, retain: true });
           }
           if (
-            (localSettings.discordWebhookUrl && localSettings.discordWebhookUrl.trim()) ||
-            (localSettings.warehouseDiscordWebhookUrl && localSettings.warehouseDiscordWebhookUrl.trim()) ||
-            (localSettings.tempDiscordWebhookUrl && localSettings.tempDiscordWebhookUrl.trim())
+            localSettings.discordWebhookUrl?.trim() &&
+            localSettings.warehouseDiscordWebhookUrl?.trim() &&
+            localSettings.tempDiscordWebhookUrl?.trim()
           ) {
             const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
             this.client?.publish(
               workerCfgTopic,
               JSON.stringify({
-                discordWebhookUrl: (localSettings.discordWebhookUrl || '').trim(),
-                warehouseDiscordWebhookUrl: (localSettings.warehouseDiscordWebhookUrl || '').trim(),
-                tempDiscordWebhookUrl: (localSettings.tempDiscordWebhookUrl || '').trim(),
+                discordWebhookUrl: localSettings.discordWebhookUrl.trim(),
+                warehouseDiscordWebhookUrl: localSettings.warehouseDiscordWebhookUrl.trim(),
+                tempDiscordWebhookUrl: localSettings.tempDiscordWebhookUrl.trim(),
                 updatedAt: Date.now(),
               }),
               { qos: 1, retain: true }
