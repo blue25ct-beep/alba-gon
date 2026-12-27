@@ -1,6 +1,7 @@
 import mqtt, { MqttClient } from 'mqtt';
 import { AuditItem, OrderHistoryEntry } from '../types';
 import { storageService } from './storage';
+import { firebaseGet, firebasePut } from './firebaseSync';
 import { MonThuCheckState, readLocalMonThuState, writeLocalMonThuState } from '../data/monThuCheckConfig';
 import {
   StoreOpsState,
@@ -11,7 +12,7 @@ import {
 } from './storeOpsStorage';
 
 export interface AuditsSyncMessage {
-  type: 'AUDITS_UPDATE' | 'AUDITS_CLEAR' | 'PRODUCTS_UPDATE' | 'PING' | 'PONG' | 'BACKUP_DATA' | 'REQUEST_RESTORE' | 'RESTORE_DATA';
+  type: 'AUDITS_UPDATE' | 'AUDITS_CLEAR' | 'PRODUCTS_UPDATE' | 'PING' | 'PONG' | 'BACKUP_DATA' | 'REQUEST_RESTORE' | 'RESTORE_DATA' | 'FIREBASE_SYNC_PING';
   senderId: string;
   senderRole: 'WORKER' | 'ADMIN';
   storeId: string;
@@ -56,6 +57,14 @@ class CloudSyncService {
   private pendingStoreOpsPhotos: StoreOpsState['warehouseSnapshots'] | null = null;
   private pendingStoreOpsPhotosClearAt: number | null = null;
   private currentRole: 'WORKER' | 'ADMIN' = 'WORKER';
+  private firebasePollTimer: ReturnType<typeof setInterval> | null = null;
+  private lastFirebaseAuditTs: number = 0;
+  private lastFirebaseStoreOpsTs: number = 0;
+  private lastFirebasePhotosTs: number = 0;
+  private lastFirebaseMonThuSig: string = '';
+  private lastFirebaseAuthSig: string = '';
+  private lastFirebaseHistorySig: string = '';
+  private isFirebasePulling: boolean = false;
 
   constructor() {
     let id = '';
@@ -90,6 +99,7 @@ class CloudSyncService {
   }
 
   public resyncRetainedState() {
+    void this.pullFromFirebase(false);
     if (!this.client || !this.client.connected) {
       this.reconnect();
       return;
@@ -98,6 +108,147 @@ class CloudSyncService {
     this.client.unsubscribe(topicSync, () => {
       this.client?.subscribe(topicSync, { qos: 1 });
     });
+  }
+
+  public async pullFromFirebase(auditsOnly: boolean = false): Promise<boolean> {
+    if (this.isFirebasePulling) return false;
+    this.isFirebasePulling = true;
+    try {
+      if (auditsOnly) {
+        const msg = await firebaseGet<AuditsSyncMessage>(this.currentStoreId, 'audits_sync');
+        if (msg && msg.timestamp && msg.timestamp > this.lastFirebaseAuditTs && msg.senderId !== this.mySenderId) {
+          this.lastFirebaseAuditTs = msg.timestamp;
+          this.applyAuditsSyncMessage(msg);
+        }
+        return true;
+      }
+
+      const storeData = await firebaseGet<Record<string, any>>(this.currentStoreId);
+      if (!storeData || typeof storeData !== 'object') return false;
+
+      // 1) 실사 목록 (audits_sync)
+      if (storeData.audits_sync && typeof storeData.audits_sync === 'object') {
+        const msg = storeData.audits_sync as AuditsSyncMessage;
+        if (msg.timestamp && msg.timestamp > this.lastFirebaseAuditTs && msg.senderId !== this.mySenderId) {
+          this.lastFirebaseAuditTs = msg.timestamp;
+          this.applyAuditsSyncMessage(msg);
+        }
+      }
+
+      // 2) 근무자 목록 (auth)
+      if (Array.isArray(storeData.auth) && storeData.auth.length > 0) {
+        const sig = JSON.stringify(storeData.auth);
+        if (sig !== this.lastFirebaseAuthSig) {
+          this.lastFirebaseAuthSig = sig;
+          const settings = storageService.getSettings();
+          settings.workers = storeData.auth;
+          storageService.saveSettings(settings);
+          this.authListeners.forEach((l) => l(storeData.auth));
+        }
+      }
+
+      // 3) 디스코드 웹훅 설정 (worker_config)
+      if (storeData.worker_config && typeof storeData.worker_config === 'object') {
+        const cfg = storeData.worker_config;
+        const settings = storageService.getSettings();
+        let changed = false;
+        if (typeof cfg.discordWebhookUrl === 'string' && cfg.discordWebhookUrl.trim() && settings.discordWebhookUrl !== cfg.discordWebhookUrl.trim()) {
+          settings.discordWebhookUrl = cfg.discordWebhookUrl.trim();
+          changed = true;
+        }
+        if (typeof cfg.warehouseDiscordWebhookUrl === 'string' && cfg.warehouseDiscordWebhookUrl.trim() && settings.warehouseDiscordWebhookUrl !== cfg.warehouseDiscordWebhookUrl.trim()) {
+          settings.warehouseDiscordWebhookUrl = cfg.warehouseDiscordWebhookUrl.trim();
+          changed = true;
+        }
+        if (typeof cfg.tempDiscordWebhookUrl === 'string' && cfg.tempDiscordWebhookUrl.trim() && settings.tempDiscordWebhookUrl !== cfg.tempDiscordWebhookUrl.trim()) {
+          settings.tempDiscordWebhookUrl = cfg.tempDiscordWebhookUrl.trim();
+          changed = true;
+        }
+        if (changed) storageService.saveSettings(settings);
+      }
+
+      // 4) 월/목 정기체크 (mon_thu_check)
+      if (storeData.mon_thu_check && typeof storeData.mon_thu_check === 'object') {
+        const remote = storeData.mon_thu_check as MonThuCheckState;
+        const sig = JSON.stringify(remote);
+        if (sig !== this.lastFirebaseMonThuSig && typeof remote.weekKey === 'string') {
+          this.lastFirebaseMonThuSig = sig;
+          const local = readLocalMonThuState();
+          const isOlderWeek = Boolean(local?.weekKey && remote.weekKey < local.weekKey);
+          const isOlderSameWeek = Boolean(
+            local?.weekKey === remote.weekKey &&
+              Number(local?.updatedAt || 0) > 0 &&
+              Number(remote.updatedAt || 0) > 0 &&
+              Number(remote.updatedAt) < Number(local?.updatedAt)
+          );
+          if (!isOlderWeek && !isOlderSameWeek) {
+            writeLocalMonThuState(remote);
+            this.monThuListeners.forEach((l) => l(remote));
+          }
+        }
+      }
+
+      // 5) 매장 운영 일지 (store_ops)
+      if (storeData.store_ops && typeof storeData.store_ops === 'object') {
+        const remoteOps = storeData.store_ops as StoreOpsState;
+        const remoteTs = remoteOps.updatedAt || 0;
+        if (remoteTs > this.lastFirebaseStoreOpsTs) {
+          this.lastFirebaseStoreOpsTs = remoteTs;
+          const merged = mergeStoreOpsStates(readStoreOpsState(), remoteOps);
+          writeStoreOpsState(merged);
+          this.storeOpsListeners.forEach((l) => l(merged));
+        }
+      }
+
+      // 6) 창고 사진 스냅샷 (store_ops_photos)
+      if (storeData.store_ops_photos && typeof storeData.store_ops_photos === 'object') {
+        const photoMsg = storeData.store_ops_photos;
+        const remoteTs = photoMsg.updatedAt || photoMsg.clearedAt || 0;
+        if (remoteTs > this.lastFirebasePhotosTs) {
+          this.lastFirebasePhotosTs = remoteTs;
+          const local = readStoreOpsState();
+          const localClear = local.photosClearedAt || 0;
+          const remoteClear = photoMsg.clearedAt || 0;
+          if (remoteClear > localClear) {
+            const nextState: StoreOpsState = { ...local, warehouseSnapshots: {}, photosClearedAt: remoteClear };
+            writeStoreOpsState(nextState);
+            this.storeOpsListeners.forEach((l) => l(nextState));
+          } else if (photoMsg.warehouseSnapshots && typeof photoMsg.warehouseSnapshots === 'object' && remoteTs >= localClear) {
+            const nextState: StoreOpsState = {
+              ...local,
+              warehouseSnapshots: { ...local.warehouseSnapshots, ...photoMsg.warehouseSnapshots },
+            };
+            writeStoreOpsState(nextState);
+            this.storeOpsListeners.forEach((l) => l(nextState));
+          }
+        }
+      }
+
+      // 7) 발주 이력 (history)
+      if (Array.isArray(storeData.history) && storeData.history.length > 0) {
+        const sig = `${storeData.history.length}:${storeData.history[0]?.id || ''}`;
+        if (sig !== this.lastFirebaseHistorySig) {
+          this.lastFirebaseHistorySig = sig;
+          storageService.saveOrderHistory(storeData.history);
+          this.historyListeners.forEach((l) => l(storeData.history));
+        }
+      }
+
+      if (this.connectionStatus !== 'CONNECTED') {
+        this.lastSyncTime = new Date().toLocaleTimeString('ko-KR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+        this.notifyStatus('CONNECTED');
+      }
+      return true;
+    } catch (e) {
+      console.warn('[FirebaseSync] 전체 동기화 오류:', e);
+      return false;
+    } finally {
+      this.isFirebasePulling = false;
+    }
   }
 
   public reconnect() {
@@ -177,6 +328,16 @@ class CloudSyncService {
     this.currentRole = role;
     const targetStoreId = storeId || storageService.getSettings().younmeId || '1060';
     this.currentStoreId = targetStoreId;
+
+    // 1) 구글 Firebase Realtime Database에서 즉시 최신 데이터 로드 + 20초 주기 안전 폴링 시작
+    void this.pullFromFirebase(false);
+    if (!this.firebasePollTimer && typeof window !== 'undefined') {
+      this.firebasePollTimer = setInterval(() => {
+        if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+          void this.pullFromFirebase(false);
+        }
+      }, 20000);
+    }
 
     if (this.client && this.client.connected) {
       return;
@@ -481,108 +642,14 @@ class CloudSyncService {
           if (msg.senderId === this.mySenderId || (msg.senderId === 'REST_API' && msg.subType !== 'FORCE_RESTORE')) {
             return;
           }
-
-          if (msg.type === 'PONG') {
-            this.pingResolvers.forEach((res) => res(true));
-            this.pingResolvers.clear();
+          if (msg.type === 'FIREBASE_SYNC_PING') {
+            void this.pullFromFirebase(true);
             return;
           }
-
-          if (msg.type === 'RESTORE_DATA' && msg.data) {
-            if (msg.data.products) storageService.saveProducts(msg.data.products);
-            if (msg.data.settings) storageService.saveSettings(msg.data.settings);
-            if (msg.data.aliases) storageService.saveAliases(msg.data.aliases);
-            if (msg.data.orderHistory) storageService.saveOrderHistory(msg.data.orderHistory);
-            this.productsUpdateListeners.forEach((l) => l());
-            alert('봇으로부터 백업 데이터를 성공적으로 복원했습니다!');
-            /* reload prevented */
-          } else if (msg.type === 'PRODUCTS_UPDATE') {
-            this.productsUpdateListeners.forEach((l) => l());
-          } else if (msg.type === 'AUDITS_UPDATE') {
-            const localClearedBefore = storageService.getLastClearedAt();
-            const remoteClearedAt = typeof msg.clearedAt === 'number' ? msg.clearedAt : 0;
-            const effectiveClearedAt = storageService.mergeLastClearedAt(remoteClearedAt);
-            if (msg.timestamp && localClearedBefore > 0 && msg.timestamp < localClearedBefore - 5000 && remoteClearedAt < localClearedBefore) {
-              console.log('[CloudSync] 무시됨: 로컬 목록 비우기 이전 시각의 구형 실사 메시지');
-              // 상대 기기가 구형 상태를 들고 있으므로 최신 빈 상태/초기화 상태를 다시 전파
-              this.broadcastAudits(storageService.getAudits(), this.currentRole);
-              return;
-            }
-            const validAudits = (msg.audits || []).map((a: any) => {
-              const itemObj = { ...a };
-              // 미등록 상품 자동 마스터 복원 및 점장님 설정 목표재고/발주단위 최우선 보존
-              const { product } = storageService.findProduct(itemObj.barcode);
-              if (product && product.name && product.name !== '미등록 상품') {
-                return {
-                  ...itemObj,
-                  productName: product.name,
-                  isUnmapped: false,
-                  targetStock: (product.targetStock !== undefined && product.targetStock !== null)
-                    ? product.targetStock
-                    : (itemObj.targetStock || 1),
-                  minOrderQty: (product.minOrderQty !== undefined && product.minOrderQty !== null)
-                    ? product.minOrderQty
-                    : (itemObj.minOrderQty || 1),
-                };
-              }
-              return itemObj;
-            });
-            // 발주 완료 정리 메시지인 경우: 발주 성공 품목만 안전하게 제거
-            if (msg.subType === 'ORDER_COMPLETED' && Array.isArray(msg.orderedBarcodes)) {
-              const orderedSet = new Set(msg.orderedBarcodes);
-              const current = storageService.getAudits();
-              const remaining = current.filter((a: any) => !orderedSet.has(a.barcode));
-              msg.orderedBarcodes.forEach((b: string) => storageService.recordDeletedTombstone(b));
-              storageService.saveAudits(remaining);
-              this.notifySync(remaining, msg);
-              return;
-            }
-
-            // 근무자폰 최우선 + 삭제 기록(tombstones) + 전체 비우기 시각(clearedAt) 통합 병합
-            const isWorkerDevice = this.currentRole === 'WORKER';
-            const isIncomingFromWorker = msg.senderRole === 'WORKER';
-            const mergedAudits = storageService.mergeAudits(
-              validAudits,
-              isWorkerDevice,
-              isIncomingFromWorker,
-              msg.tombstones,
-              remoteClearedAt
-            );
-            this.notifySync(mergedAudits, msg);
-
-            // 병합 결과가 원격 메시지와 실질적으로 다를 때만(근무자폰 보존 항목이나 더 최신 삭제/초기화가 있을 때) 1회 재전파하여 모든 기기 수렴
-            const toSig = (arr: AuditItem[]) =>
-              arr
-                .map((a) => `${a.barcode}:${a.id}:${a.stockCount}`)
-                .sort()
-                .join('|');
-            const remoteFilteredSig = toSig(validAudits);
-            const mergedSig = toSig(mergedAudits);
-            const localTombstones = storageService.getDeletedTombstones();
-            const remoteTombstones = msg.tombstones || {};
-            const hasNewerTombstone = Object.entries(localTombstones).some(
-              ([bc, ts]) => ts > (remoteTombstones[bc] || 0)
-            );
-            const hasNewerClear = effectiveClearedAt > remoteClearedAt;
-
-            if (mergedSig !== remoteFilteredSig || hasNewerTombstone || hasNewerClear) {
-              console.log(`[CloudSync] 상태 차이 감지(${this.currentRole}) -> 통합 최신 상태 재동기화 (${validAudits.length}건 -> ${mergedAudits.length}건)`);
-              this.broadcastAudits(mergedAudits, this.currentRole);
-            }
-          } else if (msg.type === 'AUDITS_CLEAR') {
-            const clearedAt = storageService.mergeLastClearedAt((msg as any).clearedAt || msg.timestamp || Date.now());
-            const local = storageService.getAudits();
-            const newerItems = local.filter((a) => (parseInt(a.id, 10) || 0) > clearedAt);
-            if (newerItems.length > 0) {
-              storageService.saveAudits(newerItems);
-              this.notifySync(newerItems, msg);
-              this.broadcastAudits(newerItems, this.currentRole);
-              return;
-            }
-            storageService.clearAudits('REMOTE_CLEAR', false);
-            this.clearListeners.forEach((l) => l());
-            this.notifySync([], msg);
+          if (msg.timestamp && msg.timestamp > this.lastFirebaseAuditTs) {
+            this.lastFirebaseAuditTs = msg.timestamp;
           }
+          this.applyAuditsSyncMessage(msg);
         } catch (e) {
           console.error('[CloudSync] 메시지 수신 파싱 오류:', e);
         }
@@ -603,6 +670,105 @@ class CloudSyncService {
     } catch (err) {
       console.error('[CloudSync] 연결 시도 오류:', err);
       this.notifyStatus('ERROR');
+    }
+  }
+
+  private applyAuditsSyncMessage(msg: AuditsSyncMessage) {
+    if (msg.type === 'PONG') {
+      this.pingResolvers.forEach((res) => res(true));
+      this.pingResolvers.clear();
+      return;
+    }
+
+    if (msg.type === 'RESTORE_DATA' && msg.data) {
+      if (msg.data.products) storageService.saveProducts(msg.data.products);
+      if (msg.data.settings) storageService.saveSettings(msg.data.settings);
+      if (msg.data.aliases) storageService.saveAliases(msg.data.aliases);
+      if (msg.data.orderHistory) storageService.saveOrderHistory(msg.data.orderHistory);
+      this.productsUpdateListeners.forEach((l) => l());
+      alert('봇으로부터 백업 데이터를 성공적으로 복원했습니다!');
+      /* reload prevented */
+    } else if (msg.type === 'PRODUCTS_UPDATE') {
+      this.productsUpdateListeners.forEach((l) => l());
+    } else if (msg.type === 'AUDITS_UPDATE') {
+      const localClearedBefore = storageService.getLastClearedAt();
+      const remoteClearedAt = typeof msg.clearedAt === 'number' ? msg.clearedAt : 0;
+      const effectiveClearedAt = storageService.mergeLastClearedAt(remoteClearedAt);
+      if (msg.timestamp && localClearedBefore > 0 && msg.timestamp < localClearedBefore - 5000 && remoteClearedAt < localClearedBefore) {
+        console.log('[CloudSync] 무시됨: 로컬 목록 비우기 이전 시각의 구형 실사 메시지');
+        this.broadcastAudits(storageService.getAudits(), this.currentRole);
+        return;
+      }
+      const validAudits = (msg.audits || []).map((a: any) => {
+        const itemObj = { ...a };
+        const { product } = storageService.findProduct(itemObj.barcode);
+        if (product && product.name && product.name !== '미등록 상품') {
+          return {
+            ...itemObj,
+            productName: product.name,
+            isUnmapped: false,
+            targetStock: (product.targetStock !== undefined && product.targetStock !== null)
+              ? product.targetStock
+              : (itemObj.targetStock || 1),
+            minOrderQty: (product.minOrderQty !== undefined && product.minOrderQty !== null)
+              ? product.minOrderQty
+              : (itemObj.minOrderQty || 1),
+          };
+        }
+        return itemObj;
+      });
+      if (msg.subType === 'ORDER_COMPLETED' && Array.isArray(msg.orderedBarcodes)) {
+        const orderedSet = new Set(msg.orderedBarcodes);
+        const current = storageService.getAudits();
+        const remaining = current.filter((a: any) => !orderedSet.has(a.barcode));
+        msg.orderedBarcodes.forEach((b: string) => storageService.recordDeletedTombstone(b));
+        storageService.saveAudits(remaining);
+        this.notifySync(remaining, msg);
+        return;
+      }
+
+      const isWorkerDevice = this.currentRole === 'WORKER';
+      const isIncomingFromWorker = msg.senderRole === 'WORKER';
+      const mergedAudits = storageService.mergeAudits(
+        validAudits,
+        isWorkerDevice,
+        isIncomingFromWorker,
+        msg.tombstones,
+        remoteClearedAt
+      );
+      this.notifySync(mergedAudits, msg);
+
+      const toSig = (arr: AuditItem[]) =>
+        arr
+          .map((a) => `${a.barcode}:${a.id}:${a.stockCount}`)
+          .sort()
+          .join('|');
+      const remoteFilteredSig = toSig(validAudits);
+      const mergedSig = toSig(mergedAudits);
+      const localTombstones = storageService.getDeletedTombstones();
+      const remoteTombstones = msg.tombstones || {};
+      const hasNewerTombstone = Object.entries(localTombstones).some(
+        ([bc, ts]) => ts > (remoteTombstones[bc] || 0)
+      );
+      const hasNewerClear = effectiveClearedAt > remoteClearedAt;
+
+      if (mergedSig !== remoteFilteredSig || hasNewerTombstone || hasNewerClear) {
+        console.log(`[CloudSync] 상태 차이 감지(${this.currentRole}) -> 통합 최신 상태 재동기화 (${validAudits.length}건 -> ${mergedAudits.length}건)`);
+        this.broadcastAudits(mergedAudits, this.currentRole);
+      }
+    } else if (msg.type === 'AUDITS_CLEAR') {
+      const clearedAt = storageService.mergeLastClearedAt((msg as any).clearedAt || msg.timestamp || Date.now());
+      const local = storageService.getAudits();
+      const newerItems = local.filter((a) => (parseInt(a.id, 10) || 0) > clearedAt);
+      if (newerItems.length > 0) {
+        storageService.saveAudits(newerItems);
+        this.notifySync(newerItems, msg);
+        this.broadcastAudits(newerItems, this.currentRole);
+        return;
+      }
+      storageService.clearAudits('REMOTE_CLEAR', false);
+      this.clearListeners.forEach((l) => l());
+      this.notifySync([], msg);
     }
   }
 
@@ -667,6 +833,7 @@ class CloudSyncService {
       };
 
       this.pendingAuditsPayload = payload;
+      this.lastFirebaseAuditTs = payload.timestamp;
 
       // PC 로컬 봇 서버(localhost:3001)에도 직접 보존 (PC 브라우저인 경우)
       try {
@@ -679,25 +846,44 @@ class CloudSyncService {
         }
       } catch(e) {}
 
-      const doPublish = (c: MqttClient) => {
-        let finished = false;
-        const publishTimeout = setTimeout(() => {
-          if (!finished) {
-            finished = true;
-            console.warn('[CloudSync] 발행 응답 지연(좀비 소켓 의심) - 소켓 재연결 시도');
-            this.reconnect();
-            resolve(false);
-          }
-        }, 6000);
+      // 1) 구글 Firebase Realtime Database에 최우선 영구 저장 (용량 제한·공용 브로커 유실 원천 차단)
+      const fbPromise = firebasePut(this.currentStoreId, 'audits_sync', payload);
 
-        c.publish(topicSync, JSON.stringify(payload), { qos: 1, retain: true }, (err) => {
-          if (!finished) {
-            finished = true;
-            clearTimeout(publishTimeout);
-            if (err) {
-              console.error('[CloudSync] 발행 실패:', err);
-              resolve(false);
-            } else {
+      // 2) MQTT 실시간 푸시: 3KB 초과 시 초경량 FIREBASE_SYNC_PING으로 알림만 전송하여 즉시 동기화 트리거
+      const payloadStr = JSON.stringify(payload);
+      const mqttBody =
+        payloadStr.length <= 3000
+          ? payloadStr
+          : JSON.stringify({
+              type: 'FIREBASE_SYNC_PING',
+              senderId: this.mySenderId,
+              senderRole: role,
+              storeId: this.currentStoreId,
+              timestamp: payload.timestamp,
+              audits: [],
+            });
+      const mqttRetain = payloadStr.length <= 3000;
+
+      if (this.client && this.client.connected) {
+        this.client.publish(topicSync, mqttBody, { qos: 1, retain: mqttRetain }, () => {});
+      }
+
+      fbPromise.then((fbOk) => {
+        if (fbOk) {
+          this.pendingAuditsPayload = null;
+          this.lastSyncTime = new Date().toLocaleTimeString('ko-KR', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+          });
+          this.notifyStatus('CONNECTED');
+          resolve(true);
+          return;
+        }
+        // Firebase 실패 시 기존 MQTT 경로로 폴백
+        if (this.client && this.client.connected) {
+          this.client.publish(topicSync, payloadStr, { qos: 1, retain: true }, (err) => {
+            if (!err) {
               this.pendingAuditsPayload = null;
               this.lastSyncTime = new Date().toLocaleTimeString('ko-KR', {
                 hour: '2-digit',
@@ -706,29 +892,15 @@ class CloudSyncService {
               });
               this.notifyStatus('CONNECTED');
               resolve(true);
+            } else {
+              resolve(false);
             }
-          }
-        });
-      };
-
-      if (!this.client || !this.client.connected) {
-        this.connect(this.currentStoreId, role);
-        let attempts = 0;
-        const timer = setInterval(() => {
-          attempts++;
-          if (this.client && this.client.connected) {
-            clearInterval(timer);
-            doPublish(this.client);
-          } else if (attempts >= 25) { // 5초 대기
-            clearInterval(timer);
-            console.warn('[CloudSync] 연결 지연 - 연결 완료 시 자동 전송 대기열에 보관됨');
-            resolve(false);
-          }
-        }, 200);
-        return;
-      }
-
-      doPublish(this.client);
+          });
+        } else {
+          this.connect(this.currentStoreId, role);
+          resolve(false);
+        }
+      });
     });
   }
 
@@ -844,20 +1016,23 @@ class CloudSyncService {
       };
 
       this.pendingAuditsPayload = payload;
+      this.lastFirebaseAuditTs = clearedAt;
 
-      if (!this.client || !this.client.connected) {
-        this.connect(this.currentStoreId, role);
-        resolve(false);
-        return;
+      const fbPromise = firebasePut(this.currentStoreId, 'audits_sync', payload);
+      if (this.client && this.client.connected) {
+        this.client.publish(topicSync, JSON.stringify(payload), { qos: 1, retain: true }, () => {});
       }
 
-      this.client.publish(topicSync, JSON.stringify(payload), { qos: 1, retain: true }, (err) => {
-        if (err) {
-          console.error('[CloudSync] 초기화 발행 실패:', err);
-          resolve(false);
-        } else {
+      fbPromise.then((fbOk) => {
+        if (fbOk) {
           this.pendingAuditsPayload = null;
           resolve(true);
+        } else if (this.client && this.client.connected) {
+          this.pendingAuditsPayload = null;
+          resolve(true);
+        } else {
+          this.connect(this.currentStoreId, role);
+          resolve(false);
         }
       });
     });
@@ -865,6 +1040,8 @@ class CloudSyncService {
 
   public publishAuthList(workers: any[]) {
     this.pendingAuthList = workers;
+    this.lastFirebaseAuthSig = JSON.stringify(workers);
+    void firebasePut(this.currentStoreId, 'auth', workers);
     if (!this.client || !this.client.connected) return;
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/auth`;
     this.client.publish(topic, JSON.stringify(workers), { qos: 1, retain: true }, (err) => {
@@ -873,6 +1050,7 @@ class CloudSyncService {
   }
 
   public resyncAuth() {
+    void this.pullFromFirebase(false);
     if (!this.client || !this.client.connected) {
       this.reconnect();
       return;
@@ -884,6 +1062,10 @@ class CloudSyncService {
   }
 
   public broadcastOrderHistory(history: OrderHistoryEntry[]) {
+    if (Array.isArray(history) && history.length > 0) {
+      this.lastFirebaseHistorySig = `${history.length}:${history[0]?.id || ''}`;
+      void firebasePut(this.currentStoreId, 'history', history.slice(0, 60));
+    }
     if (!this.client || !this.client.connected) return;
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/history`;
     this.client.publish(topic, JSON.stringify(history), { retain: true });
@@ -892,6 +1074,8 @@ class CloudSyncService {
   public broadcastMonThuCheck(state: MonThuCheckState) {
     writeLocalMonThuState(state);
     this.pendingMonThuState = state;
+    this.lastFirebaseMonThuSig = JSON.stringify(state);
+    void firebasePut(this.currentStoreId, 'mon_thu_check', state);
     try {
       fetch('http://localhost:3001/api/mon-thu-check', {
         method: 'POST',
@@ -916,6 +1100,8 @@ class CloudSyncService {
     // 텍스트 기반 운영 데이터(출퇴근·온도·주의재고·NFC설정) 최근 45건만 초경량 토픽(store_ops)으로 발행
     const litePayload = trimStoreOpsForSync(stamped);
     this.pendingStoreOpsState = litePayload;
+    this.lastFirebaseStoreOpsTs = stamped.updatedAt || Date.now();
+    void firebasePut(this.currentStoreId, 'store_ops', litePayload);
     // PC 봇이 켜져 있으면 즉시 하드디스크(store_ops_backup.json)에 영구 저장
     try {
       fetch('http://localhost:3001/api/store-ops', {
@@ -937,15 +1123,22 @@ class CloudSyncService {
   public broadcastStoreOpsPhotos(snapshots: StoreOpsState['warehouseSnapshots']) {
     this.pendingStoreOpsPhotosClearAt = null;
     this.pendingStoreOpsPhotos = snapshots;
+    const clearedAt = readStoreOpsState().photosClearedAt || 0;
+    const now = Date.now();
+    this.lastFirebasePhotosTs = now;
+    void firebasePut(this.currentStoreId, 'store_ops_photos', {
+      warehouseSnapshots: snapshots,
+      clearedAt,
+      updatedAt: now,
+    });
     if (!this.client || !this.client.connected) {
       this.reconnect();
       return;
     }
     const topic = `albagom-v2/sync/store_${this.currentStoreId}/store_ops_photos`;
-    const clearedAt = readStoreOpsState().photosClearedAt || 0;
     this.client.publish(
       topic,
-      JSON.stringify({ warehouseSnapshots: snapshots, clearedAt, updatedAt: Date.now() }),
+      JSON.stringify({ warehouseSnapshots: snapshots, clearedAt, updatedAt: now }),
       { qos: 1, retain: true },
       (err) => {
         if (!err) this.pendingStoreOpsPhotos = null;
@@ -964,8 +1157,14 @@ class CloudSyncService {
     };
     this.pendingStoreOpsPhotos = null;
     this.pendingStoreOpsPhotosClearAt = now;
+    this.lastFirebasePhotosTs = now;
     // store_ops 토픽과 PC 봇(/api/store-ops)에도 photosClearedAt을 함께 기록해 재접속/동기화 시 부활 원천 차단
     this.broadcastStoreOps(cleared);
+    void firebasePut(this.currentStoreId, 'store_ops_photos', {
+      warehouseSnapshots: {},
+      clearedAt: now,
+      updatedAt: now,
+    });
     try {
       fetch('http://localhost:3001/api/store-ops/clear-photos', {
         method: 'POST',
@@ -990,25 +1189,25 @@ class CloudSyncService {
 
 
   public publishSettings(settings: any) {
-    if (!this.client || !this.client.connected) return;
-    const topic = `albagom-v2/sync/store_${this.currentStoreId}/settings`;
-    this.client.publish(topic, JSON.stringify(settings), { retain: true });
     const mainUrl = typeof settings?.discordWebhookUrl === 'string' ? settings.discordWebhookUrl.trim() : '';
     const whUrl = typeof settings?.warehouseDiscordWebhookUrl === 'string' ? settings.warehouseDiscordWebhookUrl.trim() : '';
     const tempUrl = typeof settings?.tempDiscordWebhookUrl === 'string' ? settings.tempDiscordWebhookUrl.trim() : '';
     if (mainUrl || whUrl || tempUrl) {
-      const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
-      this.client.publish(
-        workerCfgTopic,
-        JSON.stringify({
-          discordWebhookUrl: mainUrl,
-          warehouseDiscordWebhookUrl: whUrl,
-          tempDiscordWebhookUrl: tempUrl,
-          updatedAt: Date.now(),
-        }),
-        { qos: 1, retain: true }
-      );
+      const workerCfg = {
+        discordWebhookUrl: mainUrl,
+        warehouseDiscordWebhookUrl: whUrl,
+        tempDiscordWebhookUrl: tempUrl,
+        updatedAt: Date.now(),
+      };
+      void firebasePut(this.currentStoreId, 'worker_config', workerCfg);
+      if (this.client && this.client.connected) {
+        const workerCfgTopic = `albagom-v2/sync/store_${this.currentStoreId}/worker_config`;
+        this.client.publish(workerCfgTopic, JSON.stringify(workerCfg), { qos: 1, retain: true });
+      }
     }
+    if (!this.client || !this.client.connected) return;
+    const topic = `albagom-v2/sync/store_${this.currentStoreId}/settings`;
+    this.client.publish(topic, JSON.stringify(settings), { retain: true });
   }
 
   public relayDiscordNotification(message: string, senderName?: string) {
@@ -1028,6 +1227,10 @@ class CloudSyncService {
   }
 
   public disconnect() {
+    if (this.firebasePollTimer) {
+      clearInterval(this.firebasePollTimer);
+      this.firebasePollTimer = null;
+    }
     if (this.client) {
       try {
         this.client.end();

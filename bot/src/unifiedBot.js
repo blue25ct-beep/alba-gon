@@ -80,6 +80,91 @@ const STORE_ID = process.env.YOUNME_USER_ID || '1060';
 const SPCHAIN_ID = 'SPCHAIN_047458';
 
 const BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
+const FIREBASE_DB_URL = 'https://convi-30ed4-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+async function fbPut(node, data) {
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/stores/store_1060/${node}.json`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return res.ok;
+  } catch (e) {
+    console.warn(`[FirebaseSync] PUT ${node} 실패:`, e.message);
+    return false;
+  }
+}
+
+async function fbGet(node) {
+  try {
+    const url = node
+      ? `${FIREBASE_DB_URL}/stores/store_1060/${node}.json`
+      : `${FIREBASE_DB_URL}/stores/store_1060.json`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const json = await res.json();
+    return json === null || json === undefined ? null : json;
+  } catch (e) {
+    console.warn(`[FirebaseSync] GET ${node || 'root'} 실패:`, e.message);
+    return null;
+  }
+}
+
+let lastSyncedFirebaseAuditTs = 0;
+async function syncAuditsFromFirebase() {
+  const msg = await fbGet('audits_sync');
+  if (!msg || typeof msg !== 'object' || !msg.timestamp) return;
+  if (msg.timestamp <= lastSyncedFirebaseAuditTs) return;
+
+  // 로컬 백업보다 구형이면 무시
+  let localTs = 0;
+  try {
+    if (fs.existsSync(AUDITS_BACKUP_FILE)) {
+      const localData = JSON.parse(fs.readFileSync(AUDITS_BACKUP_FILE, 'utf8'));
+      localTs = Number(localData.timestamp || 0);
+    }
+  } catch {}
+  if (msg.timestamp <= localTs) {
+    lastSyncedFirebaseAuditTs = msg.timestamp;
+    return;
+  }
+
+  // 오전 9시 KST 영업일 기준 오늘 날짜인지 확인
+  const todayBizKey = new Date(Date.now()).toISOString().slice(0, 10);
+  const msgBizKey = new Date(msg.timestamp).toISOString().slice(0, 10);
+  if (msgBizKey !== todayBizKey) {
+    lastSyncedFirebaseAuditTs = msg.timestamp;
+    return;
+  }
+
+  lastSyncedFirebaseAuditTs = msg.timestamp;
+  if (msg.type === 'AUDITS_CLEAR') {
+    try {
+      if (fs.existsSync(AUDITS_BACKUP_FILE)) {
+        const emergencyFile = path.join(__dirname, '..', 'audits_last_cleared_backup.json');
+        fs.copyFileSync(AUDITS_BACKUP_FILE, emergencyFile);
+        fs.unlinkSync(AUDITS_BACKUP_FILE);
+      }
+      console.log('[FirebaseSync] 원격 실사 비우기 동기화 반영 완료');
+    } catch {}
+    return;
+  }
+
+  if (msg.type === 'AUDITS_UPDATE' && Array.isArray(msg.audits)) {
+    const raw = JSON.stringify(msg);
+    fs.writeFileSync(AUDITS_BACKUP_FILE, raw, 'utf8');
+    try {
+      const archiveFile = path.join(__dirname, '..', `audits_archive_${todayBizKey}.json`);
+      fs.writeFileSync(archiveFile, raw, 'utf8');
+    } catch {}
+    console.log(`☁️ [FirebaseSync] 최신 실사 목록 ${msg.audits.length}건 로컬 백업 동기화 완료`);
+  }
+}
+
+// 봇 기동 직후 및 30초마다 구글 Firebase RTDB에서 누락된 실사 목록 자동 동기화
+setTimeout(() => { void syncAuditsFromFirebase(); }, 1500);
+setInterval(() => { void syncAuditsFromFirebase(); }, 30000);
 
 const TOPIC_REQ_YOUNME = `albagom-v2/orders/store_${STORE_ID}/request`;
 const TOPIC_RES_YOUNME = `albagom-v2/orders/store_${STORE_ID}/response`;
@@ -316,8 +401,22 @@ function removeSuccessfulAuditsFromDiskAndSync(barcodes) {
         audits: remaining
       };
       fs.writeFileSync(AUDITS_BACKUP_FILE, JSON.stringify(payload, null, 2), 'utf8');
+      lastSyncedFirebaseAuditTs = payload.timestamp;
+      void fbPut('audits_sync', payload);
       if (client && client.connected) {
-        client.publish(TOPIC_SYNC_1060, JSON.stringify(payload), { retain: true });
+        const payloadStr = JSON.stringify(payload);
+        if (payloadStr.length <= 3000) {
+          client.publish(TOPIC_SYNC_1060, payloadStr, { retain: true });
+        } else {
+          client.publish(TOPIC_SYNC_1060, JSON.stringify({
+            type: 'FIREBASE_SYNC_PING',
+            senderId: 'BOT_ORDER_SUCCESS',
+            senderRole: 'ADMIN',
+            storeId: '1060',
+            timestamp: payload.timestamp,
+            audits: [],
+          }), { qos: 1, retain: false });
+        }
       }
       console.log(`🧹 [실사 목록 정리] 발주 완료 품목 ${barcodes.length}건 제거 완료 (남은 실사: ${remaining.length}건)`);
     }
@@ -654,6 +753,10 @@ client.on('message', async (topic, message) => {
           audits: [],
         });
         client.publish(TOPIC_SYNC_1060, pongPayload, { qos: 1 });
+        return;
+      }
+      if (msg.type === 'FIREBASE_SYNC_PING') {
+        void syncAuditsFromFirebase();
         return;
       }
       if (msg.type === 'AUDITS_UPDATE') {
@@ -1391,8 +1494,22 @@ app.post('/api/audits', (req, res) => {
         audits,
       };
       fs.writeFileSync(AUDITS_BACKUP_FILE, JSON.stringify(payload), 'utf8');
+      lastSyncedFirebaseAuditTs = payload.timestamp;
+      void fbPut('audits_sync', payload);
       if (broadcast === true && client && client.connected) {
-        client.publish(TOPIC_SYNC_1060, JSON.stringify(payload), { qos: 1, retain: true });
+        const payloadStr = JSON.stringify(payload);
+        if (payloadStr.length <= 3000) {
+          client.publish(TOPIC_SYNC_1060, payloadStr, { qos: 1, retain: true });
+        } else {
+          client.publish(TOPIC_SYNC_1060, JSON.stringify({
+            type: 'FIREBASE_SYNC_PING',
+            senderId: payload.senderId,
+            senderRole: payload.senderRole,
+            storeId: '1060',
+            timestamp: payload.timestamp,
+            audits: [],
+          }), { qos: 1, retain: false });
+        }
       }
       return res.json({ success: true, count: audits.length, audits });
     }
